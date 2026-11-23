@@ -11,7 +11,7 @@ import com.example.foodfacts.data.model.ScanRecord
 import com.example.foodfacts.ui.components.*
 
 @Composable
-fun HistoryScreen(scans: List<ScanRecord>, savedOcrCount: Int, onOpenOcr: () -> Unit, onOpenScan: (String) -> Unit, onScan: () -> Unit) {
+fun HistoryScreen(scans: List<ScanRecord>, savedOcrCount: Int, savedProductCount: Int, onOpenOcr: () -> Unit, onOpenProducts: () -> Unit, onOpenScan: (String) -> Unit, onScan: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val matching = scans.filter { it.rawBarcode.contains(query.trim(), ignoreCase = true) || it.gtin14.contains(query.trim()) }
 
@@ -29,6 +29,17 @@ fun HistoryScreen(scans: List<ScanRecord>, savedOcrCount: Int, onOpenOcr: () -> 
                         Text("$savedOcrCount reviewed label notes", color = SoftText)
                     }
                     TextButton(onClick = onOpenOcr) { Text("Open") }
+                }
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Mint)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Saved product library", style = MaterialTheme.typography.titleMedium)
+                        Text("$savedProductCount offline product drafts", color = SoftText)
+                    }
+                    TextButton(onClick = onOpenProducts) { Text("Open") }
                 }
             }
         }

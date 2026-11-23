@@ -26,6 +26,7 @@ fun IngredientOcrScreen(
     notes: List<OcrNote>,
     onSaveNote: (String, String, String, String?) -> String?,
     onDeleteNote: (String) -> Unit,
+    onCreateProductFromText: (String) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -171,6 +172,11 @@ fun IngredientOcrScreen(
                 modifier = Modifier.weight(1f)
             ) { Text(if (currentId == null) "Save reviewed text" else "Update saved text") }
             OutlinedButton(onClick = { resetEditor() }, enabled = !busy) { Text("New") }
+        }
+        if (reviewedText.isNotBlank()) {
+            OutlinedButton(onClick = { onCreateProductFromText(reviewedText) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Create product draft from reviewed text")
+            }
         }
         if (currentId != null) {
             OutlinedButton(onClick = { deleteConfirmation = true }) { Text("Delete this OCR note") }

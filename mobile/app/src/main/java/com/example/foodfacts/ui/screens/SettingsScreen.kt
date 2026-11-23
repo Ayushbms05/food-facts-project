@@ -10,9 +10,10 @@ import androidx.compose.ui.unit.dp
 import com.example.foodfacts.ui.components.*
 
 @Composable
-fun SettingsScreen(savedCount: Int, ocrSavedCount: Int, onClearHistory: () -> Unit, onClearOcr: () -> Unit) {
+fun SettingsScreen(savedCount: Int, ocrSavedCount: Int, productCount: Int, onClearHistory: () -> Unit, onClearOcr: () -> Unit, onClearProducts: () -> Unit) {
     var showConfirm by remember { mutableStateOf(false) }
     var confirmClearOcr by remember { mutableStateOf(false) }
+    var confirmClearProducts by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         PageHeader("Settings & privacy", "Control the data stored by the FoodFacts app.")
@@ -28,6 +29,10 @@ fun SettingsScreen(savedCount: Int, ocrSavedCount: Int, onClearHistory: () -> Un
                 OutlinedButton(onClick = { confirmClearOcr = true }, enabled = ocrSavedCount > 0) {
                     Text("Clear OCR text notes")
                 }
+                Text("$productCount saved product drafts stored in Room.", color = SoftText)
+                OutlinedButton(onClick = { confirmClearProducts = true }, enabled = productCount > 0) {
+                    Text("Clear saved products")
+                }
             }
         }
         Card(colors = CardDefaults.cardColors(containerColor = Mint)) {
@@ -38,8 +43,18 @@ fun SettingsScreen(savedCount: Int, ocrSavedCount: Int, onClearHistory: () -> Un
                 Text("○ BDA product data API: not connected", color = SoftText)
                 Text("○ DL NOVA prediction: not connected", color = SoftText)
                 Text("✓ Local ingredient-label OCR and review", color = DarkGreen)
+                Text("✓ Room saved product library and ingredient comparison", color = DarkGreen)
             }
         }
+    }
+    if (confirmClearProducts) {
+        AlertDialog(
+            onDismissRequest = { confirmClearProducts = false },
+            title = { Text("Delete all saved products?") },
+            text = { Text("This permanently deletes product drafts and favorites. Scan history and OCR notes are NOT deleted.") },
+            confirmButton = { TextButton(onClick = { onClearProducts(); confirmClearProducts = false }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmClearProducts = false }) { Text("Cancel") } }
+        )
     }
     if (confirmClearOcr) {
         AlertDialog(

@@ -24,11 +24,27 @@ fun FoodFactsApp(viewModel: FoodFactsViewModel) {
     var tab by rememberSaveable { mutableStateOf("home") }
     var selectedScanId by rememberSaveable { mutableStateOf<String?>(null) }
     var showOcr by rememberSaveable { mutableStateOf(false) }
+    var showProducts by rememberSaveable { mutableStateOf(false) }
+    var prefillBarcode by rememberSaveable { mutableStateOf("") }
+    var prefillIngredients by rememberSaveable { mutableStateOf("") }
+    var prefillSource by rememberSaveable { mutableStateOf("manual") }
+
     val scans = viewModel.scans
     val notes = viewModel.ocrNotes
+    val products = viewModel.savedProducts
 
-    BackHandler(enabled = showOcr || selectedScanId != null || tab != "home") {
+    fun openProducts(barcode: String = "", ingredients: String = "", source: String = "manual") {
+        prefillBarcode = barcode
+        prefillIngredients = ingredients
+        prefillSource = source
+        showOcr = false
+        selectedScanId = null
+        showProducts = true
+    }
+
+    BackHandler(enabled = showProducts || showOcr || selectedScanId != null || tab != "home") {
         when {
+            showProducts -> showProducts = false
             showOcr -> showOcr = false
             selectedScanId != null -> selectedScanId = null
             else -> tab = "home"
@@ -47,7 +63,7 @@ fun FoodFactsApp(viewModel: FoodFactsViewModel) {
         Scaffold(
             containerColor = Canvas,
             bottomBar = {
-                if (selectedScanId == null && !showOcr) {
+                if (selectedScanId == null && !showOcr && !showProducts) {
                     NavigationBar(containerColor = androidx.compose.ui.graphics.Color.White) {
                         tabs.forEach { item ->
                             NavigationBarItem(
@@ -64,22 +80,38 @@ fun FoodFactsApp(viewModel: FoodFactsViewModel) {
         ) { safePadding ->
             Box(modifier = Modifier.fillMaxSize().padding(safePadding)) {
                 when {
+                    showProducts -> SavedProductsScreen(
+                        products = products,
+                        loading = viewModel.savedProductsLoading,
+                        storageError = viewModel.productStorageError,
+                        onSave = viewModel::saveProduct,
+                        onDelete = viewModel::deleteProduct,
+                        onFavorite = viewModel::toggleFavoriteProduct,
+                        onBack = { showProducts = false },
+                        prefillBarcode = prefillBarcode,
+                        prefillIngredients = prefillIngredients,
+                        prefillSource = prefillSource
+                    )
                     showOcr -> IngredientOcrScreen(
                         notes = notes,
                         onSaveNote = viewModel::saveOcrNote,
                         onDeleteNote = viewModel::deleteOcrNote,
+                        onCreateProductFromText = { openProducts(ingredients = it, source = "ocr_reviewed") },
                         onBack = { showOcr = false }
                     )
                     selectedScanId != null -> DetailsScreen(
                         scan = viewModel.findScan(selectedScanId!!),
                         onBack = { selectedScanId = null },
-                        onDelete = { viewModel.deleteScan(selectedScanId!!) }
+                        onDelete = { viewModel.deleteScan(selectedScanId!!) },
+                        onCreateProduct = { openProducts(barcode = it) }
                     )
                     tab == "home" -> HomeScreen(
                         scans = scans,
                         ocrNoteCount = notes.size,
+                        savedProductCount = products.size,
                         onScan = { tab = "scan" },
                         onOcr = { showOcr = true },
+                        onSavedProducts = { openProducts() },
                         onHistory = { tab = "history" },
                         onInsights = { tab = "insights" },
                         onOpenScan = { selectedScanId = it }
@@ -92,7 +124,9 @@ fun FoodFactsApp(viewModel: FoodFactsViewModel) {
                     tab == "history" -> HistoryScreen(
                         scans = scans,
                         savedOcrCount = notes.size,
+                        savedProductCount = products.size,
                         onOpenOcr = { showOcr = true },
+                        onOpenProducts = { openProducts() },
                         onOpenScan = { selectedScanId = it },
                         onScan = { tab = "scan" }
                     )
@@ -100,8 +134,10 @@ fun FoodFactsApp(viewModel: FoodFactsViewModel) {
                     tab == "settings" -> SettingsScreen(
                         savedCount = scans.size,
                         ocrSavedCount = notes.size,
+                        productCount = products.size,
                         onClearHistory = viewModel::clearHistory,
-                        onClearOcr = viewModel::clearOcrNotes
+                        onClearOcr = viewModel::clearOcrNotes,
+                        onClearProducts = viewModel::clearProducts
                     )
                 }
             }

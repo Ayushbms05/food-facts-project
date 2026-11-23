@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.foodfacts.data.local.ScanRepository
 import com.example.foodfacts.data.local.OcrNoteRepository
+import com.example.foodfacts.data.local.SavedProductRepository
 import com.example.foodfacts.ui.FoodFactsApp
 import com.example.foodfacts.ui.FoodFactsViewModel
 
@@ -22,7 +23,8 @@ class MainActivity : ComponentActivity() {
                     @Suppress("UNCHECKED_CAST")
                     return FoodFactsViewModel(
                         ScanRepository(applicationContext),
-                        OcrNoteRepository(applicationContext)
+                        OcrNoteRepository(applicationContext),
+                        SavedProductRepository(applicationContext)
                     ) as T
                 }
             }

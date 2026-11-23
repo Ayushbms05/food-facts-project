@@ -16,8 +16,10 @@ import com.example.foodfacts.ui.components.*
 fun HomeScreen(
     scans: List<ScanRecord>,
     ocrNoteCount: Int,
+    savedProductCount: Int,
     onScan: () -> Unit,
     onOcr: () -> Unit,
+    onSavedProducts: () -> Unit,
     onHistory: () -> Unit,
     onInsights: () -> Unit,
     onOpenScan: (String) -> Unit
@@ -52,6 +54,16 @@ fun HomeScreen(
                     Text("Read ingredients from a photo", style = MaterialTheme.typography.titleLarge)
                     Text("Take a label photo or choose one from your gallery. Review and save the recognized text on this device.", color = SoftText)
                     Button(onClick = onOcr) { Text("Read a food label") }
+                }
+            }
+        }
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("MY FOOD LIBRARY  •  ROOM DATABASE", color = DarkGreen, style = MaterialTheme.typography.labelMedium)
+                    Text("Save and compare products", style = MaterialTheme.typography.titleLarge)
+                    Text("$savedProductCount offline product drafts · favorites · ingredient-list comparison", color = SoftText)
+                    Button(onClick = onSavedProducts) { Text("Open food library") }
                 }
             }
         }

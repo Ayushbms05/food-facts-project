@@ -13,7 +13,7 @@ import com.example.foodfacts.data.model.ScanRecord
 import com.example.foodfacts.ui.components.*
 
 @Composable
-fun DetailsScreen(scan: ScanRecord?, onBack: () -> Unit, onDelete: () -> Unit) {
+fun DetailsScreen(scan: ScanRecord?, onBack: () -> Unit, onDelete: () -> Unit, onCreateProduct: (String) -> Unit) {
     val confirmDelete = remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         TextButton(onClick = onBack) { Text("← Back") }
@@ -36,6 +36,9 @@ fun DetailsScreen(scan: ScanRecord?, onBack: () -> Unit, onDelete: () -> Unit) {
                     Text("DL-predicted NOVA: not available")
                     Text("These values will be populated from the BDA + DL backend, not guessed from the barcode.", color = SoftText)
                 }
+            }
+            Button(onClick = { onCreateProduct(scan.rawBarcode) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Add to my product library")
             }
             OutlinedButton(onClick = { confirmDelete.value = true }) { Text("Delete this scan") }
         } else {
