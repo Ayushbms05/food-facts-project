@@ -1,0 +1,51 @@
+FoodFacts Phase 2 - Ingredient Label OCR (for com.example.foodfacts)
+
+WHAT THIS UPGRADE DOES
+- Preserves your five tabs, saved barcode scans and history.
+- Adds a full-resolution camera-photo OCR workflow and Android photo picker.
+- Runs Google's Latin-script ML Kit text recognizer on the device.
+- Allows reviewing, editing, saving, reopening, updating and deleting OCR text notes.
+- Shows real OCR note counts in Home, History, Insights and Settings.
+- Does NOT claim to determine ingredients perfectly or generate NOVA predictions.
+- Images from the camera are temporary cache files and deleted after processing.
+
+INSTALLATION - from your food-facts-project directory, after unzipping this archive:
+1) Back up your working source code (optional but recommended):
+   cp -R mobile/app/src/main/java/com/example/foodfacts ~/Desktop/foodfacts_phase1_backup
+2) Copy the 'mobile' directory from this extracted archive onto your existing project's 'mobile' directory. Merge folders; replace files with matching names. This archive contains only the changed files and new OCR files. Do NOT replace the whole Android project.
+3) In mobile/app/build.gradle.kts, inside dependencies { ... }, add exactly once:
+   implementation("com.google.mlkit:text-recognition:16.0.1")
+   (Keep your existing Code Scanner and other dependencies.)
+4) In mobile/app/src/main/AndroidManifest.xml, inside the <application ...> element, immediately before </application>, add this FileProvider block:
+
+   <provider
+       android:name="androidx.core.content.FileProvider"
+       android:authorities="${applicationId}.fileprovider"
+       android:exported="false"
+       android:grantUriPermissions="true">
+       <meta-data
+           android:name="android.support.FILE_PROVIDER_PATHS"
+           android:resource="@xml/foodfacts_file_paths" />
+   </provider>
+
+   Do not replace the rest of your AndroidManifest.xml.
+   The required resource file res/xml/foodfacts_file_paths.xml is included in this archive.
+   This uses an external camera app; you don't need to add CAMERA permission.
+5) Android Studio > Sync Project with Gradle Files > Run.
+
+TEST
+- Home: tap 'Read a food label'.
+- Photo picker: select a photo of a printed food ingredient list.
+- OCR: recognized text appears in the editable text box.
+- Correct any mistakes, then tap Save reviewed text.
+- Reopen it from OCR library; close and reopen app to verify persistence.
+- Test camera Capture on an Android device or emulator with a compatible camera app.
+- Confirm barcode scan and history from Phase 1 still work.
+- Test Settings > Clear OCR text notes (confirmation required).
+
+LIMITATIONS
+- Latin-script ML Kit model. Languages/scripts not supported by this model need a separate module.
+- OCR captures visible text from the image, not necessarily just the ingredient panel. User review is essential.
+- SharedPreferences is a small-scale local prototype (up to 100 notes / 12,000 characters each); Room is a planned improvement.
+- Real BDA product lookup and DL NOVA predictions are NOT connected yet.
+- The source was statically checked, but cannot be built with your Android SDK in this environment.
