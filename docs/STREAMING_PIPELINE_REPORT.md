@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.11 | 29 November 2026 | Window pilot verified; integrated historical-storage pilot prepared**
+**Living technical report | Revision 0.13 | 29 November 2026 | PostgreSQL snapshot verified; read-only Streamlit dashboard prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -32,8 +32,8 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
 | I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
 | I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c2 verified complete; UUID reporting correction verified |
-| I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a integrated pilot prepared; PostgreSQL pending |
-| I10.5 | Streamlit dashboard using measured results | Planned |
+| I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a–b verified complete |
+| I10.5 | Streamlit dashboard using measured results | Reader and dashboard prepared; live verification pending |
 | I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
 | I9/I11 | Mobile integration and final demonstration | Android in parallel; final tests pending |
 
@@ -322,6 +322,52 @@ export PATH="$JAVA_HOME/bin:$PATH"
 PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_4a_historical_pipeline
 ```
 
+## 4.23 I10.4a — observed integrated historical pipeline results
+
+User supplied the complete terminal summary for the successful I10.4a run on 29 November 2026. Spark 4.1.4, connector `org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.4`; fresh topic `food-scan-live-ba7bc5364030`, run `data/backend/streaming/i10_4a_history_ba7bc5364030`, anchor 2026-11-29T09:41:00.000Z. Self-test and all four processing cycles passed. Observed cumulative delivery/history/finalized/pending counts: 9/6/0/6, 19/10/0/10, 28/19/10/9, 28/19/10/9. Final validation: 22 valid deliveries, two invalid JSON/encoding, three invalid schema, one key mismatch. Three duplicate deliveries removed; 19 unique typed historical events, six finalized minute groups covering ten events, nine events pending. No intended late drops in this pilot; the script asserts none. Empty-input rerun unchanged. History by type: 16 barcode_scan, three nova_prediction. Status totals: found 6, not_found 4, ambiguous 2, invalid_barcode 2, database_unavailable 2, predicted 3. These are synthetic status fixtures, not observed database failures or actual inference traffic. The exact finalized groups are checked against fixture plan as described in 4.22; the console summary omits row-level groups and detailed per-cycle timing. Saved report is `data/backend/streaming/i10_4a_historical_pipeline_report.json`. The assistant has the supplied console output, not the live Parquet or complete local report. Native Hadoop, hostname fallback, AQE and state-store reload/missing checksum warnings were nonfatal; no exhaustive checkpoint integrity claim. Set `SPARK_LOCAL_IP=127.0.0.1` for the next local-only Spark read to avoid unnecessary interface binding. No new performance claim, continuous unattended service or PostgreSQL publication yet. Latest confirmed streaming commit remains 8fc324c; subsequent push not supplied.
+
+## 4.24 I10.4b — PostgreSQL analytics snapshot (prepared)
+
+Purpose: serve fast dashboard queries without launching Spark on each refresh. This is a bounded materialization pilot from the verified historical run, not a live JDBC/foreachBatch sink. Two explicit stages in `src/streaming/test_i10_4b_analytics_storage.py`: `.venv` with existing Java 17 and Spark reads the three committed Parquet datasets from the successful I10.4a report, verifies all 28 validation decisions and exact source coordinates/payloads against saved wave files, all 19 historical records and timestamps, six exact finalized groups, status/type counts and source digest. Collect is deliberately bounded to the known tiny pilot (29/20/7 row guards); the driver computes supplementary counts with Python Counter, not a new distributed aggregation benchmark. Finalized minute counts are the actual Spark output. Export canonical JSON snapshot and SHA-256 to `data/backend/streaming/i10_4b_analytics_snapshot.json`. Reuse identical export only; stop if it differs. Source report SHA-256 identifies local evidence, not cryptographic proof of origin. No Kafka reread, so expiry of the original topic does not prevent this test. No new dependency.
+
+Separate `analytics` schema, with five tables: `pipeline_runs` (run ID primary key, topic, source and snapshot digests, reconciled delivery/history/finalized/pending counters); `status_counts` (run/origin/event_type/status, counts across all admitted history); `nova_counts` (run/origin/label_source/nova_group, counts for found products and successful predictions separately; group 0 is missing recorded label, not a NOVA class); `product_counts` (run/origin/GTIN-14, counts of found scans only, not all lookup attempts or unique consumers); `minute_counts` (run/window_start_epoch/window_end_epoch/origin/event_type/status, finalized groups only; UTC epoch seconds). Composite keys include run ID; all count rows positive, metadata reconciles and all rows checked before commit. Do not sum finalized counts on top of history totals. No actual consumer data; all origin synthetic. Nine pending historical events remain included in historical status counts, not in finalized minute counts.
+
+Native `.venv-integration` uses existing Psycopg and local `food_admin` password from ignored `infra/.env` via the existing password reader; no printing credentials. Administrator used only for this local provisioning and bounded snapshot publication, not for serving the dashboard. All DDL and publication confined to `analytics`; transaction-scoped advisory lock coordinates cooperating publishers. Create tables if absent, insert immutable snapshot only if run ID absent, compare digest and every stored row for an existing run, refuse conflicting data rather than overwrite. Verify exact readback before commit. In a second separate transaction rerun publication, require no second insertion and exact same rows; then read back once more with a fresh connection. Verify two fixed catalogue keys (one singleton and one ambiguous) and projected fields before/after; no full catalogue integrity claim. No destructive DDL, no database restart, no modification to existing role or API. Publish only with healthy PostgreSQL. Raw report `data/backend/streaming/i10_4b_analytics_storage_report.json`. If first commit succeeds but reporting fails, identical snapshot can be checked again (unless a completed report exists); preserve any partial files and inspect. No concurrent writer/load/crash tests or permanent global event-ID guarantee. Existing arbitrary incompatible analytics tables may fail the transaction; no automatic migration. A dedicated read-only analytics role is required for I10.5 before dashboard use; a restricted writer and incremental refresh orchestration remain future work.
+
+Commands from root:
+
+```bash
+.venv/bin/python -m src.streaming.test_i10_4b_analytics_storage --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+SPARK_LOCAL_IP=127.0.0.1 PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_4b_analytics_storage --export
+.venv-integration/bin/python -m src.streaming.test_i10_4b_analytics_storage --publish
+```
+
+Python syntax and isolated pure Python self-test passed: fixture aggregation, counts by label source, product totals, sorted unique keys, digest JSON round trip, four negative checks (missing event, missing finalized group, duplicate ID, inflated status count). PySpark, Psycopg and live PostgreSQL unavailable in report-author environment; export and SQL transactions require Mac verification. No actual database row counts, publication durations or dashboard access claimed. Next I10.5 read-only analytics access and dashboard, followed by reusable incremental/continuous pipeline and benchmarks.
+
+## 4.25 I10.4b — observed PostgreSQL analytics publication
+
+User supplied complete console results on 29 November 2026. Pure self-test, Spark export, PostgreSQL exact readback, second transaction and catalogue fixture comparison all passed. Verified 28 validation decisions, 19 historical events and six finalized groups. PostgreSQL 17 container healthy. Run `i10_4a_history_ba7bc5364030`, topic `food-scan-live-ba7bc5364030`. Source report SHA-256 `da3131b2a717934c055f0d334408b83838cf4460b0f164c74ba896e0020ed169`; snapshot SHA-256 `1c688c609f7f9c11c466f1a2e78ad07238f24e5a68d9627a070074a3d962bca6`. First publication inserted one snapshot; repeat unchanged. First transaction 0.026083415999892168 s; repeat 0.007772041994030587 s (connection, transaction and checks included as implemented; not sustained throughput). Manual psql confirmed all five analytics tables owned by food_admin, and one run metadata row.
+
+| Table | Stored rows |
+|---|---:|
+| pipeline_runs | 1 |
+| status_counts | 6 |
+| nova_counts | 4 |
+| product_counts | 2 |
+| minute_counts | 6 |
+
+Received 28, rejected 6, duplicates 3, historical 19, finalized 10, pending 9. Status counts: barcode_scan ambiguous 2, database_unavailable 2, found 6, invalid_barcode 2, not_found 4; nova_prediction predicted 3. NOVA recorded missing (0) 2, group 1 4; predicted group 1 2, group 4 1. Found GTIN-14 `00000105000011` 4, `00000105000059` 2. All six finalized groups share the UTC window 09:41–09:42 on 2026-11-29 (epoch 1795945260–1795945320): barcode ambiguous 1, database_unavailable 1, found 3, invalid_barcode 1, not_found 2; predicted 2. These are synthetic outcome fixtures, not observed outages or model inference measurements. No changes to catalogue fixtures observed. Data only from supplied logs, not direct database access. Report `data/backend/streaming/i10_4b_analytics_storage_report.json`; snapshot `data/backend/streaming/i10_4b_analytics_snapshot.json`. Latest confirmed remote commit remains 8fc324c; subsequent pushes not supplied.
+
+## 4.26 I10.5 — read-only analytics reader and Streamlit dashboard (prepared)
+
+I10.5a: `src/streaming/analytics_db_access.py` provisions separate LOGIN `food_analytics_reader`, no superuser/createdb/createrole/inherit/replication/bypassrls, connection limit 5, default read-only, statement timeout 10 seconds. Existing administrator used solely for this initial provisioning, using ignored local `infra/.env`. SCRAM verifier, new random 48-hex secret in exclusive owner-only `infra/.env.analytics` (0600); stop if path tracked or not ignored, or file/role already exists. No credential output or automatic reset. Explicit CONNECT, USAGE analytics, SELECT only on five analytics tables. No catalogue grants. Verify role attributes, direct memberships, read-only default, schema rights, table and column privileges on five analytics and three existing catalogue tables. Resolve table OIDs via pg_class/pg_namespace to avoid relying on access to catalogue namespace. Attempt zero-row UPDATE under explicit read-write transaction and expect InsufficientPrivilege; rollback regardless. Verify exact snapshot against existing export and successful report plus digest. Verification report `data/backend/streaming/i10_5a_reader_report.json`. Repeated verification preserves prior report and prints new results. Privilege tests scoped to these tables, not a cluster-wide security audit; reader uses local loopback.
+
+I10.5b: `src/streaming/analytics_dashboard.py` connects exclusively via reader; no administrator, Spark or DL at runtime. Read selected run from five tables in repeatable-read read-only transaction; reconstruct sorted canonical snapshot, validate totals/keys and SHA-256 before rendering. Snapshot selector and manual refresh (no caching); synthetic origin only, historical counts distinct from finalized minute counts; separate recorded/predicted NOVA and missing bucket; GTIN strings and found-only rankings; UTC minute chart, provenance, graceful database failure message. Dashboard does not enrich names from catalogue; user can see GTINs. Immutable snapshots are not real-time refresh; later orchestration must publish new run snapshots or implement an explicit incremental contract. No automatic telemetry or real-user statistics. Local Streamlit server bound 127.0.0.1:8501; disable usage telemetry; no public exposure. New isolated `.venv-dashboard` built with existing Python 3.12; `requirements-dashboard.txt` pins Streamlit 1.67.0 and psycopg[binary] 3.3.9; transitive dependencies not locked. Add exact secret and environment paths to .gitignore before provisioning. No modifications to existing Spark/model environments.
+
+`src/streaming/test_i10_5_dashboard.py` pure self-test reconstructs supplied snapshot and verifies exact supplied digest, KPIs 16/3/6/3, recorded/predicted distributions, GTIN strings and 09:41 UTC totals 8 scans/2 predictions; mock readback rejects corrupt digest, inflated counts and missing window. `--live` additionally runs role verification and compares current DB snapshot. Python syntax checks and pure tests passed in author environment. Psycopg/Streamlit and live PostgreSQL unavailable there; installation, real SQL privilege assertions and browser rendering still pending on Mac. No fabricated dashboard screenshot. Next verify live reader and browser, then implement reusable incremental/continuous pipeline and measured performance tests.
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -333,6 +379,9 @@ PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i1
 - Python client wheel: https://pypi.org/project/confluent-kafka/2.16.2/
 - Python client API: https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html
 - librdkafka configuration: https://docs.confluent.io/platform/current/clients/librdkafka/html/md_CONFIGURATION.html
+- Streamlit release: https://pypi.org/project/streamlit/1.67.0/
+- Streamlit chart reference: https://docs.streamlit.io/develop/api-reference/charts/st.bar_chart
+- Psycopg binary wheels: https://pypi.org/project/psycopg-binary/3.3.9/
 - Prior project evidence: `docs/BACKEND_DEVELOPMENT_REPORT.md` revision 0.21, sections 2, 7.32–7.37 and 8.
 
 ## 6. Revision history
@@ -355,3 +404,7 @@ PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i1
 | 0.9 | 2026-11-29 | Recorded verified strict validation and state-store deduplication; prepared isolated event-time window and late-arrival experiment. |
 | 0.10 | 2026-11-29 | Recorded I10.3c2 first-wave JSON serialization failure and prepared strict UUID-safe reporting correction plus regression tests. |
 | 0.11 | 2026-11-29 | Verified corrected window experiment and state eviction; prepared integrated typed historical Parquet and finalized-window pipeline with no-input rerun. |
+
+| 0.12 | 2026-11-29 | Verified integrated 28-delivery historical pipeline and no-input rerun; prepared immutable PostgreSQL analytics snapshot and exact readback/repeat test. |
+
+| 0.13 | 2026-11-29 | Verified PostgreSQL analytical snapshot and idempotent repeat; prepared restricted reader and local Streamlit dashboard. |

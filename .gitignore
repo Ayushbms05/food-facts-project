@@ -31,3 +31,7 @@ __pycache__/
 *.pyc
 EOF
 /infra/.env.api
+
+# Analytics dashboard
+/infra/.env.analytics
+/.venv-dashboard/
