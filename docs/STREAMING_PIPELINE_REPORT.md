@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.9 | 29 November 2026 | Stateful validation and deduplication verified; event-time window pilot prepared**
+**Living technical report | Revision 0.11 | 29 November 2026 | Window pilot verified; integrated historical-storage pilot prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -31,8 +31,8 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 |---|---|---|
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
 | I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
-| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c1 verified; I10.3c2 prepared |
-| I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | Planned |
+| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c2 verified complete; UUID reporting correction verified |
+| I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a integrated pilot prepared; PostgreSQL pending |
 | I10.5 | Streamlit dashboard using measured results | Planned |
 | I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
 | I9/I11 | Mobile integration and final demonstration | Android in parallel; final tests pending |
@@ -279,6 +279,49 @@ PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i1
 
 Official references: https://spark.apache.org/docs/4.1.0/streaming/apis-on-dataframes-and-datasets.html (window aggregation, append mode and AvailableNow), https://spark.apache.org/docs/4.1.4/api/scala/org/apache/spark/sql/Dataset.html (watermark semantics).
 
+## 4.20 I10.3c2 — first execution stopped at JSON progress serialization (observed); correction prepared
+
+User supplied the terminal traceback. The original eight-event reference self-test passed separately and again during execution. Pilot directory `data/backend/streaming/i10_3c2_event_windows_5741b4693c97`; anchor UTC `2026-11-29T08:39:00.000Z`. Spark started with nonfatal native Hadoop and AQE warnings. Wave 1 reached line 147 (`write_json(..., entry)`) after query termination, input-count check, state-metric presence, expected watermark and exact finalized-row assertions. Raw `query.recentProgress` was embedded in the phase entry; Python `json.dump` raised `TypeError: Object of type UUID is not JSON serializable`. Spark progress objects can store UUIDs internally although indexed access returns string IDs (see PySpark listener implementation: https://spark.apache.org/docs/4.0.0/api/python/_modules/pyspark/sql/streaming/listener.html). Exception handling attempted to serialize the same phase entry and failed again, masking the original exception with a secondary report-writing traceback. The first-wave late-drop and remaining-state assertions after the failed write were not reached; no complete I10.3c2 result is claimed. No final success report was shown. Preserve the failed pilot directory; the phase/failure JSON may be incomplete. No Kafka/serving/database changes. Prior results remain intact.
+
+Correction distributed as `test_i10_3c2_event_windows_v2.py`, installed under the original module name. Normalize Spark progress recursively at the report boundary via a JSON round trip with an explicit UUID-to-string encoder; reject unknown non-JSON types rather than silently stringifying numerical metrics or arbitrary objects. The same normalized phase data feeds phase/failure/final reports. Failure report exceptions now produce a warning and re-raise the original exception. All input fixtures, window/watermark settings, output sink, checkpoint design and assertions remain unchanged. Regression self-test reproduces the Spark-style dict subclass with indexed string access but raw UUID storage, confirms ordinary json.dumps fails, then checks exact normalized metrics and round trips of phase, failure and final reports using the existing writer. Unknown object rejection tested. Syntax and original plus new self-tests passed locally; PySpark unavailable in author environment so actual Spark execution remains unverified. Re-run the original module with a fresh uniquely named pilot directory; do not resume or delete the failed pilot and do not remove any existing success report. No Git checkpoint for this unverified correction until live success. Last confirmed remote commit remains 8fc324c unless newer evidence is provided.
+
+## 4.21 I10.3c2 — corrected event-time window experiment (observed complete)
+
+The user's supplied terminal report confirms both self-tests, all four waves, and final `passed: true`. Spark 4.1.4; anchor UTC 2026-11-29T08:42:00.000Z; source prevalidated synthetic JSON file stream. Output directory `data/backend/streaming/i10_3c2_event_windows_73d41e241ffe`; report `data/backend/streaming/i10_3c2_event_windows_report.json`. The earlier failed directory is preserved. Stable query ID `5d83c794-e274-4769-a93e-48f14388033a` and four distinct run IDs. Window 1 minute, watermark delay 2 minutes, append-mode Parquet. The UUID correction worked for real Spark progress reporting; no changes to aggregation algorithm.
+
+| Wave | Inputs | Watermark UTC | Cumulative finalized events | Late drops | State groups removed | State groups remaining | Elapsed seconds |
+|---|---:|---|---:|---:|---:|---:|---:|
+| 1 | 3 | 08:41:10 | 0 | 0 | 0 | 2 | 1.866550 |
+| 2 | 2 | 08:44:05 | 4 | 0 | 2 | 1 | 0.691318 |
+| 3 | 2 | 08:44:05 | 4 | 1 | 0 | 2 | 0.332351 |
+| 4 | 1 | 08:47:05 | 6 | 0 | 2 | 1 | 0.596269 |
+
+Exact finalized groups (all synthetic): [08:42,08:43) barcode_scan/found 3; [08:43,08:44) nova_prediction/predicted 1; [08:45,08:46) nova_prediction/predicted 1; [08:46,08:47) barcode_scan/not_found 1. Eight inputs = six finalized + one dropped as too late + one pending (08:49 minute). Four aggregate state groups removed. Two delayed-but-eligible events counted; one older event in finalized window dropped. Checkpoint reload/AQE/native Hadoop warnings did not prevent assertions; missing snapshot checksums mean checksum verification was unavailable for named files. No claim of exhaustive checkpoint integrity. Wave elapsed times include bounded query operation, not individual event latency or sustained throughput. All timestamps are synthetic, not real mobile activity. Isolated file stream; no live Kafka or API in this experiment. User copied revision 0.10 to canonical report, but no new Git push supplied (last confirmed 8fc324c). I10.3 complete at pilot scope.
+
+## 4.22 I10.4a — integrated historical analytics pipeline (prepared)
+
+Purpose: combine verified Kafka validation, stateful deduplication, typed historical Parquet and finalized minute windows in one executable pilot. Reuse the existing strict `classify` and `verify_validation` helpers, native topic creation and publisher from I10.3b/c1, and the original synthetic v1 contract. Do not consume old experiment topics (24-hour retention); create a fresh three-partition `food-scan-live-<suffix>` topic and isolated `data/backend/streaming/i10_4a_history_<suffix>` directory. No API, PostgreSQL, model or mobile changes. No new dependencies. Java 17, Spark 4.1.4, local[2], 2g driver, three shuffle partitions, UTC and existing Kafka connector. Native producer subprocess uses .venv-integration; Spark runs in .venv.
+
+`test_i10_4a_historical_pipeline.py` provides a reusable `process_cycle` stage function driven by a controlled test. Each cycle drains three independently checkpointed AvailableNow queries sequentially, not an unattended continuous service. Stage 1 writes `validated` Parquet with topic/partition/offset, reason and canonical payload only for valid records. Invalid records retain coordinates/reason, not payload. Stage 2 reads those decisions, strictly validated v1 payloads parsed into typed fields (integer schema version and nullable NOVA groups, string identifiers/status/source, timestamp event_ts), filters valid rows and deduplicates event_id using two-minute watermark. `history` Parquet retains typed event fields plus source coordinates. Stage 3 reads history and writes `finalized` Parquet (one-minute window start/end UTC epoch seconds, origin, event_type, status, event_count), append-only when closed by two-minute watermark. Each sink has its own checkpoint. Historical rows represent events admitted by bounded deduplication, not an immutable full raw archive; excessively late events may be withheld. No global ID uniqueness or conflict resolution after state expiry; future work required. No compaction or storage retention yet. No synthetic-to-real event conflation.
+
+Controlled fixture design: first two waves reuse I10.3c1 19-record plan (13 valid deliveries, six invalid, three exact repeats, ten unique). Set valid timestamps to anchor UTC minute floor minus ten minutes +10s. Third wave nine new unique valid events at anchor +5m05s advances event time without using future timestamps. Publish once via existing native helper, verify explicit partition offsets and acknowledgements. Fourth cycle has no publication. Verify each validation coordinate/reason/payload, each historical event field/timestamp/allowed source coordinate, exact window counts, same query IDs/new run IDs, duplicate metric and no late drops expected in ordered pilot. No-input cycle must not add records. Full expected cumulative counts:
+
+| Cycle | New Kafka deliveries | Received cumulative | Valid deliveries cumulative | Invalid cumulative | Historical unique | Finalized events | Pending events |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 9 | 9 | 6 | 3 | 6 | 0 | 6 |
+| 2 | 10 | 19 | 13 | 6 | 10 | 0 | 10 |
+| 3 | 9 | 28 | 22 | 6 | 19 | 10 | 9 |
+| 4 | 0 | 28 | 22 | 6 | 19 | 10 | 9 |
+
+First ten unique events should form six exact finalized groups in the first minute: barcode_scan/found 3, not_found 2, ambiguous 1, invalid_barcode 1, database_unavailable 1; nova_prediction/predicted 2. Nine latest events remain open. Final 28 = 6 invalid + 3 duplicate deliveries + 19 historical; 19 historical = 10 finalized + 9 pending. Count history and finalized windows separately (do not add them as independent events). Final report `data/backend/streaming/i10_4a_historical_pipeline_report.json` plus per-cycle phase, ack and fixture files. Printed summary omits detailed phases, saved report retains them. Fresh isolated pilot directory on failure; no auto retry of publishing and no overwrite of successful report. Syntax compilation and pure Python fixture/negative verification self-tests passed in report-author environment; live PySpark/Kafka execution unavailable and remains unverified. Reusing verified code reduces but does not eliminate integration risk. No production service, continuous multi-stage operation, PostgreSQL sink, dashboard or load claims. Next verify the integrated pilot, then provision isolated PostgreSQL analytics schema and idempotent ingestion with read-only dashboard access.
+
+```bash
+.venv/bin/python -m src.streaming.test_i10_4a_historical_pipeline --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_4a_historical_pipeline
+```
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -310,3 +353,5 @@ Official references: https://spark.apache.org/docs/4.1.0/streaming/apis-on-dataf
 | 0.8 | 2026-11-29 | Recorded successful live 18-event stream and checkpoint restart; prepared separate strict validation and stateful deduplication pilot. |
 
 | 0.9 | 2026-11-29 | Recorded verified strict validation and state-store deduplication; prepared isolated event-time window and late-arrival experiment. |
+| 0.10 | 2026-11-29 | Recorded I10.3c2 first-wave JSON serialization failure and prepared strict UUID-safe reporting correction plus regression tests. |
+| 0.11 | 2026-11-29 | Verified corrected window experiment and state eviction; prepared integrated typed historical Parquet and finalized-window pipeline with no-input rerun. |
