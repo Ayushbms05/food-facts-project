@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.16 | 29 November 2026 | Dashboard layout user-confirmed; orchestration preflight prepared**
+**Living technical report | Revision 0.21 | 29 November 2026 | Repeated warm-worker benchmark verified**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -34,7 +34,7 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c2 verified complete; UUID reporting correction verified |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a–b verified complete |
 | I10.5 | Streamlit dashboard using measured results | Reader and dashboard verified; corrected layout user-confirmed |
-| I10.6 | Incremental snapshot publication, then performance, lag and recovery tests | I10.6a verified; I10.6b preflight prepared |
+| I10.6 | Incremental snapshot publication, then performance, lag and recovery tests | I10.6a and I10.6b.2–3 verified; I10.6b.4 prepared |
 | I9/I11 | Mobile integration and final demonstration | Android in parallel; final tests pending |
 
 ## 4. I10.1 — Local Kafka infrastructure (prepared)
@@ -410,6 +410,52 @@ Next I10.6b: extract a reusable bounded, checkpoint-aware orchestration path fro
 
 Preflight: verify the integration branch, inspect Git changes, check that local data, environments and credentials remain ignored/untracked, stage only reviewed streaming source, requirements, ignore rules and report, then record the checkpoint. Obtain the current source files (not data, secrets, or trained models) before refactoring; report descriptions alone do not establish exact Python function signatures or environment keys. The orchestration implementation and its tests remain pending.
 
+## 4.31 I10.6b — restricted writer and reusable bounded worker (prepared, 29 November 2026)
+
+Git evidence: user terminal confirms integration commit `ff0ab42` pushed from `a77dd62`, local HEAD and origin synchronized, clean status. Seven staged files, 573 insertions and 6 deletions. Both original local secrets and generated data/environments ignored, original secrets untracked. Source ZIP supplied and inspected; exact existing `process_cycle`, strict validator, history/window verification, `build_snapshot`, `readback` and reader helpers reused. Existing dashboard and test files unchanged.
+
+New files `src/streaming/analytics_db_writer.py` and `src/streaming/streaming_worker.py`. Writer provisioned once using administrator, random SCRAM credential in ignored mode-0600 `infra/.env.analytics-writer`; SELECT/INSERT only on five existing analytics tables, no DDL or catalogue grants. Verify role attributes, membership, schema rights and table/column privileges for five analytics and three catalogue tables, rollback zero-row UPDATE/DELETE denial tests. Publisher uses same advisory transaction lock and snapshot readback, inserts only when revision absent, refuses digest conflict and confirms exact readback via independent reader. Scope is named relations, not cluster-wide security audit; a trusted writer can still insert data, so local worker validation is required. No new dependency or schema change. If provisioning fails preserve secret and role state; do not reset blindly.
+
+Worker uses fresh isolated `food-scan-live-<12hex>` topic with existing 3-partition creator, persistent manifest and directory `data/backend/streaming/i10_6b_worker_<12hex>`, local nonblocking flock, three separate AvailableNow checkpoint stages, explicit Java 17 and Spark 4.1.4. Derive cumulative canonical validated decisions from committed Parquet rather than fixture expectation. Verify contiguous offsets from zero, reasons, event schema and canonical metadata, consistent duplicate ID payload, exact historical events/coordinates, event-time windows against maximum event time minus two minutes, and no reported watermark drops. Only synthetic bounded in-order/no-late-loss workload supported: conflicting duplicates or late drops stop the worker, including cases where expired duplicates recur. Full-history collect capped at 10,000 rows per stage (not an ingestion or disk limit). Source digest covers sorted decisions, not raw invalid payload bytes. Prior per-partition prefixes checked against earlier digest; prior finalized groups cannot change. Revisions use existing database identity pattern, with new isolated suffix. Write local snapshot before publication, exclusive link of flushed temporary JSON, verify existing latest revision before next processing on resume. No new revision on identical cumulative input; exact previous snapshot required. No power-loss/transactional filesystem guarantee; no automatic recovery from damaged checkpoints, expired Kafka data or uncertain initial topic creation. Fresh demo uses old controlled three-wave fixtures, verifies decisions against original payload expectations and reads all earlier revisions after no-input cycle. Separate `--run-id` resumes same topic/paths for bounded serial cycles; `--init` prepares a fresh topic but must be seeded before first processing. No automated input producer in generic worker mode. Dashboard retains manual refresh and explicit revision selection; lexicographic topic order does not mean newest globally.
+
+Authoring verification: both new modules compiled; worker pure tests (three cumulative revisions, unchanged no-input revision, coordinate rejection, immutable file write), writer mocked insert/replay/conflict/digest tests, existing I10.6a, I10.4b and I10.5 pure regressions passed. Live role provisioning, SQL privileges, Kafka/Spark pipeline, exact database readback, restart and timing unverified in authoring container (Docker/PySpark/Psycopg/Kafka client unavailable). User will run local tests. Expected demo cumulative deliveries 9/19/28/28, history 6/10/19/19, finalized 0/0/10/10, exactly three revisions. Controlled polling after demo can verify clean process restart with no inputs; actual failure recovery is separate I10.6d. No automatic dashboard refresh yet, no throughput or lag claims, no real user telemetry, no model/API/mobile changes. Next: verify demo and resume, then independent-arrival test, dashboard follow-latest per topic, controlled performance and recovery experiments. Do not commit generated data or secret.
+
+## 4.32 I10.6b.2–3 — Observed restricted writer and worker results (29 November 2026)
+
+User-supplied terminal output confirms writer credential ignore rule and no tracked credential path, both offline self-tests passed, PostgreSQL and Kafka healthy, and restricted writer provision/verification passed on five analytics tables and three catalogue tables. No catalogue access or UPDATE/DELETE on checked tables. Worker `2ab5f05a3690`, topic `food-scan-live-2ab5f05a3690`, local directory `data/backend/streaming/i10_6b_worker_2ab5f05a3690`. All four cycles passed, reader exact match each time, prior revisions verified at completion. Spark 4.1.4 connector dependencies cached. Stage query IDs stayed stable across cycles and run IDs changed. Zero reported watermark drops. Native-Hadoop fallback, state loading, AQE and missing-checksum warnings did not prevent successful execution; no independent checkpoint-integrity or failure-recovery guarantee.
+
+| Cycle | New input | Received | Rejected | Duplicates | History | Finalized | Pending | Inserted | Cycle seconds | Publication seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 1 | 9 | 9 | 3 | 0 | 6 | 0 | 6 | yes | 6.473177084 | 0.113985709 |
+| 2 | 10 | 19 | 6 | 3 | 10 | 0 | 10 | yes | 3.169415917 | 0.083463500 |
+| 3 | 9 | 28 | 6 | 3 | 19 | 10 | 9 | yes | 3.461518042 | 0.076461209 |
+| 4 | 0 | 28 | 6 | 3 | 19 | 10 | 9 | no | 0.376344542 | 0.068509000 |
+
+Run IDs `i10_6_stream_2ab5f05a3690_r000001` through `r000003`; final digest `16be7251a203459c8f9143b7946efc58cf605378c88f2458c68bce43d88a7d35`. This is a controlled small-workload timing, not a throughput or end-to-end latency benchmark. Earlier dashboard screenshot showed the I10.6a topic, not the new worker. An older terminal transcript contained a report v0.5 copy; user clarified it was not the current worker terminal. Preserve latest report, no repeat needed. Latest confirmed Git checkpoint remains ff0ab42; new files not yet confirmed committed.
+
+## 4.33 I10.6b.4 — Independent arrival and dashboard follow-latest (prepared)
+
+Reuse the verified worker unchanged. Initialize a fresh isolated topic with `streaming_worker --init`; use a new `live_demo.py` in the native integration environment to prepare the same three deterministic fixture waves, then send each from a different terminal. Seed wave 1 before starting worker (`--run-id ID --cycles 40 --interval 5` in Spark environment). For wave 2 and 3 require previous local snapshot and independently verified PostgreSQL readback before publishing; existing native helper verifies exact Kafka acknowledgement coordinates and watermarks. Exclusive intent and ack files prevent blind re-publication; stop and inspect if uncertain. Do not mix other publishers or use the old demo topic. Fixture timestamps are controlled event times, not actual scan times; no actual user events, no new API calls. Wave 3 deliberately advances event time by five minutes, demonstrating window finalization. Each wave is manually paced to isolate revisions; publishing during a cycle is allowed but only after previous snapshot has been verified. `--verify` requires three revisions, expected six metadata counts per revision, acknowledged waves and final unchanged no-input cycle; live tests pending.
+
+Dashboard: preserve original CSS and all five views. Manual snapshot selection remains default. Optional Follow latest revision mode selects one worker ID and uses Streamlit fragment polling every five seconds in active session; each poll reads latest numeric revision of that worker only in a repeatable-read read-only transaction, verifies the snapshot digest, and displays last verified read UTC (not event time or publication time). Manual Refresh discovers newly created topics; follow mode cannot switch workers merely because another publishes. On read failure show error, not falsely fresh metrics. No Spark triggered from dashboard, no new dependencies. Actual browser fragment rendering/poll behavior, independent Kafka/Spark execution and DB verification remain pending; no guarantee of five-second end-to-end latency. Pure fixture/count oracle, original dashboard regression, worker offline regression, latest selection (mixed streams, numeric ordering, empty and unrelated inputs) and syntax checks passed in authoring container; Streamlit, Kafka, Spark and Psycopg not installed there. Five-second interval and 40 cycles are chosen for bounded local demonstration, not performance-optimized. No changes to serving backend, model or existing checkpoints. Next I10.6c measured scale, latency and lag, then I10.6d recovery.
+
+
+## 4.34 I10.6b.4 — Observed independent arrival (29 November 2026)
+
+User-supplied producer and worker outputs establish that all three offline regressions passed and the fresh worker `7151a8314500` processed 40 cycles successfully. Topic `food-scan-live-7151a8314500`; directory `data/backend/streaming/i10_6b_worker_7151a8314500`. Waves acknowledged 9, 10, 9 deliveries; partition high offsets progressed [3,3,3], [7,6,6], [10,9,9] with low offsets zero. Three exact database revisions and a final no-input cycle were independently verified by `live_demo --verify`. All 40 reader matches true, no watermark drops reported, three insertions and 37 unchanged cycles. Query IDs stable within the process. Final snapshot digest `45a497617b35c4e2352315ba34b4f94a5bd7e9f46cd9fe45f7bb660bd9e1b142`.
+
+| Revision | Worker cycle | New deliveries | Received | Rejected | Duplicates | History | Finalized | Pending | Cycle s | Publication helper s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 9 | 9 | 3 | 0 | 6 | 0 | 6 | 5.337117916 | 0.120523500 |
+| 2 | 27 | 10 | 19 | 6 | 3 | 10 | 0 | 10 | 2.078712791 | 0.077910709 |
+| 3 | 31 | 9 | 28 | 6 | 3 | 19 | 10 | 9 | 2.434618666 | 0.078013958 |
+
+Idle cycle median 0.362954500 s (range 0.331563000–0.428804292 s). Cycle timings exclude polling sleep and initial JVM setup outside the loop; not per-event latency or formal capacity evidence. Mac Spark state-store checksum warnings recur without preventing verified output. Full recovery testing remains pending. Dashboard screenshot shows correct new worker selected, follow-latest enabled, 28 deliveries, 19 historical, 16 scans, three prediction requests, six found, three predicted, six rejects and three duplicates. The final screenshot supports final rendering in follow mode but does not establish observed automatic transition timings. Duplicate sidebar captions are visible; remove the extra caption inside `render_snapshot` (also avoids writing outside fragment content). No change to styling, charts or data logic. Git checkpoint ff0ab42 remains last confirmed; newer sources pending commit.
+
+## 4.35 I10.6c.1 — Controlled burst scaling pilot (prepared)
+
+New `src/streaming/benchmark_i10_6c1_burst.py` runs from `.venv-integration`, invokes the unchanged Spark worker in `.venv`, uses three fresh topics/checkpoints per three-size sweep, and measures one cold process trial per size (100, 1000, 5000 deliveries). Every ten deliveries contain eight unique valid synthetic events, one exact duplicate, one malformed JSON. Same event time per trial; no final windows expected because the watermark does not advance. Existing 10,000-row cap remains unchanged. Each trial preloads the burst then starts the worker for two cycles with no sleep, verifying one exact snapshot (including aggregate tables, source digest, offsets), one idle cycle, no late drops and restricted reader readback; topic end offsets must remain unchanged. Acknowledgements checked per coordinate, no automatic retries after uncertainty; preserve topic, fixture, intent, logs and evidence. Producer callbacks are timed from enqueue to servicing, not broker-only latency. Cycle throughput = all deliveries / first worker cycle duration; includes validation, cumulative checks and publication, excludes JVM initialization. Report also includes producer rate, callback p50/p95, process wall time including idle cycle, last-ack-to-first verified worker-log observation (includes launch and polling overhead; 0.1 s observation polling), and send-start-to-first verified log observation. These are not individual event-to-dashboard latency measurements. Publication backlog is high offset minus verified snapshot next offset, not Kafka consumer-group committed lag. A single preloaded burst is not a sustained capacity or multi-node benchmark. Keep other workloads stopped; no serving or model changes. One trial per size is an exploratory scale check; later repeat matched trials and measure sustained independent waves/lag under load. Actual Kafka/Spark/PostgreSQL execution pending. Pure oracle tests for all sizes, balanced partitions, percentile and negative fixture; existing dashboard/worker regressions and syntax compilation passed in authoring environment. No service runtime test there. New dashboard patch removes only redundant sidebar caption; browser confirmation pending.
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -456,3 +502,70 @@ Preflight: verify the integration branch, inspect Git changes, check that local 
 | 0.15 | 2026-11-29 | Verified three incremental snapshots and no-input repeat; prepared dashboard toolbar clearance and width-argument correction. |
 
 | 0.16 | 2026-11-29 | Recorded user-confirmed dashboard layout, prepared source/Git preflight for I10.6b; orchestration not implemented. |
+
+| 0.17 | 2026-11-29 | Recorded Git checkpoint ff0ab42; prepared restricted writer and bounded reusable orchestration; pure tests passed, live verification pending. |
+
+| 0.18 | 2026-11-29 | Recorded verified restricted writer and automated worker; prepared independent waves and selected-topic dashboard auto-refresh. |
+
+| 0.19 | 2026-11-29 | Recorded 40 successful independent worker cycles, corrected duplicate sidebar text, prepared bounded burst benchmark. |
+
+## 4.36 I10.6c.1 — Observed burst scaling results (29 November 2026)
+
+User terminal output confirms all offline tests passed, both containers healthy, and all three fresh-topic burst trials passed exact snapshot and restricted-reader checks. Preflight Docker stats were instantaneous: Kafka 594.5 MiB / 1.5 GiB, CPU 71.48%; PostgreSQL 75.31 MiB / 3.825 GiB, CPU 0.00%. Disk available 246 GiB. These are not peak or sustained utilization measurements. Whether all competing native processes were stopped was not independently checked. Results report `data/backend/streaming/i10_6c1_burst_029ee5428903.json`.
+
+| Deliveries | Topic suffix | History | Duplicate | Rejected | Finalized | Pending | End offsets |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 100 | 5d9fa250a867 | 80 | 10 | 10 | 0 | 80 | 34,33,33 |
+| 1000 | e628a6cf3f94 | 800 | 100 | 100 | 0 | 800 | 334,333,333 |
+| 5000 | fe88e31aa743 | 4000 | 500 | 500 | 0 | 4000 | 1667,1667,1666 |
+
+All 6100 deliveries acknowledged; 4880 unique valid, 610 duplicates, 610 rejects. Each trial had one revision, exact reader match, and publication backlog [0,0,0]. Pending windows are not a publication backlog; all events in a trial share one event time and no watermark advancement is expected.
+
+| Deliveries | Producer s | Producer deliveries/s | Callback p50 ms | Callback p95 ms | Cycle s | Cycle deliveries/s | Publication helper s | Idle cycle s | Send start to first verified log s | Worker wall s |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|0.516999291|193.423863|516.070500|516.915958|5.823423625|17.172029|0.116044542|0.407276458|9.917679291|10.739299417|
+|1000|0.521746875|1916.638217|519.963437|521.325041|5.570942541|179.502839|0.078248209|0.415711292|8.349140833|9.265783416|
+|5000|0.539959291|9259.957340|531.182229|537.482000|5.855604792|853.882763|0.077055709|0.522137292|8.688461833|9.274491583|
+
+The 50x workload increase produced about 49.72x cycle throughput; cycle duration stayed near 5.6–5.9 s, suggesting fixed overhead dominates this small bounded range. Producer callback latency includes batching and callback servicing; publication helper includes restricted-reader verification. First verified log timing includes polling observation and cold process launch, not per-event or browser latency. Single trial per size, ascending order, no confidence intervals, no maximum-capacity or sustained-throughput claim. The existing worker rereads cumulative Parquet for reconciliation, so Spark incremental source consumption does not imply bounded total processing work. Git last confirmed ff0ab42; current source/report changes not yet committed. Dashboard duplicate-caption fix passed regression; no new browser screenshot supplied after the fix.
+
+## 4.37 I10.6c.2 — Repeated closed-loop warm-worker benchmark (prepared)
+
+Use new `src/streaming/benchmark_i10_6c2_repeated.py` in `.venv-integration`; it reuses existing burst workload fixtures, Kafka watermark helper, snapshot validation and unchanged Spark worker in `.venv`. Three sequential isolated trials, five waves of 1000 deliveries per trial (15000 total across trials, 5000 per worker below 10000 cap). Each wave has 800 unique valid, 100 duplicate and 100 invalid deliveries. Unique IDs across waves, duplicate pairs within waves, same UTC event time across each trial to isolate arrival workload from event-time watermark progression. No final windows expected. Explicit round-robin partitioning repeated per wave gives cumulative end offsets 1670,1665,1665. Start one worker for six cycles per trial (five input cycles and one idle), with 10-second sleep between cycles; send wave 1 before launch, subsequent waves only after observing the prior exact publication. Reuse one native producer per trial. Producer acknowledgements and topic offsets verified for every wave. If a wave splits across cycles or an idle cycle occurs unexpectedly, fail safely, preserve artifacts and inspect; no retries or automatic topic deletion. A split is a scheduling/experiment issue, not necessarily lost data. Independent fixture oracle verifies cumulative aggregate tables, source digests and offsets; verify all five local and database revisions exactly, persistent checkpoint IDs, distinct query run IDs, no late drops, and final idle without insertion. Measure per-wave enqueue-to-callback latency, producer throughput, cycle throughput, publication helper, first verified log after send and flush, offset-derived publication backlog before/after, idle overhead, and overall closed-loop rate from first send to last verified log (includes startup, polling sleep and harness). Report cold first cycle versus warm later cycles, median and empirical nearest-rank p95 across 12 warm cycles; small samples, dependence within each trial, no statistical confidence or production capacity claim. This is paced repeated load, not sustained open-loop saturation. Warm producer reuse differs from prior cold burst producer tests. Cumulative history grows across waves, so cold/warm contrast is descriptive, not a controlled isolation of startup alone. No service disruption, model, dashboard or schema changes. Offline self-tests (new cumulative oracles, offsets, phase and negative tests, previous burst and worker tests) passed in authoring environment. Live services unavailable there; actual execution pending on Mac.
+
+```bash
+.venv-integration/bin/python -m src.streaming.benchmark_i10_6c2_repeated --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+SPARK_LOCAL_IP=127.0.0.1 PYSPARK_PYTHON="$PWD/.venv/bin/python" \
+.venv-integration/bin/python -m src.streaming.benchmark_i10_6c2_repeated --trials 3
+```
+
+Artifacts: per-topic `repeated_fixture.json`, `repeated_expected.json`, `repeated_intent_*.json`, `repeated_ack_*.json`, `repeated_result_*.json`, `repeated_worker.log`, `repeated_summary.json`, and overall `data/backend/streaming/i10_6c2_repeated_<id>.json`. Preserve local data and checkpoints, do not commit generated reports or credentials. Next: assess results, checkpoint recovery and publication failure experiments (I10.6d), then final demonstration. A separate open-loop rate/saturation test is optional if time and current bounded worker permit; do not overclaim this experiment as such.
+
+
+## I10.6c.2 — Observed repeated benchmark results
+
+Date: 29 November 2026.
+
+- Independent trials: 3/3 passed.
+- Total deliveries: 15,000.
+- Unique valid events: 12,000.
+- Duplicates removed: 1,500.
+- Invalid deliveries rejected: 1,500.
+- Exact snapshot revisions: 15/15.
+- Median cold cycle: 5.883464 seconds.
+- Median warm cycle: 2.425338 seconds.
+- P95 warm cycle: 2.516650 seconds.
+- Median warm throughput: 412.313836 deliveries/s.
+- Median warm send-to-verified-log latency: 12.425715 seconds.
+- Median closed-loop throughput: 85.869066 deliveries/s.
+- Publication backlog after every wave: zero.
+
+The experiment used paced waves with a ten-second polling
+interval, not unrestricted sustained traffic.
+
+Evidence:
+data/backend/streaming/i10_6c2_repeated_97318d92ac42.json
+
+Next: I10.6d failure and recovery experiments.

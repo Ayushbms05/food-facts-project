@@ -35,3 +35,5 @@ EOF
 # Analytics dashboard
 /infra/.env.analytics
 /.venv-dashboard/
+
+infra/.env.analytics-writer

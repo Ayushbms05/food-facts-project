@@ -119,29 +119,69 @@ def overview(d):
     return kpis(cards)+reconciliation+'<div class="ff-panels">'+lookup+prediction+'</div>'
 
 
+def stream_revisions(runs):
+    """Map exact stream IDs to their highest numeric published revision."""
+    import re
+    latest={}
+    for rid in runs:
+        match=re.fullmatch(r'i10_6_stream_([0-9a-f]{12})_r([0-9]{6})',rid)
+        if match:
+            worker,rev=match.groups()
+            if worker not in latest or int(rev)>int(latest[worker].rsplit('_r',1)[1]):
+                latest[worker]=rid
+    return latest
+
+
 def render():
-    import pandas as pd
     import streamlit as st
-    from src.streaming.analytics_db_access import reader_connection, list_runs, load_snapshot, digest
+    from src.streaming.analytics_db_access import reader_connection, list_runs, load_snapshot
     st.set_page_config(page_title='Food Facts | Streaming Analytics',page_icon='📊',layout='wide',initial_sidebar_state='expanded')
     st.markdown(CSS,unsafe_allow_html=True)
     st.sidebar.markdown('<div class="ff-eyebrow">Food Facts / BDA</div><div class="ff-brand">NOVA Analytics</div><div class="ff-sub">Streaming research dashboard</div>',unsafe_allow_html=True)
     page=st.sidebar.radio('Navigation',['Overview','NOVA analysis','Products','Time windows','Pipeline details'],label_visibility='collapsed')
     st.sidebar.divider()
     st.sidebar.button('Refresh published snapshots',width='stretch')
+    live=st.sidebar.toggle('Follow latest revision',value=False)
     try:
         with reader_connection() as conn:
-            conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
             runs=list_runs(conn)
-            if not runs:
-                st.warning('No published analytics snapshots.'); return
-            # Sort order is deterministic, not a timestamp or global freshness indicator.
-            rid=st.sidebar.selectbox('Experiment snapshot',runs,index=len(runs)-1,format_func=lambda x:x.replace('i10_4a_history_','History / ').replace('i10_6_stream_','Stream / ').replace('_r',' / rev '))
-            s=load_snapshot(conn,rid)
     except Exception:
-        st.error('Could not read or verify the analytics snapshot. Check PostgreSQL and run the reader verification command.'); return
+        st.error('Could not list published snapshots. Check PostgreSQL and refresh.'); return
+    if not runs:
+        st.warning('No published analytics snapshots. Refresh after the first publication.'); return
+    if live:
+        topics=sorted(stream_revisions(runs))
+        if not topics:
+            st.warning('No streaming revisions published yet.'); return
+        selected=st.sidebar.selectbox('Worker / topic',topics,format_func=lambda x:'Stream / '+x,key='ff_live_topic')
+        st.sidebar.caption('Automatically reads every 5 seconds while this session is active. Follows the selected worker only.')
+    else:
+        selected=st.sidebar.selectbox('Experiment snapshot',runs,index=len(runs)-1,format_func=lambda x:x.replace('i10_4a_history_','History / ').replace('i10_6_stream_','Stream / ').replace('_r',' / rev '))
+    st.sidebar.caption('Read-only PostgreSQL · UTC\n\nRevisions are cumulative, never additive. Refresh rereads published data; it does not run Spark.')
+
+    def refresh_content():
+        try:
+            with reader_connection() as conn:
+                conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+                rid=stream_revisions(list_runs(conn))[selected] if live else selected
+                s=load_snapshot(conn,rid)
+        except Exception:
+            st.error('Could not read or verify the analytics snapshot. No fresh data displayed. Check PostgreSQL.'); return
+        if live:
+            st.caption(f'Following {selected} · revision {rid.rsplit("_r",1)[1]} · last verified read {datetime.now(timezone.utc):%H:%M:%S} UTC')
+        render_snapshot(page,rid,s)
+
+    if live:
+        st.fragment(run_every=5)(refresh_content)()
+    else:
+        refresh_content()
+
+
+def render_snapshot(page,rid,s):
+    import pandas as pd
+    import streamlit as st
+    from src.streaming.analytics_db_access import digest
     d=dashboard_data(s); m=d['meta']
-    st.sidebar.caption('Read-only PostgreSQL · UTC\n\nSelect one snapshot; revisions are cumulative, never additive. Refresh rereads published data; it does not run Spark.')
     heading='Streaming Analytics Dashboard' if page=='Overview' else page
     st.markdown(f'<div class="ff-header"><div><div class="ff-eyebrow">Food Facts · Streaming intelligence</div><h1>{escape(heading)}</h1><div class="ff-sub">Kafka deliveries, barcode lookup activity and NOVA predictions</div></div><span class="ff-tag">Published snapshot · synthetic</span></div>',unsafe_allow_html=True)
     if page=='Overview':
