@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.2 | 29 November 2026 | I10.1 verified; I10.2a prepared**
+**Living technical report | Revision 0.3 | 29 November 2026 | I10.2a verified; I10.2b prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -30,7 +30,7 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | Step | Scope | Status |
 |---|---|---|
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
-| I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | I10.2a prepared; remaining planned |
+| I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | I10.2a verified; I10.2b prepared; ingestion pending |
 | I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | Planned |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | Planned |
 | I10.5 | Streamlit dashboard using measured results | Planned |
@@ -102,6 +102,26 @@ Native admin metadata must report one broker at 127.0.0.1:9092. Create uniquely 
 
 Next: after native protocol succeeds, construct controlled synthetic events from actual verified HTTP responses, then introduce a separate opt-in ingestion interface with delivery failure behavior. Spark connector/stream processing follows, with checkpoint and output design. No changes to current FastAPI or mobile branch in I10.2a.
 
+## 4.7 I10.2a — Observed native Kafka results (29 November 2026)
+
+User-supplied terminal output confirms `pip check` returned no broken requirements; all 12 valid schema fixtures and 14 invalid cases passed. Both PostgreSQL and Kafka were healthy. Docker stats snapshot before native test: Kafka CPU 0.85%, memory 447.8 MiB / 1.5 GiB (29.15% as reported), 103 PIDs; PostgreSQL CPU 3.32%, memory 71.65 MiB / 3.825 GiB (1.83%), six PIDs. Combined reported usage 519.45 MiB; excludes other VM/native process overhead, not sustained load or capacity evidence. No resource allocation change recommended yet.
+
+Native client metadata verified the advertised host listener at 127.0.0.1:9092. Fresh topic `food-scan-pilot-f4b3ade0445c`, three partitions, replication factor 1, retention.ms 86400000. All 12 deliveries acknowledged, four per partition, offsets 0–3; both consumer passes verified keys, offsets and payloads. Counts: barcode_scan 8, nova_prediction 4; found 3, ambiguous 1, not_found 2, invalid_barcode 1, database_unavailable 1, predicted 2, needs_review 1, invalid_ingredients 1. Elapsed 0.665457542 seconds including pilot operations, not a throughput or latency benchmark. Report `data/backend/streaming/i10_2a_native_kafka_report.json`. The report prints client_version `2` (not a complete version), librdkafka_version `2.16.0`. The previous script indexes `version()[0]`; the exact Python distribution version is not established by the output, so obtain `importlib.metadata.version("confluent-kafka")` and use that method in new scripts. Do not overwrite old evidence. All events synthetic fixtures, no live API calls or user scans. No consumer commits, restart or end-to-end delivery guarantee. I10.1 Git checkpoint not yet confirmed in supplied logs; stage verified Kafka files together with I10.2a schema, native test, requirements and this report if still uncommitted. No new backend or Android changes.
+
+## 4.8 I10.2b — Generate events from live API responses (prepared)
+
+Purpose: simulator calls existing localhost FastAPI v0.3.0 and maps real response metadata to the existing synthetic-only version 1 event schema. This is not automatic backend capture or mobile telemetry. Reuse previously verified `benchmark_i8_8_backend.py` HTTP helpers and `catalogue_lookup.normalize_barcode` to avoid changing established behavior. Run health and API version preflight, then 15 serial controlled requests: nine barcode scans (six established lookup fixtures, invalid barcode, 12-digit alias of known code, repeat of absent code), four original manual predictions, one reviewed suspicious OCR and one reviewed symbol-only OCR. Check established statuses, response row counts, original model metadata and scores within 0.1 percentage point, and alias/repeated absent response digest equality. Read actual recorded_nova only for found, actual predicted_nova only for successful inference; invalid barcode becomes null; require API and canonical request key agree. Input source from validated request, cross-check on successful predictions. Never copy full response, raw ingredient text, raw invalid barcode or images into event/report. Generate unique UUID4 per request including repeat/alias scans and UTC time at mapping. Expected healthy workload: found 5, not_found 2, ambiguous 1, invalid_barcode 1; predicted 4, needs_review 1, invalid_ingredients 1. No intentional outage or fabricated unavailable outcomes. Unexpected responses stop before publication; verify health before and after.
+
+Script `src/streaming/test_i10_2b_api_events.py` first runs four positive/four negative mapping self-tests. After all API calls pass, creates a fresh `food-scan-api-<suffix>` topic, three partitions, five messages per partition via explicit round robin, replication factor 1 and 24h retention. Require acknowledgements with expected partition/offset, consume all messages and replay exactly, verify watermarks (0,5), keys, payloads and counts. Capture actual installed distribution version using importlib.metadata; preserve existing reports. Save exclusive `data/backend/streaming/i10_2b_api_events_report.json` with per-case HTTP status/time and minimal event, consumed coordinates, summary and limitations. Failed publishing can leave a partial topic, never blindly delete/reuse it. No PostgreSQL writes, model changes, new dependencies or FastAPI modifications. New script syntax and eight mapping self-tests passed in authoring environment; live HTTP/Kafka execution pending. Event delivery from the simulator is not coupled to serving requests; subsequent I10.2c will introduce a separately opt-in ingestion endpoint, bounded acknowledgements and failure behavior, before Spark. The pilot topic expires under retention; create fresh controlled inputs for later streaming tests rather than relying on old offsets.
+
+```bash
+# Terminal 1, healthy PostgreSQL and Kafka:
+.venv-integration/bin/python -m uvicorn src.integration.food_api:app --host 127.0.0.1 --port 8000
+# Terminal 2:
+.venv-integration/bin/python -m src.streaming.test_i10_2b_api_events --self-test
+.venv-integration/bin/python -m src.streaming.test_i10_2b_api_events
+```
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -121,3 +141,4 @@ Next: after native protocol succeeds, construct controlled synthetic events from
 | 0.1 | 2026-11-29 | Established independent streaming scope and parallel Android schedule; prepared local Kafka pilot and verification protocol. |
 
 | 0.2 | 2026-11-29 | Recorded verified Kafka smoke/replay and prepared native Python protocol and versioned event pilot. |
+| 0.3 | 2026-11-29 | Recorded native Kafka verification and resource snapshot; identified incomplete client-version field and prepared live API-derived event pilot. |
