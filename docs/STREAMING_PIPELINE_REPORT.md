@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.3 | 29 November 2026 | I10.2a verified; I10.2b prepared**
+**Living technical report | Revision 0.6 | 29 November 2026 | I10.2 verified; Spark connector pilot prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -30,8 +30,8 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | Step | Scope | Status |
 |---|---|---|
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
-| I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | I10.2a verified; I10.2b prepared; ingestion pending |
-| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | Planned |
+| I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
+| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a prepared; later steps pending |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | Planned |
 | I10.5 | Streamlit dashboard using measured results | Planned |
 | I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
@@ -122,6 +122,60 @@ Script `src/streaming/test_i10_2b_api_events.py` first runs four positive/four n
 .venv-integration/bin/python -m src.streaming.test_i10_2b_api_events
 ```
 
+## 4.9 I10.2b — Observed API-derived Kafka results (29 November 2026)
+
+User supplied successful terminal output: all eight mapping self-tests, 15 actual HTTP responses and health checks passed against API 0.3.0. Nine barcode requests (five found, two locally not_found, one ambiguous, one invalid_barcode); six prediction requests (four predicted, one needs_review, one invalid_ingredients). Topic `food-scan-api-c441766ea273`, three partitions with five acknowledged messages each, both native read and replay verified. Python client 2.16.2, librdkafka 2.16.0. Elapsed 1.123780458 s for the complete experiment, not a throughput benchmark. Report `data/backend/streaming/i10_2b_api_events_report.json`. All event origins synthetic, no actual mobile users; simulator published directly, not automatic backend capture. Healthy dependencies only. No consumer offset commits or scan/prediction correlation. Previous streaming Git checkpoints not confirmed by supplied output. Preserve the report and topic until retention expires; do not assume messages retained forever.
+
+## 4.10 I10.2c — Opt-in HTTP ingestion and Kafka fault isolation (prepared)
+
+Add three streaming-only files: `scan_event_ingestion.py`, `event_api.py`, `test_i10_2c_event_ingestion.py`. The separate Uvicorn entrypoint imports the existing serving app and adds an APIRouter with POST /scan-events; original serving source and version 0.3.0 unchanged. No automatic event capture from GET /products or POST /predict. Existing startup still requires PostgreSQL; Kafka producer is lazy, so Kafka is not an application startup dependency. Validate exact version 1 synthetic-only schema; reject extra fields, real origin, invalid UUID/timestamp/GTIN and inconsistent NOVA. Client-submitted outcomes are not independently authenticated; not a trusted mobile telemetry interface. No personal fields/raw text retained. Local loopback only; no release/LAN/public deployment, authentication or consent support yet.
+
+Topic `food-scan-ingest-v1` (override `FOOD_SCAN_TOPIC` in both terminals if a new isolated run is necessary), three partitions, RF1, retention 24h. Create if absent, verify metadata and refuse any nonzero initial offsets. Existing broker has auto-create disabled. Shared lazy native producer, one lock with 1 s acquisition timeout, 3 s message timeout and bounded 4 s flush, idempotent producer/acks all. Key by UUID, natural partition selection, not fixed balanced partition counts. HTTP202 only with confirmed successful delivery callback and nonnegative Kafka coordinates; HTTP400 invalid event; HTTP422 invalid request shape via existing handler; HTTP503 event_delivery_unconfirmed for failure/busy/timeout. HTTP503 cannot generally prove no record was stored. No automatic HTTP retries or outbox, so events may be lost or duplicated on client retry; event IDs enable later deduplication. Acknowledgement is not end-to-end exactly-once or durable multi-broker replication. No request body size/rate limits; local pilot only.
+
+Test: collect 15 new real API response-derived synthetic events, POST each to ingestion and verify acknowledgement ID/topic/coordinates. Eight malformed events must be rejected and topic count remains 15. With explicit `--confirm-local-outage` and exclusive use of local Kafka, stop only kafka service, verify HTTP503 for one new event, confirm health and known lookup, milk prediction, OCR review fingerprints unchanged. Finally start same container (`start --wait --wait-timeout 180 kafka`), wait 3 s for reconnect, send one fresh synthetic event, verify serving unchanged, read/replay exactly 16 acknowledged events and compare all coordinates/keys/payloads/watermarks; no failed-outage record expected in this controlled stop-before-send experiment. Do not delete volumes/topics or blindly retry if a partial topic remains. If interrupted manually restore Kafka via start command. No Uvicorn restart during outage. A failed reconnect check is evidence to investigate, not a reason to recreate the broker. Exclusive report `data/backend/streaming/i10_2c_event_ingestion_report.json`; count distribution not assumed balanced. Python compilation and mock FastAPI route checks passed: success, four invalid inputs, callback error, pending timeout, subsequent success. Live Kafka, Docker and full existing app unavailable in authoring environment; actual test pending. No model/database or mobile branch changes.
+
+```bash
+# Terminal 1 (stop prior Uvicorn first)
+.venv-integration/bin/python -m uvicorn src.streaming.event_api:app --host 127.0.0.1 --port 8000
+# Terminal 2 (only if no other Kafka users)
+.venv-integration/bin/python -m src.streaming.test_i10_2c_event_ingestion --confirm-local-outage
+# If interrupted:
+docker compose -f infra/compose.kafka.yaml start --wait --wait-timeout 180 kafka
+```
+
+Next: after successful ingestion, verify Spark 4.1.4 Kafka connector coordinates against official documentation and run bounded streaming pilot with fresh events, explicit schema and isolated checkpoint. No need to wait for Android.
+
+## 4.11 I10.2c — Initial execution stopped at partition readiness (29 November 2026)
+
+User supplied traceback from `test_i10_2c_event_ingestion --confirm-local-outage`: `KafkaError{code=NOT_LEADER_FOR_PARTITION,val=6,str="Failed to get watermark offsets: Broker: Not leader for partition"}`. Failure was at the initial `watermarks()` call (line 50 of original script), after topic creation/metadata check and before `collect()`, event publication, invalid-event requests or broker stop. No events were published by this attempt; no outage, report creation or destructive action was reached. Topic may already exist; its current offsets and leaders remain to be verified. Kafka protocol error 6 is retriable; topic creation/metadata propagation or transient leader readiness is a likely explanation, not a confirmed root cause. Persistent leader/listener problems require inspection, not volume deletion.
+
+Revised `test_i10_2c_event_ingestion_v2.py` is distributed for replacement of canonical `src/streaming/test_i10_2c_event_ingestion.py`. Before reading watermarks, request fresh topic metadata, require exactly partitions 0/1/2 and one replica each, and require each leader to belong to the replica and in-sync sets. Retry selected transient Kafka read errors (3, 5, 6, 7 and local timeout -185) or temporarily absent leader metadata with one-second bounded backoff within a 30-second read-readiness budget. Each network read has at most five seconds or remaining budget; client creation/close may add overhead. Reopen read-only consumers on retry; unexpected errors and invalid topic shape remain fatal. Explicit uncached watermark reads; retain strict zero initial watermark check, exact final count/offset/payload/key assertions, and no publication retries. Recheck readiness after broker restart and before replay. Existing serving and ingestion source, broker configuration, topic and volume remain unchanged. The current test can be retried with the existing topic if empty; if nonempty, preserve it and select a fresh `FOOD_SCAN_TOPIC` in both terminals, restarting Uvicorn only before the next experiment. Do not restart it during the outage itself. Inspect topic with `docker compose -f infra/compose.kafka.yaml exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --describe --topic food-scan-ingest-v1`; inspect `logs --tail=100 kafka` if repeated readiness failure.
+
+Python syntax compilation and four mocked retry-helper scenarios passed (error 6/absent leader then success, error 5 then nonzero offsets returned unchanged, deadline failure, non-retriable error propagated). Kafka and the installed native client are unavailable in authoring environment; actual metadata/offset behavior and all I10.2c HTTP/outage assertions remain unverified. The test still requires explicit local outage confirmation and exclusive use of the broker. No new experiment result or successful checkpoint claimed. The earlier I10.2b results stand unchanged.
+
+References: https://kafka.apache.org/40/design/protocol/ (error 6 retriable); https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html (PartitionMetadata and watermark API).
+
+## 4.12 I10.2c — observed event ingestion and recovery (completed)
+
+The user supplied successful topic description and corrected test terminal output. Topic `food-scan-ingest-v1` (ID `zQWjHiBLRheTvreEvTBEgA`), three partitions, replication factor 1, min ISR 1 and retention 86400000 ms; each partition leader, replica and ISR was broker 1. Initial watermarks zero; 15 live API responses mapped and acknowledged by POST /scan-events; eight invalid events rejected with no extra records. During explicit local broker stop the expected producer disconnect/refused-connection logs appeared. Event HTTP503 `event_delivery_unconfirmed` after 3008.393291 ms; health, product, prediction and validation checks remained unchanged. Same container `2cf9d9ba44b8d2c8dc85737b1954ea13e5ee2d4b0d7ce25c77abd61285ebccfd` restarted, Compose displayed healthy in 6.6 s; one new event acknowledged after recovery. All 16 acknowledged events replay verified twice. Python client 2.16.2. Partition counts 0:7, 1:6, 2:3. Type counts: barcode_scan 10, nova_prediction 6. Status counts: found 6, ambiguous 1, not_found 2, invalid_barcode 1, predicted 4, needs_review 1, invalid_ingredients 1. The earlier readiness error no longer blocked the run; exact cause was not isolated and successful run does not prove retry branch was exercised. No extra event observed in this outage test; HTTP503 does not universally prove non-delivery. Key-based routing is not expected to balance such a small sample exactly. I10.2 complete within synthetic, local scope. No automatic capture, real user consent, auth, durable outbox, consumer commits or end-to-end exactly-once guarantee. Report `data/backend/streaming/i10_2c_event_ingestion_report.json` (script saves full records and acknowledgements, console omits these). Git checkpoint recommended; prior streaming push remains unconfirmed. Preserve canonical corrected test script and all verified evidence.
+
+## 4.13 I10.3a — bounded Spark Structured Streaming Kafka connector pilot (prepared)
+
+Objective: connect existing Spark 4.1.4 in `.venv` (not `.venv-integration`) to Kafka and independently verify all 16 stored HTTP-ingested events against the I10.2c JSON report, including partition/offset, key, event UUID and full validated payload. Reuse local Java 17, no Spark upgrade, no Python Kafka library in the Spark environment. Official 4.1.4 Kafka integration guide specifies JVM dependency `org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.4`; download via Spark/Ivy on first invocation. Native Kafka broker 4.1.2 does not need the same version number as Spark. No model or PostgreSQL needed; stop Uvicorn and other publishers for this isolated test, keep Kafka running. PostgreSQL may remain idle. No new messages, topic mutation, commits or volume deletion. Source has 24-hour retention setting, so old messages may expire; fail rather than skip missing data or republish into original topic. Reference report must include `records` with partition, offset and event. Exact source hash captured.
+
+Script `src/streaming/test_i10_3a_spark_kafka.py`. Spark local[2], driver 2g, three shuffle partitions, UTC session, `readStream.format("kafka")`, host listener, explicit offset zero for partitions 0/1/2, failOnDataLoss=true, maxOffsetsPerTrigger=6 (rate hint, actual batch sizes recorded). `availableNow=True` processes available input and terminates automatically, not a long-running stream. Write raw Kafka coordinates, key/value text and Kafka timestamp to isolated Parquet with a unique per-run checkpoint and output path under `data/backend/streaming/i10_3a_connector_<suffix>/`. Query wait 120 s after start; startup/package resolution is not included in that limit. Preserve partial output after failures. Verify progress sum 16 and exact payload/key/coordinate equality using bounded collect (17-row limit detects extras); validate original event schema; separately compute batch Spark summaries from pilot Parquet and compare with expected counts. This is not stateful streaming aggregation, deduplication, watermark handling or checkpoint recovery. Exclusive success report `data/backend/streaming/i10_3a_spark_kafka_report.json`; raw output and checkpoints are local ignored artifacts. No final historical storage schema implied. Synthetic-only. Record versions, source hash, observed batch progress and startup/query times, not throughput claims. Syntax compilation and pure Python reference/replay verification helpers passed against synthetic fixture with identical count/coordinate shape, including missing, duplicate and wrong-key rejection. PySpark/Kafka absent in authoring environment, actual dependency resolution, streaming execution and Mac memory behavior unverified.
+
+Commands (root):
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+.venv/bin/python -c 'import pyspark; print(pyspark.__version__)'
+PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_3a_spark_kafka
+```
+
+Expected success only after all 16 events and counts match. Next I10.3b: dedicated fresh topic and long-running micro-batch query with live arrival; I10.3c: explicit schema validation, event-ID deduplication and event-time windows. Official reference: https://spark.staged.apache.org/docs/4.1.4/streaming/structured-streaming-kafka-integration.html .
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -132,6 +186,7 @@ Script `src/streaming/test_i10_2b_api_events.py` first runs four positive/four n
 - Kafka 4.1.2 console formatter: https://github.com/apache/kafka/blob/4.1.2/tools/src/main/java/org/apache/kafka/tools/consumer/DefaultMessageFormatter.java
 - Python client wheel: https://pypi.org/project/confluent-kafka/2.16.2/
 - Python client API: https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html
+- librdkafka configuration: https://docs.confluent.io/platform/current/clients/librdkafka/html/md_CONFIGURATION.html
 - Prior project evidence: `docs/BACKEND_DEVELOPMENT_REPORT.md` revision 0.21, sections 2, 7.32–7.37 and 8.
 
 ## 6. Revision history
@@ -142,3 +197,8 @@ Script `src/streaming/test_i10_2b_api_events.py` first runs four positive/four n
 
 | 0.2 | 2026-11-29 | Recorded verified Kafka smoke/replay and prepared native Python protocol and versioned event pilot. |
 | 0.3 | 2026-11-29 | Recorded native Kafka verification and resource snapshot; identified incomplete client-version field and prepared live API-derived event pilot. |
+| 0.4 | 2026-11-29 | Recorded 15 verified API-derived events and prepared opt-in HTTP ingestion with controlled Kafka outage isolation. |
+
+| 0.5 | 2026-11-29 | Recorded I10.2c initial watermark error and prepared bounded partition-readiness retry without weakening delivery assertions. |
+
+| 0.6 | 2026-11-29 | Verified HTTP ingestion, invalid-event rejection and Kafka recovery; prepared bounded Spark Structured Streaming connector pilot. |
