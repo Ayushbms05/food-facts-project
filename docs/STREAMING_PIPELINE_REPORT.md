@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.6 | 29 November 2026 | I10.2 verified; Spark connector pilot prepared**
+**Living technical report | Revision 0.7 | 29 November 2026 | Spark connector verified; live stream and checkpoint pilot prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -31,7 +31,7 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 |---|---|---|
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
 | I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
-| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a prepared; later steps pending |
+| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a verified; I10.3b prepared; I10.3c pending |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | Planned |
 | I10.5 | Streamlit dashboard using measured results | Planned |
 | I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
@@ -176,6 +176,39 @@ PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i1
 
 Expected success only after all 16 events and counts match. Next I10.3b: dedicated fresh topic and long-running micro-batch query with live arrival; I10.3c: explicit schema validation, event-ID deduplication and event-time windows. Official reference: https://spark.staged.apache.org/docs/4.1.4/streaming/structured-streaming-kafka-integration.html .
 
+## 4.14 I10.3a — observed Spark connector results and Git checkpoint (completed)
+
+User-supplied terminal output confirms all 16 Kafka records exactly matched the I10.2c reference by key, partition, offset and payload. Reference SHA-256 `f38719b72c31a06f2a9e9831f32e926956b311a5c0109d6181d52a05883f5643`. Spark 4.1.4, JVM connector `org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.4`, JVM Kafka client 3.9.1. Ivy resolved 11 artifacts, resolution 14683 ms, artifact download 13323 ms; retrieved 62936 kB. Native Hadoop library and adaptive-execution warnings were nonfatal. No additional Hadoop service required. Startup 30.901585625 s including resolution; stream execution 2.843768541 s. Three nonempty batches observed:
+
+| Batch ID | Input rows | Trigger execution ms | addBatch ms | commitOffsets ms | getBatch ms | latestOffset ms | queryPlanning ms | walCommit ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 5 | 2231 | 1781 | 70 | 3 | 204 | 130 | 39 |
+| 1 | 5 | 191 | 115 | 34 | 0 | 0 | 4 | 36 |
+| 2 | 6 | 178 | 107 | 33 | 1 | 0 | 3 | 32 |
+
+Partition counts 0:7, 1:6, 2:3. Types: barcode_scan 10, nova_prediction 6. Statuses: found 6, not_found 2, ambiguous 1, invalid_barcode 1, predicted 4, needs_review 1, invalid_ingredients 1. All Spark batch summaries from the saved streaming output matched the reference. Pilot output `data/backend/streaming/i10_3a_connector_5d4e38f6810e/`; success report `data/backend/streaming/i10_3a_spark_kafka_report.json`. No live arrival, checkpoint restart, deduplication or stateful aggregation yet. The very short fixed-input run is not a throughput benchmark. The larger first batch duration is consistent with startup/initial processing overhead but causes not isolated.
+
+Git output confirms commit `8fc324c`, remote branch advanced `4a10fba..8fc324c` on `feature/bda-dl-integration`, branch tracking origin, no ahead/behind marker. Five files committed, 526 insertions and three deletions. `src/streaming/test_i10_3a_spark_kafka.py` remained untracked; stage it with this revision and push the connector checkpoint. No mobile branch changes. Prior I10.2 Git uncertainty resolved for this checkpoint by supplied output.
+
+## 4.15 I10.3b — live micro-batches and controlled checkpoint restart (prepared)
+
+Purpose: distinguish a bounded read of stored events from a continuously active streaming query. Use a fresh unique `food-scan-live-<suffix>` topic, three partitions, one replica, 24-hour configured retention. Never modify the verified ingestion topic. Script `src/streaming/test_i10_3b_live_stream.py` orchestrates Spark in `.venv` and invokes its own native helper through `.venv-integration/bin/python` for topic creation and publication. No new libraries, no FastAPI/model or PostgreSQL queries, no mobile changes. Stop Uvicorn to conserve RAM. Kafka stays healthy throughout; no Docker stop or deletion. Use existing Java 17, Spark 4.1.4, connector 4.1.4, local[2], 2g driver, three shuffle partitions, UTC, maxOffsetsPerTrigger=6 and two-second processing-time trigger. Use a fresh directory with raw Parquet and checkpoint; failOnDataLoss true and explicit initial zero offsets. Use strict event schema with new UUIDs per event. Native helper retries only temporary metadata/watermark reads with bounded readiness time; producer enables idempotence, acks all, verifies callback coordinates and final watermarks, no automatic application-level publication retry. Native helper subprocess timeout 100 seconds. Preserve partial topics and local files on failure.
+
+Three waves of six synthetic fixtures, exactly two events per partition per wave. Start Spark on empty topic, wait for initial progress (120 s polling budget) before publishing wave 1; require six input rows while active. Publish wave 2 only after wave 1 processing progress; require 12 cumulative input rows in same active query. Stop query and verify exactly 12 saved records. Publish wave 3 while stopped, assert broker end offsets six per partition. Restart identical query in same Spark session using same checkpoint AND output path; require same query ID, different run ID and only six new input rows in this restarted run. Stop and verify all 18 raw records by exact key, coordinate and full validated payload, no missing or repeated coordinates. Expected partitions six each, types 12 barcode and six prediction, statuses found 6, not_found 3, ambiguous 1, invalid_barcode 1, database_unavailable 1, predicted 3, needs_review 2, invalid_ingredients 1. These status values are deliberately generated fixture outcomes, not real dependency failures or live API calls. Record phase progress and timings (producer subprocess plus polling), identities and exact counts. Polling budgets are per wait, not overall wall limits; Spark startup and individual blocking calls are separate. Exclusive success report `data/backend/streaming/i10_3b_live_stream_report.json`; per-run `wave_*.json`, `ack_*.json`, raw Parquet, checkpoint and failure evidence if needed. No deletion of topics or checkpoints.
+
+This tests clean query stop/restart within the same Spark session, not JVM failure or a broker outage. No end-to-end exactly-once guarantee, stateful aggregation, late-event handling, event-ID deduplication or performance claim. Duplicate delivery with a new Kafka offset is not addressed yet. I10.3c will handle validation, event-time windows and deduplication. Syntax compilation and pure-Python wave verification tests passed (positive 18 records, missing/duplicate coordinate/wrong key rejection; mocked unexpected progress count rejected). PySpark and confluent-kafka unavailable in authoring environment; live execution remains pending. Official references: https://spark.apache.org/docs/4.1.2/streaming/structured-streaming-kafka-integration.html (starting offsets and checkpoint resumption); https://spark.apache.org/docs/latest/api/python/reference/pyspark.ss/api/pyspark.sql.streaming.StreamingQuery.id.html (query identity).
+
+Commands (repo root):
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+.venv/bin/python -m src.streaming.test_i10_3b_live_stream --self-test
+PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_3b_live_stream
+```
+
+Expected final success only after verification: `SUCCESS: 12 live events and six backlog events verified; checkpoint resumed without duplicate output.`
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -202,3 +235,4 @@ Expected success only after all 16 events and counts match. Next I10.3b: dedicat
 | 0.5 | 2026-11-29 | Recorded I10.2c initial watermark error and prepared bounded partition-readiness retry without weakening delivery assertions. |
 
 | 0.6 | 2026-11-29 | Verified HTTP ingestion, invalid-event rejection and Kafka recovery; prepared bounded Spark Structured Streaming connector pilot. |
+| 0.7 | 2026-11-29 | Verified 16-event Spark connector pilot, actual micro-batch timings and Git push 8fc324c; prepared live arrival and controlled checkpoint restart experiment. |
