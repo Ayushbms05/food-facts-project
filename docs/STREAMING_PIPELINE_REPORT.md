@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.8 | 29 November 2026 | Live streaming and checkpoint recovery verified; validation and deduplication pilot prepared**
+**Living technical report | Revision 0.9 | 29 November 2026 | Stateful validation and deduplication verified; event-time window pilot prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -31,7 +31,7 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 |---|---|---|
 | I10.1 | Local Kafka broker, topic, three-message producer/consumer/replay pilot | Verified complete |
 | I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
-| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–b verified; I10.3c1 prepared; I10.3c2 pending |
+| I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c1 verified; I10.3c2 prepared |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | Planned |
 | I10.5 | Streamlit dashboard using measured results | Planned |
 | I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
@@ -246,6 +246,39 @@ PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i1
 
 Official Spark 4.1.4 deduplication API: https://spark.apache.org/docs/4.1.4/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.dropDuplicatesWithinWatermark.html . It requires an event-time watermark; too-late data can be dropped and deduplication is bounded, not permanent. Next I10.3c2: event-time windows, delayed events and controlled watermark advance, followed by final storage design.
 
+## 4.18 I10.3c1 — observed streaming validation and deduplication results (29 November 2026)
+
+User supplied successful self-test and live execution. Spark 4.1.4, connector `org.apache.spark:spark-sql-kafka-0-10_2.13:4.1.4`, all 11 Ivy artifacts reused (resolve 180 ms, artifacts 3 ms). Topic `food-scan-live-0b013228a0b9`; pilot `data/backend/streaming/i10_3c1_validate_dedup_0b013228a0b9`. Both validation and deduplication query IDs persisted across runs, with changed run IDs. Exact fixture verification passed. Final raw records 19, valid deliveries 13, invalid JSON/encoding 2, invalid schema 3, key mismatch 1; six total rejected. Three duplicate deliveries removed, ten unique valid events, no rows dropped by watermark. Final partition high offsets 7/6/6, lows zero. Final reconciliation 19 = 6 rejected + 3 duplicate + 10 unique.
+
+| Wave | Raw input | Cumulative valid / invalid | Cumulative unique | Validation trigger ms | Dedup data trigger ms | State rows / newly updated / duplicates dropped |
+|---|---:|---|---:|---:|---:|---|
+| 1 | 9 | 6 / 3 | 6 | 2727 | 544 | 6 / 6 / 0 |
+| 2 | 10 | 13 / 6 | 10 | 1282 | 317 | 10 / 4 / 3 |
+
+Wave 1 additional zero-input dedup trigger took 229 ms. All valid event times `2026-11-29T08:41:21.585Z`, advanced watermark `2026-11-29T08:39:21.585Z`; initial watermark epoch. No state rows removed and no watermark drops. Three state stores/shuffle partitions. Operator `dedupeWithinWatermark` custom metric `numDroppedDuplicateRows=3` in wave 2; confirms stateful repeat suppression rather than output-only count. State memoryUsedBytes 2176 (wave 1 data), 3032 (wave 1 empty), 3856 (wave 2 data); not total JVM/process memory. Validation query ID `60c35890-f19a-4c65-9b24-0c71dc2e566a`; dedup query ID `674b1016-c603-4af7-bfad-2fbc24d7d9e1`. Native-library/AQE warnings nonfatal. HDFSBackedStateStoreProvider reported reading prior state snapshots/deltas on restart; missing checksum files mean checksum verification was unavailable for those named snapshots, not proof of corruption or exhaustive integrity verification. Exact output passed. Report `data/backend/streaming/i10_3c1_validate_dedup_report.json` (local). No production exactly-once guarantee, conflicting IDs, watermark expiry or actual mobile lateness evidence. Previous Spark Git checkpoint still unconfirmed; last observed remote commit 8fc324c. Stage verified c1 script and earlier verified Spark scripts/report as needed.
+
+## 4.19 I10.3c2 — event-time windows and controlled late arrivals (prepared)
+
+Purpose: prove that Spark counts events by the time they occurred, not the time they arrived, and finalizes old windows under a watermark. Isolate the aggregation operator from the already verified Kafka/validation/deduplication stages using a fresh **prevalidated synthetic JSON file stream**, rather than publishing to Kafka again. Four atomic file arrivals in distinct AvailableNow runs with one preserved checkpoint and append-only Parquet sink. No new packages or Kafka connector download needed. Use Spark 4.1.4, Java17, .venv, local[2], driver 2g, shuffle partitions 3, UTC, no-data micro-batches enabled. Input fixtures reuse v1 schema validator and distinct UUIDs; anchor T is current UTC minute floor minus ten minutes, all times in the past. Input files contain synthetic payloads only. Group by one-minute tumbling event-time window, origin, event_type, status; count rows. Two-minute watermark delay is a pilot assumption, not a measured mobile lateness distribution. Append mode only emits windows when finalized; no interim dashboard values. Output fields window_start_epoch/window_end_epoch (UTC epoch seconds), origin, event_type, status, event_count. Each wave added atomically outside source dir then renamed; retain previous files/checkpoint. No deletion or change to previous pilot or serving API.
+
+| Wave | New event times relative to T (s) | Watermark after processing (s) | Cumulative finalized event count | Late drops in wave | Remaining aggregate state rows |
+|---|---|---:|---:|---:|---:|
+| 1 | 10 found, 20 found, 70 predicted | -50 | 0 | 0 | 2 |
+| 2 | 40 found (out of order), 245 not_found | 125 | 4 | 0 | 1 |
+| 3 | 30 ambiguous (too late), 190 predicted (out of order) | 125 | 4 | 1 | 2 |
+| 4 | 425 needs_review | 305 | 6 | 0 | 1 |
+
+Expected exact finalized groups (relative minute offsets): [0,1) barcode_scan/found count3; [1,2) nova_prediction/predicted count1; [3,4) nova_prediction/predicted count1; [4,5) barcode_scan/not_found count1. All origin synthetic. Event +425 belongs to minute [7,8), intentionally open; one too-late event discarded. Eight input = six finalized + one too late + one pending. Pending is not lost. New maximum observed timestamp moves watermark, not wall clock; late event at +30 has window end +60 behind prior watermark +125. +40 and +190 should be counted since their windows were not closed. No universal guarantee of dropping every event past delay; this test specifically checks closed-window behavior. Assert exact output each wave, source count, expected watermark, state-store row counts and drop/removal metrics (four removed aggregate groups, one late row), stable query ID and distinct run IDs. Keep full progress in phase reports. Self-test independent simple reference and negative missing/duplicate/wrong-count verification; syntax and pure Python self-test passed locally, PySpark unavailable here so live results unverified. In particular exact watermark/metrics depend on Spark execution and are intentional assertions, not claimed measurements. Failure writes partial evidence in isolated pilot; do not overwrite successful reports. Output `data/backend/streaming/i10_3c2_event_windows_report.json`, pilot `i10_3c2_event_windows_<suffix>` with input, finalized Parquet and checkpoint. Next I10.4: connect validated/deduplicated stream to durable storage and analytics, distinguish finalized vs provisional windows and keep late-event policy explicit. No mobile or production-scale claim.
+
+```bash
+.venv/bin/python -m src.streaming.test_i10_3c2_event_windows --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+PYSPARK_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m src.streaming.test_i10_3c2_event_windows
+```
+
+Official references: https://spark.apache.org/docs/4.1.0/streaming/apis-on-dataframes-and-datasets.html (window aggregation, append mode and AvailableNow), https://spark.apache.org/docs/4.1.4/api/scala/org/apache/spark/sql/Dataset.html (watermark semantics).
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -275,3 +308,5 @@ Official Spark 4.1.4 deduplication API: https://spark.apache.org/docs/4.1.4/api/
 | 0.7 | 2026-11-29 | Verified 16-event Spark connector pilot, actual micro-batch timings and Git push 8fc324c; prepared live arrival and controlled checkpoint restart experiment. |
 
 | 0.8 | 2026-11-29 | Recorded successful live 18-event stream and checkpoint restart; prepared separate strict validation and stateful deduplication pilot. |
+
+| 0.9 | 2026-11-29 | Recorded verified strict validation and state-store deduplication; prepared isolated event-time window and late-arrival experiment. |
