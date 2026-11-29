@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.21 | 29 November 2026 | Repeated warm-worker benchmark verified**
+**Living technical report | Revision 0.25 | 29 November 2026 | All bounded streaming recovery experiments verified; final integration pending**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -34,7 +34,7 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c2 verified complete; UUID reporting correction verified |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a–b verified complete |
 | I10.5 | Streamlit dashboard using measured results | Reader and dashboard verified; corrected layout user-confirmed |
-| I10.6 | Incremental snapshot publication, then performance, lag and recovery tests | I10.6a and I10.6b.2–3 verified; I10.6b.4 prepared |
+| I10.6 | Incremental snapshot publication, then performance, lag and recovery tests | I10.6a–c and I10.6d.1–2 verified; I10.6d.3 prepared |
 | I9/I11 | Mobile integration and final demonstration | Android in parallel; final tests pending |
 
 ## 4. I10.1 — Local Kafka infrastructure (prepared)
@@ -569,3 +569,115 @@ Evidence:
 data/backend/streaming/i10_6c2_repeated_97318d92ac42.json
 
 Next: I10.6d failure and recovery experiments.
+
+### Additional repeated-benchmark evidence and Git checkpoint (29 November 2026)
+
+User terminal logs confirm three independent topics (suffixes dbf5c15daa0b, cdbfe1b53544, 0e578b0c4182), five exact revisions each, 5000 acknowledged deliveries per topic, 4000 unique valid, 500 rejects and 500 duplicates, zero finalized and 4000 pending events per topic. Publication backlog [0,0,0] after all 15 waves; event-time pending is distinct from publication backlog. Per-trial first-send to last-verified-log times 58.860757, 58.228187, 57.843023 s; closed-loop rates 84.946240, 85.869066, 86.440849 deliveries/s. Final idle cycles 0.560847, 0.502821, 0.577990 s. Warm/cold median duration ratio approximately 2.43; contrast is descriptive with cumulative history and startup differences. Warm producer callbacks reflect batch servicing and short local burst durations, not sustainable Kafka capacity. No additional open-loop saturation experiment required for the bounded prototype scope. Git push confirmed ff0ab42..4e57692 on feature/bda-dl-integration; eight intended files, clean local status and matching remote-tracking HEAD; all three checked credential files untracked and ignored. Report v0.21 committed. No main or mobile branch update reported.
+
+## 4.38 I10.6d.1 — Controlled worker restart and offline backlog recovery (prepared)
+
+New module `src/streaming/test_i10_6d1_worker_restart.py`; no existing source, database schema, role, Docker or dependency changes. Use existing verified three-wave fixture from I10.6a/b, with malformed deliveries, duplicates and event-time advancement. Create a fresh topic and worker directory using the existing initializer. All four worker invocations are separate bounded Python processes, each runs one cycle and exits normally. Wave 1 is sent before initial launch; waves 2 and 3 are sent only after the preceding worker has exited successfully, and database revisions must stay unchanged during offline arrival. Fourth process restarts with no new input. Reuse the same checkpoint paths, topic, and local snapshots across all four processes. No artificial outage of Kafka or PostgreSQL; do not delete any data or reset offsets.
+
+| Process | New Kafka deliveries | Received cumulative | History | Rejects | Duplicates | Finalized | Pending | New revision |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 9 | 9 | 6 | 3 | 0 | 0 | 6 | 1 |
+| 2 | 10 | 19 | 10 | 6 | 3 | 0 | 10 | 2 |
+| 3 | 9 | 28 | 19 | 6 | 3 | 10 | 9 | 3 |
+| 4 | 0 | 28 | 19 | 6 | 3 | 10 | 9 | none |
+
+Require exact Kafka acknowledgements and offsets; independently compute full snapshot oracle from fixture validation and event-time window counts, compare local snapshot bytes across restarts and all database revisions through restricted reader. Verify startup reconciliation of prior published revision is non-inserting, unchanged query IDs with distinct query run IDs for validation/history/windows, exact per-stage input counts (9/9/6, 10/10/4, 9/9/9, 0/0/0) and zero late drops. Require publication backlog zero after each process, three exact cumulative revisions, final no-input cycle unchanged. Record worker process wall time (startup, processing, shutdown), cycle time, publication reconciliation, offline backlog by partition. Process timeout 300 seconds; on timeout terminate only that spawned process group and stop experiment; preserve evidence, no automatic retries. Reuses repeated benchmark sender, which creates exclusive intent/ack files; do not resend after uncertain delivery. Artifacts in fresh `data/backend/streaming/i10_6b_worker_<id>/`: restart fixture/oracles, per-process logs, per-step results, snapshots and checkpoints, `restart_summary.json` on success. Existing verified runs unchanged.
+
+Offline tests: restart oracle, no-input phase, checkpoint identity and negative checks passed; existing worker, independent waves and repeated benchmark regression tests passed in authoring container; syntax compiled. Live Kafka/Spark/PostgreSQL unavailable in authoring environment; Mac execution pending. This tests graceful process restarts with broker retention intact, not abrupt process death, broker outage, failed database transaction, or production fault tolerance. Next I10.6d.2 controlled database publication failure and recovery, then I10.6d.3 Kafka interruption/backlog recovery. Commit verified recovery tests together after results, not before.
+
+```bash
+.venv-integration/bin/python -m src.streaming.test_i10_6d1_worker_restart --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+SPARK_LOCAL_IP=127.0.0.1 PYSPARK_PYTHON="$PWD/.venv/bin/python" \
+.venv-integration/bin/python -m src.streaming.test_i10_6d1_worker_restart --run
+```
+
+Revision notes: v0.20 prepared repeated workload; v0.21 recorded repeated results and was pushed at 4e57692; v0.22 records checkpoint and prepares controlled worker restart test.
+
+
+## 4.39 I10.6d.1 — Observed controlled worker restart results (29 November 2026)
+
+User-supplied terminal output confirms all three offline regression tests, healthy PostgreSQL/Kafka and eight scoped writer permission checks. Worker `2bae6104e30e`, topic `food-scan-live-2bae6104e30e`. Four separate normally exiting processes, three controlled restarts, all checks passed. Three cumulative snapshots, no new insertion on idle restart; prior snapshots, checkpoint identities and exact backlog recovery verified by test success. Final counts: 28 received, 19 historical, 6 rejected, 3 duplicates, 10 finalized, 9 pending. Publication backlog zero after each process.
+
+| Process | Acknowledged new deliveries | Backlog before by partition | Cycle seconds | Process wall seconds | Startup reconciliation seconds |
+|---|---:|---|---:|---:|---:|
+| Initial | 9 | [3,3,3] | 5.737275 | 9.267153 | N/A |
+| Restart 1 | 10 | [4,3,3] | 4.901681 | 7.638182 | 0.081302 |
+| Restart 2 | 9 | [3,3,3] | 5.063933 | 8.146254 | 0.071674 |
+| Idle restart | 0 | [0,0,0] | 1.918433 | 4.801217 | 0.071683 |
+
+All three startup reconciliations returned inserted=false and reader_exact_match=true. Evidence: `data/backend/streaming/i10_6b_worker_2bae6104e30e/restart_summary.json`. These are whole-process and cycle durations, not outage-to-recovery SLA. No forced crash or database/broker outage was exercised. Previous pushed commit `4e57692` remains the checkpoint; recovery test/report not yet pushed.
+
+## 4.40 I10.6d.2 — Controlled PostgreSQL publication failure and saved snapshot recovery (prepared)
+
+New test-only module `src/streaming/test_i10_6d2_postgres_recovery.py`. No change to normal worker, publisher, Kafka settings, dashboard, database schema or credentials. Explicit `--confirm-local-outage` is mandatory. Use only the isolated local development database; stop FastAPI, Streamlit and other workers or database clients first. Keep Kafka healthy. The outage affects the entire local PostgreSQL service, including catalogue access, so do not run alongside Android integration or another user's work. The script uses existing Compose service `postgres`; it checks one existing healthy container and preserves its ID. No remove, recreate, volume deletion, or role reset.
+
+Use a fresh three-wave fixture/topic and directory. Baseline steps 1–2 publish and verify revisions 1 and 2 (19 deliveries, 10 historical, 6 rejected, 3 duplicates). Send wave 3 (9 more deliveries). A test-only child wraps the original worker's publication function, allowing startup reconciliation as usual but pausing at revision 3 after the worker has completed Spark processing and saved its immutable local snapshot. Parent checks all three local snapshots against the oracle and prior byte hashes, confirms only two database revisions and expected Kafka high offsets. Parent stops PostgreSQL, verifies original container not running and host port 5432 refuses connections, then releases child to call the original publisher. Require actual native-helper psycopg OperationalError with connection refused, nonzero child exit, and no successful cycle record for failed publication; do not treat arbitrary exception as intended failure. Parent terminates its own child group on timeout and attempts to start the same PostgreSQL container in finally after any stop attempt. A hard kill or Docker failure may require manual `docker compose -f infra/compose.yaml start --wait --wait-timeout 180 postgres`. No automatic retry of event delivery.
+
+After PostgreSQL healthy, verify original container ID, exactly two database revisions and all three local snapshots unchanged. Restart normal worker with same topic/checkpoints: startup reconciliation must insert revision 3 and independently read back exactly; subsequent processing cycle must have zero inputs for all three stages, zero late drops and inserted=false. Check prior revisions and local bytes, stable checkpoint identities, final Kafka offsets, three exact database revisions, 28 received / 19 history / 6 rejected / 3 duplicates / 10 finalized / 9 pending. Publication backlog zero. Record actual connection-failure duration, database start-to-healthy duration, recovery process wall time, startup publication helper duration and idle cycle time. Persist logs, intent, boundary and failure markers, expected snapshots and `postgres_recovery_summary.json` only on success. No live measurements yet.
+
+Offline verification in authoring environment: new pending-snapshot oracle, connection-refusal classification, recovery insertion, zero replay inputs and byte-immutability negative tests passed. Existing restart, worker and writer self-tests passed; new source syntax compiled. Docker and live services unavailable here; real fault injection and recovery remain pending on Mac. This is a connection failure before a transaction begins, not a failure midway through a transaction, ambiguous commit, abrupt host loss, or production exactly-once guarantee. Test uses deterministic pause only in test child and bounded local fixture. Parent finally attempts restoration but cannot guarantee recovery if Docker is unavailable or the orchestrator is forcibly killed.
+
+```bash
+.venv-integration/bin/python -m src.streaming.test_i10_6d2_postgres_recovery --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+SPARK_LOCAL_IP=127.0.0.1 PYSPARK_PYTHON="$PWD/.venv/bin/python" \
+.venv-integration/bin/python -m src.streaming.test_i10_6d2_postgres_recovery --run --confirm-local-outage
+```
+
+Next: I10.6d.3 Kafka interruption and backlog recovery. Commit verified recovery tests and report together after all three experiments, not before.
+
+
+## 4.41 I10.6d.2 — Observed PostgreSQL publication recovery results (29 November 2026)
+
+User-supplied terminal output confirms all four offline tests, healthy Kafka/PostgreSQL and all eight scoped writer permission checks. Fresh worker `f349d20bd314`, topic `food-scan-live-f349d20bd314`. Baseline revisions 1 and 2 published successfully (9 then 19 cumulative deliveries); baseline process wall times 13.792335 and 7.398911 s. Third wave of nine acknowledged deliveries was processed into an immutable local revision 3 before stopping PostgreSQL. Only revisions 1 and 2 were present in the database at the fault boundary. The real publication helper failed with connection refused, child return code 1, failure duration 0.107480 s. Original PostgreSQL container `2bebb5032e39306faad3be99c2e0a73bec9f9358c3d0aeaa36247150439b2ea6` restored; start-to-healthy 5.786977 s. Verified that only revisions 1 and 2 existed after database restoration, before worker recovery. Startup reconciliation inserted revision 3 with exact restricted-reader verification in 0.078947 s; recovery process wall time 4.743227 s, recovery cycle 2.079962 s. Validation/history/windows each had zero new input rows; no Kafka deliveries resent. All three final revisions exact, previous snapshot bytes unchanged, backlog [0,0,0]. Final counts: 28 received, 19 history, 6 rejected, 3 duplicates, 10 finalized, 9 pending. Evidence: `data/backend/streaming/i10_6b_worker_f349d20bd314/postgres_recovery_summary.json`. Single controlled failure before transaction, not uncertain commit or production availability SLA. Test-only pause at publication boundary; no change to normal worker. Recovery tests not yet committed; last pushed checkpoint 4e57692.
+
+## 4.42 I10.6d.3 — Controlled Kafka interruption and retained-backlog recovery (prepared)
+
+Add `src/streaming/test_i10_6d3_kafka_recovery.py` only; normal worker, schema, dashboard and dependencies unchanged. Reuse the verified three-wave fixture and full snapshot oracle from I10.6d.1. Explicit `--confirm-local-outage` required. Stop FastAPI, Streamlit and all other Kafka clients/workers before running; do not interrupt Android integration or other users. Keep PostgreSQL online. Create fresh isolated topic and worker directory with existing initializer; preserve original broker container ID and verify both services healthy. Process wave 1 (9 deliveries, revision 1) with one normal worker process that exits. Send and acknowledge wave 2 (10 deliveries) while worker offline, confirm cumulative highs [7,6,6], publication backlog [4,3,3], and only revision 1 in PostgreSQL. Replay all 19 Kafka keys and payloads byte-for-byte with a temporary explicitly assigned native consumer, no commits. Stop only existing Kafka Compose service, confirm stopped container and refused host TCP connection. New native consumer watermark lookup must fail with an allowed connection/transport/timeout error, not arbitrary exception; PostgreSQL remains healthy and revision 1 is read back exactly. Finally attempt to start same Kafka container, verify original ID and health. If manually interrupted and broker remains stopped, use `docker compose -f infra/compose.kafka.yaml start --wait --wait-timeout 180 kafka`. No volume deletion or container recreation.
+
+After restart verify unchanged watermarks, exact replay of all 19 retained records and unchanged revision 1. Restart original worker with its existing checkpoints; require exactly wave 2 inputs (validation/history/windows 10/10/4), correct revision 2 and zero remaining publication backlog. Send wave 3 only after that verification, process with another normal worker invocation, verify revision 3 (28 deliveries, 19 history, 6 rejects, 3 duplicates, 10 finalized, 9 pending). Replay all 28 keys/payloads against the fixture, then restart with no new inputs: no new snapshot. Verify stable checkpoint identities, distinct query run IDs, zero late drops, exact PostgreSQL readback of all revisions, prior snapshot bytes unchanged, and persisted cycle evidence. Store fault intent/probe, fixture, oracles, per-process logs, and `kafka_recovery_summary.json` on success under new worker directory. Record consumer probe duration, broker start-to-healthy duration, replay and recovery process timings. Never blindly retry uncertain delivery. Retention is 24h; no deliberate retention expiration.
+
+Offline checks: syntax compiled; replay oracle, ten-delivery backlog, final coordinates and five negative checks passed; existing worker restart, PostgreSQL recovery and worker self-tests passed. Live Docker/Kafka/Spark/PostgreSQL unavailable in authoring environment; live execution pending. Design choice: worker is offline for the entire broker interruption, to isolate persistence and backlog recovery with bounded native consumer failure. No active Spark query reconnect, sends during outage, ambiguous acknowledgements, broker replication failover or exactly-once guarantee. Earlier I10.2c separately tested API fault isolation and producer reconnection. Next commit recovery test sources and updated report after verified results, then I11 final integration.
+
+```bash
+.venv-integration/bin/python -m src.streaming.test_i10_6d3_kafka_recovery --self-test
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+SPARK_LOCAL_IP=127.0.0.1 PYSPARK_PYTHON="$PWD/.venv/bin/python" \
+.venv-integration/bin/python -m src.streaming.test_i10_6d3_kafka_recovery --run --confirm-local-outage
+```
+
+
+## 4.43 I10.6d.3 — Observed Kafka interruption and retained-backlog recovery (29 November 2026)
+
+User terminal output confirms all four offline regression tests, initially healthy PostgreSQL and Kafka, and all eight scoped writer checks. Worker `33156727a09d`, topic `food-scan-live-33156727a09d`. First wave (9 deliveries) published revision 1. Second wave (10 deliveries) acknowledged while worker offline. Before and after broker restart all 19 records were exactly replayed with unchanged high offsets [7,6,6]; unpublished backlog [4,3,3] survived. The native consumer probe failed with `_ALL_BROKERS_DOWN` (code -187), as intended. PostgreSQL revision 1 remained unchanged during interruption. Original Kafka container restored and healthy; original PostgreSQL container retained. Restarted worker published revision 2, then processed the third wave into revision 3; fourth invocation with no new input inserted nothing. Stable checkpoint identities, prior snapshot bytes and three exact database revisions verified. Final high offsets [10,9,9], 28 exact retained records; publication backlog [0,0,0]. Final metadata: 28 received, 19 historical, 6 rejected, 3 duplicates, 10 finalized, 9 pending. Pending event-time windows are not unpublished Kafka backlog.
+
+| Measurement | Observed seconds |
+|---|---:|
+| Native consumer unavailable probe | 5.005637 |
+| Broker start to healthy | 6.818631 |
+| Retained 19-record replay before outage | 0.007437 |
+| Retained 19-record replay after restart | 0.019578 |
+| Backlog recovery worker cycle | 4.589944 |
+| Backlog recovery worker process wall time | 7.221655 |
+| Final 28-record replay | 0.014577 |
+| Idle restart process wall time | 4.759165 |
+
+Transient coordinator-load warning during wave 3 was followed by all nine acknowledgements; no additional retry was initiated by the user. The connection-refused logs during the deliberate outage were expected. These timings are scoped measurements, not total outage duration or an availability SLA. No active Spark query reconnect was tested: worker offline throughout outage. Only previously acknowledged deliveries, same single broker and persistent volume; no replication failover, ambiguous acknowledgements, or end-to-end exactly-once claim.
+
+Evidence: `data/backend/streaming/i10_6b_worker_33156727a09d/kafka_recovery_summary.json` (path and results reported by user; raw file remains local).
+
+## 4.44 Streaming implementation checkpoint and I11 handoff
+
+I10.1–I10.6d complete for the defined bounded local prototype scope. Three recovery experiments verified: controlled worker restart (I10.6d.1), PostgreSQL connection failure before transaction with saved snapshot recovery (I10.6d.2), and Kafka interruption with retained backlog (I10.6d.3). Prior performance checkpoint `4e57692`; recovery tests and revision 0.25 ready to commit on `feature/bda-dl-integration`, push not yet confirmed. Preserve all raw experiment evidence locally; do not commit credentials, datasets, virtual environments or checkpoint directories.
+
+I11 remains pending: inventory current serving and Android integration contracts, prepare a reproducible local startup/health checklist, demonstrate barcode lookup and ingredient-based prediction, demonstrate separate synthetic event ingestion through Kafka/Spark/Parquet/PostgreSQL/Streamlit, and verify final cross-component integration and documentation. Android automatic telemetry is not implemented or verified; no raw OCR, personal identifiers or real-user scan collection. Preserve existing model and API contracts; coordinate with Member 3 before altering mobile code. Browser refresh timing has not been independently measured. No further streaming performance or fault tests are required for the agreed prototype scope; production scalability, availability and security remain outside the validated scope.
+
+Revision 0.25: recorded observed Kafka recovery results, closed bounded streaming reliability scope, and prepared recovery Git checkpoint. No source changes.
