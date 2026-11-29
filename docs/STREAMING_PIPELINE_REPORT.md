@@ -1,6 +1,6 @@
 # Food Facts — Real-time Big Data Analytics Pipeline
 
-**Living technical report | Revision 0.13 | 29 November 2026 | PostgreSQL snapshot verified; read-only Streamlit dashboard prepared**
+**Living technical report | Revision 0.16 | 29 November 2026 | Dashboard layout user-confirmed; orchestration preflight prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Development branch: `feature/bda-dl-integration`  
@@ -33,8 +33,8 @@ Keep analytics out of the critical serving path. An unavailable analytics servic
 | I10.2 | Versioned event schema, native Python producer/consumer, simulator, controlled FastAPI event ingestion | Verified complete |
 | I10.3 | Spark Kafka connector, streaming parse/validation and time-window aggregation | I10.3a–c2 verified complete; UUID reporting correction verified |
 | I10.4 | Historical Parquet and PostgreSQL analytics schema, idempotent persistence | I10.4a–b verified complete |
-| I10.5 | Streamlit dashboard using measured results | Reader and dashboard prepared; live verification pending |
-| I10.6 | Performance, lag, duplicate handling, restart and recovery tests | Planned |
+| I10.5 | Streamlit dashboard using measured results | Reader and dashboard verified; corrected layout user-confirmed |
+| I10.6 | Incremental snapshot publication, then performance, lag and recovery tests | I10.6a verified; I10.6b preflight prepared |
 | I9/I11 | Mobile integration and final demonstration | Android in parallel; final tests pending |
 
 ## 4. I10.1 — Local Kafka infrastructure (prepared)
@@ -368,6 +368,48 @@ I10.5b: `src/streaming/analytics_dashboard.py` connects exclusively via reader; 
 
 `src/streaming/test_i10_5_dashboard.py` pure self-test reconstructs supplied snapshot and verifies exact supplied digest, KPIs 16/3/6/3, recorded/predicted distributions, GTIN strings and 09:41 UTC totals 8 scans/2 predictions; mock readback rejects corrupt digest, inflated counts and missing window. `--live` additionally runs role verification and compares current DB snapshot. Python syntax checks and pure tests passed in author environment. Psycopg/Streamlit and live PostgreSQL unavailable there; installation, real SQL privilege assertions and browser rendering still pending on Mac. No fabricated dashboard screenshot. Next verify live reader and browser, then implement reusable incremental/continuous pipeline and measured performance tests.
 
+## 4.27 I10.5 — observed reader and dashboard results, UI revision 2
+
+User supplied console logs: `food_analytics_reader` provisioned, all five analytics tables verified, three catalogue tables denied, UPDATE denied, default read-only true and exact snapshot digest `1c688c609f7f9c11c466f1a2e78ad07238f24e5a68d9627a070074a3d962bca6` verified. Reverification at 2026-11-29T10:16:03.409936+00:00 passed. Installed Streamlit 1.67.0, Psycopg 3.3.9, Altair 6.3.0, pandas 3.1.1, PyArrow 26.0.1 in isolated dashboard environment; pip check passed. Pure and live dashboard checks passed. Streamlit server launched on 127.0.0.1:8501 and supplied screenshot showed correct KPIs 28/19/16/3/6/3/6/3 and outcome counts. User found original layout crowded; screenshot displayed a connecting indicator, not evidence of continuous updates. Server subsequently stopped by user. Git push `1b054ae..a77dd62` verified for I10.4a/b; dashboard files remained untracked at that checkpoint.
+
+UI revision 2 replaces only `analytics_dashboard.py`: navy panels, compact responsive KPI grid, clearly labelled reconciliation, sorted horizontal bars with full outcome names and count labels, prediction-success ring with denominator, separate navigation for NOVA, GTIN rankings, finalized windows and pipeline provenance. Detailed tables collapsed on Overview. Keeps exact existing `dashboard_data` and restricted reader connection, verification and snapshot selection. No new dependency or credential change. Uses explicit published-snapshot/synthetic labels (not Live or model accuracy), manual refresh and UTC. A visual mockup was generated in earlier conversation, not a screenshot of the redesigned implementation. New UI syntax, old exact snapshot regression tests and markup checks for supplied counts and zero-denominator cases passed; real browser rendering still requires verification. Native Streamlit/Psycopg not available in author environment.
+
+## 4.28 I10.6a — incremental snapshot publication pilot (prepared)
+
+`test_i10_6a_incremental_snapshots.py` reuses verified I10.4a three-stage checkpointed AvailableNow pipeline on a fresh synthetic topic and uses I10.4b atomic immutable publication. Small backward-compatible identity extension in `test_i10_4b_analytics_storage.py` accepts `i10_6_stream_<12 lowercase hex>_r<6 decimal digits>` with positive revision and matching `food-scan-live-<12 hex>` topic; old I10.4a identities and fingerprint validation preserved. No schema migration. Cumulative reference records are independently reconciled against exact validation decisions, typed history and finalized windows. Source digest for new revisions is canonical JSON digest of cumulative synthetic fixture records (unlike old snapshot, which hashes the source experiment report). Separate publisher subprocess runs with existing integration environment and local administrator; readback via restricted reader. Snapshots immutable and not additive across revisions. No automatic retries on uncertain publication. Empty-input fourth cycle reuses revision 3 and must not insert another snapshot. Previous revisions reverified via idempotent publication and reader readback. Existing pilot history and backend unaffected.
+
+| Cycle | New deliveries | Cumulative history | Finalized | Expected DB insert |
+|---|---:|---:|---:|---|
+| 1 | 9 | 6 | 0 | Revision 1 |
+| 2 | 10 | 10 | 0 | Revision 2 |
+| 3 | 9 | 19 | 10 | Revision 3 |
+| 4 | 0 | 19 | 10 | None |
+
+Pure self-tests for three cumulative snapshots, unchanged fourth revision, old and invalid identities passed; existing I10.4b and I10.5 tests passed with compatibility change. All changed files syntax checked. Actual Spark/Kafka/PostgreSQL run unverified; no new results claimed. Report `data/backend/streaming/i10_6a_incremental_snapshots_report.json`; fresh uniquely named evidence directory and topic. Bounded full-history readback only; not an unattended continuously running service or a scalable incremental aggregate sink, no new API/mobile traffic, no end-to-end exactly-once claim. Next validate three revisions in dashboard, then implement ongoing orchestration/restricted writer and benchmark scaled workload, lag, recovery and resource usage. Keep Android branch separate.
+
+## 4.29 I10.6a — observed incremental publication and dashboard UI revision 3
+
+User logs confirm the redesigned Streamlit app launched locally and reader verification passed again at 2026-11-29T10:29:01.859255+00:00. Screenshot shows the correct overview KPIs and charts, but the eyebrow text overlaps the fixed native Streamlit toolbar. The previous custom `.block-container` top padding was 2.3rem; revision 3 increases it to 4.75rem (76 CSS pixels at a 16px root) and also targets `stMainBlockContainer`, preserving native toolbar controls. Four deprecated `use_container_width=True` arguments changed to `width='stretch'`, as recommended by the installed Streamlit runtime. No database, query, chart calculations, navigation, schema or credential change. Syntax and original pure dashboard regression checks passed; corrected browser layout not yet verified on Mac. The connecting indicator in the screenshot is not evidence of a database fault or live data updates.
+
+I10.6a passed on topic `food-scan-live-85ef7e2fd81b`, output `data/backend/streaming/i10_6a_incremental_85ef7e2fd81b`. Three cumulative immutable snapshots (`i10_6_stream_85ef7e2fd81b_r000001` through `r000003`) were published, reader exact match passed on all four cycles, prior revisions remained unchanged, no-input repeat inserted nothing. All three stage query IDs persisted, run IDs changed. No watermark drops; three duplicates removed during cycle 2. Observed durations:
+
+| Cycle | New deliveries | Historical | Finalized | Pending | Inserted | Cycle seconds | Publication seconds |
+|---:|---:|---:|---:|---:|---|---:|---:|
+| 1 | 9 | 6 | 0 | 6 | yes | 6.527123041 | 0.041222333 |
+| 2 | 10 | 10 | 0 | 10 | yes | 3.164953500 | 0.035315417 |
+| 3 | 9 | 19 | 10 | 9 | yes | 3.578824500 | 0.028938459 |
+| 4 | 0 | 19 | 10 | 9 | no | 0.379031208 | 0.030803875 |
+
+Snapshot digests respectively `9c2b86666b85aa5cf012d8936c876201c650e268b4b15f2d5647b7776d65e8ad`, `3785ad05ebd00c9a3735bb30a05e86d6ae8b571c05b97d8c06f3a6a03286ac3a`, `da38d7725ca7864eaea80cd1de2c897162463cfdd7461363f94e7f2f66f77f53`; fourth equals third. Final reconciliation 28 = 19 historical + 6 rejected + 3 duplicates. These tiny controlled synthetic cycles are not a throughput benchmark or an unattended service; full bounded history readback, local administrator publisher, watermark-bounded deduplication and missing checkpoint checksum caveats remain. Actual browser selection of all new revisions not yet supplied. Latest confirmed Git push a77dd62; dashboard/incremental commit pending. Next verify header and revision selector, commit, then proceed to reusable orchestration and scaled performance/recovery tests.
+
+## 4.30 I10.5 closeout and I10.6b.1 — orchestration preflight (29 November 2026)
+
+Latest terminal paste confirms the v3 dashboard was copied into `src/streaming/analytics_dashboard.py`, Streamlit launched on loopback port 8501 and was stopped manually with Ctrl+C. Report v0.15 was copied to the canonical docs path. User explicitly confirms the corrected dashboard looks good. Individual browser selections of the three incremental revisions have not been separately evidenced. Latest independently supplied remote checkpoint remains a77dd62; current branch status and later push need verification. No additional streaming experiment was performed in this turn.
+
+Next I10.6b: extract a reusable bounded, checkpoint-aware orchestration path from the verified I10.6a pilot; keep existing tests and dashboard unchanged. First inspect exact current source for `process_cycle`, snapshot building/identity checks, publication transactions, role access, and reader selection. Separate deterministic fixture generation and assertions from execution. Plan persistent topic/checkpoint/run identity, bounded serial AvailableNow cycles, exclusive process ownership, no new snapshot on unchanged committed input, explicit recovery after uncertain publication, and a restricted analytics writer (not catalogue administrator). Do not adopt a polling or publication interval until tested; no automatic HTTP event retries, live Android ingestion, or production guarantees. Existing single broker and watermark limitations remain. Subsequent proposed subdivisions: I10.6c controlled scale/lag/latency benchmarks and I10.6d recovery/fault tests. No new runtime code, credentials, schema or dependency changes yet.
+
+Preflight: verify the integration branch, inspect Git changes, check that local data, environments and credentials remain ignored/untracked, stage only reviewed streaming source, requirements, ignore rules and report, then record the checkpoint. Obtain the current source files (not data, secrets, or trained models) before refactoring; report descriptions alone do not establish exact Python function signatures or environment keys. The orchestration implementation and its tests remain pending.
+
 ## 5. References
 
 - Apache Kafka 4.1 quickstart: https://kafka.apache.org/41/getting-started/quickstart/
@@ -408,3 +450,9 @@ I10.5b: `src/streaming/analytics_dashboard.py` connects exclusively via reader; 
 | 0.12 | 2026-11-29 | Verified integrated 28-delivery historical pipeline and no-input rerun; prepared immutable PostgreSQL analytics snapshot and exact readback/repeat test. |
 
 | 0.13 | 2026-11-29 | Verified PostgreSQL analytical snapshot and idempotent repeat; prepared restricted reader and local Streamlit dashboard. |
+
+| 0.14 | 2026-11-29 | Verified restricted reader, original dashboard and Git checkpoint a77dd62; prepared cleaner dashboard and incremental immutable snapshot pilot. |
+
+| 0.15 | 2026-11-29 | Verified three incremental snapshots and no-input repeat; prepared dashboard toolbar clearance and width-argument correction. |
+
+| 0.16 | 2026-11-29 | Recorded user-confirmed dashboard layout, prepared source/Git preflight for I10.6b; orchestration not implemented. |

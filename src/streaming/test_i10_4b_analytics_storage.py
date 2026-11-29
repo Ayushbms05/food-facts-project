@@ -47,10 +47,16 @@ def count_rows(counter):
     return [list(k)+[v] for k,v in sorted(counter.items())]
 
 
+def valid_snapshot_identity(run_id, topic):
+    old=re.fullmatch(r'i10_4a_history_([0-9a-f]{12})',run_id)
+    new=re.fullmatch(r'i10_6_stream_([0-9a-f]{12})_r([0-9]{6})',run_id)
+    match=old or new
+    return bool(match and (not new or int(new.group(2))>0) and topic=='food-scan-live-'+match.group(1))
+
+
 def build_snapshot(events, windows, meta):
     require(set(meta)==set(META),'Unexpected metadata')
-    require(re.fullmatch(r'i10_4a_history_[0-9a-f]{12}',meta['run_id']), 'Invalid run ID')
-    require(meta['topic']=='food-scan-live-'+meta['run_id'].rsplit('_',1)[1], 'Topic/run mismatch')
+    require(valid_snapshot_identity(meta['run_id'],meta['topic']), 'Invalid snapshot identity')
     require(re.fullmatch(r'[0-9a-f]{64}',meta['source_sha256']), 'Invalid source digest')
     require(all(type(meta[k]) is int and meta[k]>=0 for k in META[3:]), 'Invalid totals')
     require(meta['received']==meta['rejected']+meta['duplicates']+meta['history_count'], 'Delivery reconciliation failed')
@@ -82,7 +88,7 @@ def build_snapshot(events, windows, meta):
 def validate_snapshot(s):
     m=s['metadata']; t=s['tables']
     require(set(s)=={'metadata','tables'} and set(m)==set(META) and set(t)==set(TABLES),'Snapshot shape mismatch')
-    require(re.fullmatch(r'i10_4a_history_[0-9a-f]{12}',m['run_id']) and m['topic']=='food-scan-live-'+m['run_id'].rsplit('_',1)[1] and re.fullmatch(r'[0-9a-f]{64}',m['source_sha256']), 'Snapshot provenance mismatch')
+    require(valid_snapshot_identity(m['run_id'],m['topic']) and re.fullmatch(r'[0-9a-f]{64}',m['source_sha256']), 'Snapshot provenance mismatch')
     require(all(type(m[k]) is int and m[k]>=0 for k in META[3:]),'Bad metadata counts')
     require(m['received']==m['rejected']+m['duplicates']+m['history_count'] and m['history_count']==m['finalized_events']+m['pending_events'],'Snapshot totals mismatch')
     for name,cols in TABLES.items():
