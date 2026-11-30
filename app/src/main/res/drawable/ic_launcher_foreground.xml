@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Barcode (white bars), kept inside the 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,42h4v28h-4zM39,42h2v28h-2zM44,42h6v28h-6zM53,42h2v28h-2zM58,42h4v28h-4zM65,42h3v28h-3z" />
+    <!-- Leaf growing out of the barcode -->
+    <path
+        android:fillColor="#B9F6CA"
+        android:pathData="M51,40C51,29 59,22 74,22C74,35 66,41 53,40z" />
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M53,39.4C58,33 64,28 70,25.5C64,31 59,35 55,40z" />
+</vector>

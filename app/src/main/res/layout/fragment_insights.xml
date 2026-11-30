@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/insights_intro"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/error_red"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Text.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/insights_scans_section" />
+
+        <include android:id="@+id/rowTotal" layout="@layout/view_stat_row" />
+        <include android:id="@+id/rowUnique" layout="@layout/view_stat_row" />
+        <include android:id="@+id/rowRecent" layout="@layout/view_stat_row" />
+        <include android:id="@+id/rowCamera" layout="@layout/view_stat_row" />
+        <include android:id="@+id/rowManual" layout="@layout/view_stat_row" />
+
+        <TextView
+            style="@style/Text.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/insights_saved_section" />
+
+        <include android:id="@+id/rowNotes" layout="@layout/view_stat_row" />
+        <include android:id="@+id/rowProducts" layout="@layout/view_stat_row" />
+    </LinearLayout>
+</ScrollView>

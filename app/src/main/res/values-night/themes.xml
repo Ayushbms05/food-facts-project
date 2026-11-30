@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.FOODFACT" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_green_light</item>
+        <item name="colorOnPrimary">@color/brand_green_dark</item>
+        <item name="colorPrimaryContainer">#FF1B5E20</item>
+        <item name="colorOnPrimaryContainer">#FFB9F6CA</item>
+        <item name="colorSecondaryContainer">#FF2F4232</item>
+        <item name="colorOnSecondaryContainer">#FFDCE8DC</item>
+    </style>
+</resources>

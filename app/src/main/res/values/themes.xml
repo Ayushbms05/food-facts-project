@@ -1,0 +1,19 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme (Material 3, light). Change colorPrimary to re-color the whole app. -->
+    <style name="Base.Theme.FOODFACT" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">#FFB9F6CA</item>
+        <item name="colorOnPrimaryContainer">#FF00210A</item>
+        <item name="colorSecondaryContainer">#FFDCE8DC</item>
+        <item name="colorOnSecondaryContainer">#FF0F1F12</item>
+    </style>
+
+    <style name="Theme.FOODFACT" parent="Base.Theme.FOODFACT" />
+
+    <!-- Small text styles reused by the layouts -->
+    <style name="Text.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+</resources>

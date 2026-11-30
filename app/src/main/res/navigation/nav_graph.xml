@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screens are opened with navigate(R.id.<destination>, bundle). The five tabs are the bottom bar. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <!-- Bottom-bar tabs -->
+    <fragment android:id="@+id/homeFragment" android:name="com.example.foodfact.ui.HomeFragment"
+        android:label="@string/app_name" tools:layout="@layout/fragment_home" />
+    <fragment android:id="@+id/scanFragment" android:name="com.example.foodfact.ui.ScanFragment"
+        android:label="@string/title_scan" tools:layout="@layout/fragment_scan" />
+    <fragment android:id="@+id/historyFragment" android:name="com.example.foodfact.ui.HistoryFragment"
+        android:label="@string/title_history" tools:layout="@layout/fragment_history" />
+    <fragment android:id="@+id/insightsFragment" android:name="com.example.foodfact.ui.InsightsFragment"
+        android:label="@string/title_insights" tools:layout="@layout/fragment_insights" />
+    <fragment android:id="@+id/settingsFragment" android:name="com.example.foodfact.ui.SettingsFragment"
+        android:label="@string/title_settings" tools:layout="@layout/fragment_settings" />
+
+    <!-- Secondary screens (toolbar shows a Back arrow) -->
+    <fragment android:id="@+id/scanDetailFragment" android:name="com.example.foodfact.ui.ScanDetailFragment"
+        android:label="@string/title_scan_detail" tools:layout="@layout/fragment_scan_detail">
+        <argument android:name="scanId" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/ocrFragment" android:name="com.example.foodfact.ui.OcrFragment"
+        android:label="@string/title_ocr" tools:layout="@layout/fragment_ocr">
+        <argument android:name="noteId" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
+    <fragment android:id="@+id/libraryFragment" android:name="com.example.foodfact.ui.ProductLibraryFragment"
+        android:label="@string/title_library" tools:layout="@layout/fragment_product_library" />
+    <fragment android:id="@+id/productEditorFragment" android:name="com.example.foodfact.ui.ProductEditorFragment"
+        android:label="@string/title_product_editor" tools:layout="@layout/fragment_product_editor">
+        <argument android:name="productId" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="gtin14" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="ingredients" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="source" app:argType="string" android:defaultValue="manual" />
+    </fragment>
+    <fragment android:id="@+id/compareFragment" android:name="com.example.foodfact.ui.CompareFragment"
+        android:label="@string/title_compare" tools:layout="@layout/fragment_compare">
+        <argument android:name="firstId" app:argType="string" />
+        <argument android:name="secondId" app:argType="string" />
+    </fragment>
+</navigation>
