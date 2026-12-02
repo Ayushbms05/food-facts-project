@@ -17,4 +17,10 @@
     <string name="prediction_permission_prompt">Allow local network access to connect to FastAPI.</string>
     <string name="prediction_permission_allowed">Network access allowed. Tap Predict NOVA to submit the reviewed text.</string>
     <string name="prediction_permission_denied">Local network access denied. Allow access in Android settings before predicting.</string>
+    <string name="prediction_catalogue_prefill">This session started with ingredient text from the catalogue. Review or edit it before predicting. The AI result is separate from the recorded NOVA classification.</string>
+    <string name="analysis_save">Save analysis</string>
+    <string name="analysis_keep">Save changes</string>
+    <string name="analysis_save_text">Save text only</string>
+    <string name="analysis_saved">Analysis saved on this device.</string>
+    <string name="analysis_saved_heading">Saved AI analysis (previous result, available offline)</string>
 </resources>

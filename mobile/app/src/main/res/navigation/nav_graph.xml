@@ -26,6 +26,7 @@
     <fragment android:id="@+id/ocrFragment" android:name="com.example.foodfact.ui.OcrFragment"
         android:label="@string/title_ocr" tools:layout="@layout/fragment_ocr">
         <argument android:name="noteId" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="catalogueIngredients" app:argType="string" app:nullable="true" android:defaultValue="@null" />
     </fragment>
     <fragment android:id="@+id/libraryFragment" android:name="com.example.foodfact.ui.ProductLibraryFragment"
         android:label="@string/title_library" tools:layout="@layout/fragment_product_library" />

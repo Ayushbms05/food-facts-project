@@ -57,6 +57,9 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentOcrBinding.bind(view)
+        binding.tvCataloguePrefillNotice.setVisible(
+            arguments?.getString("catalogueIngredients")?.isNotBlank() == true &&
+                arguments?.getString("noteId") == null)
         predictionPanel = PredictionPanel(this, binding, viewModel) {
             localNetworkPermission.launch(CatalogueApi.LOCAL_PERMISSION)
         }
@@ -75,7 +78,7 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
             viewModel.onReviewedTextChanged(it?.toString().orEmpty())
             predictionPanel?.invalidate()
         }
-        binding.btnSaveNote.setOnClickListener { viewModel.save() }
+        binding.btnSaveNote.setOnClickListener { predictionPanel?.save() }
         binding.btnDeleteNote.setOnClickListener {
             confirmDialog(R.string.delete_note_title, R.string.delete_note_message, R.string.delete) { viewModel.delete() }
         }
@@ -128,9 +131,10 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
         }
         collectFlow(viewModel.isSaved) { saved ->
             binding.btnDeleteNote.setVisible(saved)
-            binding.btnSaveNote.setText(if (saved) R.string.ocr_update_note else R.string.ocr_save_note)
+            predictionPanel?.refresh()
         }
-        collectFlow(viewModel.saving) { saving -> binding.btnSaveNote.isEnabled = !saving }
+        collectFlow(viewModel.saving) { predictionPanel?.refresh() }
+        collectFlow(viewModel.savedNote) { predictionPanel?.refresh() }
         collectEvents(viewModel.events) { findNavController().popBackStack() }
     }
 

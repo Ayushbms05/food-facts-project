@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.foodfact.FoodFactsApp
 import com.example.foodfact.R
 import com.example.foodfact.data.OcrNote
+import com.example.foodfact.data.SavedAnalysis
 import com.example.foodfact.data.OcrSource
 import com.example.foodfact.util.OcrRecognizer
 import com.example.foodfact.util.PhotoFiles
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -56,12 +58,18 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
         ?: UUID.randomUUID().toString().also { handle[KEY_NEW_ID] = it }
 
     val originalText: StateFlow<String> = handle.getStateFlow(KEY_ORIGINAL, "")
-    val reviewedText: StateFlow<String> = handle.getStateFlow(KEY_REVIEWED, "")
+    // Default only: restored edits and existing notes always take precedence.
+    private val cataloguePrefill = if (existingNoteArg == null)
+        handle.get<String>("catalogueIngredients")?.takeIf { it.isNotBlank() && it.length <= 4000 }.orEmpty()
+    else ""
+    val reviewedText: StateFlow<String> = handle.getStateFlow(KEY_REVIEWED, cataloguePrefill)
     val inputSource: StateFlow<String> = handle.getStateFlow(KEY_SOURCE, OcrSource.MANUAL)
     val isSaved: StateFlow<Boolean> = handle.getStateFlow(KEY_SAVED, false)
     /** False only while an existing note is still being read from Room. */
     val ready: StateFlow<Boolean> = handle.getStateFlow(KEY_READY, existingNoteArg == null)
 
+    val savedNote = repository.observeNote(noteId).catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val _status = MutableStateFlow<OcrStatus>(OcrStatus.Idle)
     val status: StateFlow<OcrStatus> = _status.asStateFlow()
 
@@ -186,9 +194,15 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
         handle[KEY_REVIEWED] = handle.get<String>(KEY_ORIGINAL) ?: ""
     }
 
-    fun save() {
-        if (_saving.value) return                          // ignore double taps
-        val text = (handle.get<String>(KEY_REVIEWED) ?: "").trim()
+    internal fun predictionSource(): String =
+        if (originalText.value.isNotBlank() || inputSource.value != OcrSource.MANUAL) "ocr" else "manual"
+
+    internal fun save(analysis: SavedAnalysis? = null) {
+        if (_saving.value || !ready.value || status.value == OcrStatus.Reading) return
+        val text = reviewedText.value.trim()
+        val original = originalText.value
+        val source = if (original.isBlank()) OcrSource.MANUAL else inputSource.value
+        if (analysis != null && !analysis.matches(text, predictionSource())) return
         if (text.isEmpty()) {
             tell(getApplication<Application>().getString(R.string.error_empty_ocr_text))
             return
@@ -198,23 +212,26 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
             val context = getApplication<Application>()
             try {
                 val now = System.currentTimeMillis()
-                val original = handle.get<String>(KEY_ORIGINAL) ?: ""
                 val createdAt = handle.get<Long>(KEY_CREATED) ?: now
+                val previous = repository.getNote(noteId)
+                val retained = analysis ?: previous?.takeIf {
+                    it.reviewedText == text && it.originalText == original && it.inputSource == source
+                }?.let(SavedAnalysis::from)
                 repository.saveNote(
                     OcrNote(
                         id = noteId,
                         originalText = original,
                         reviewedText = text,
-                        inputSource = if (original.isBlank()) OcrSource.MANUAL else handle.get<String>(KEY_SOURCE) ?: OcrSource.MANUAL,
+                        inputSource = source,
                         createdAt = createdAt,
                         updatedAt = now
-                    )
+                    ).let { note -> retained?.attach(note) ?: note }
                 )
                 // Mark as saved only after Room confirmed the write.
                 handle[KEY_CREATED] = createdAt
                 handle[KEY_SAVED_TEXT] = text
                 handle[KEY_SAVED] = true
-                tell(context.getString(R.string.note_saved))
+                tell(context.getString(if (retained != null) R.string.analysis_saved else R.string.note_saved))
             } catch (e: Exception) {
                 tell(context.getString(R.string.error_save_note, e.localizedMessage ?: ""))
             } finally {

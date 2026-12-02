@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.foodfact.R
+import com.example.foodfact.data.SavedAnalysis
 import com.example.foodfact.databinding.FragmentOcrBinding
 import com.example.foodfact.network.CatalogueApi
 import com.example.foodfact.network.PredictionApi
@@ -23,6 +24,7 @@ internal class PredictionPanel(
 ) {
     private val enabled = (fragment.requireContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private var job: Job? = null
+    private var fresh: SavedAnalysis? = null
     private var generation = 0L
     private var awaitingPermission = false
     init {
@@ -39,6 +41,7 @@ internal class PredictionPanel(
         clearResult()
     }
     private fun clearResult() {
+        fresh = null
         generation++
         job?.cancel()
         job = null
@@ -50,7 +53,30 @@ internal class PredictionPanel(
         binding.checkPredictionReview.isEnabled = ready
         binding.btnPredictNova.isEnabled = ready && binding.checkPredictionReview.isChecked &&
             binding.editReviewed.text?.isNotBlank() == true && job?.isActive != true && !awaitingPermission
+        val text = binding.editReviewed.text?.toString()?.trim().orEmpty()
+        val stored = vm.savedNote.value?.let(SavedAnalysis::from)
+        val matching = stored?.takeIf { it.matches(text, vm.predictionSource()) &&
+            vm.savedNote.value?.originalText == vm.originalText.value }
+        binding.tvSavedAnalysis.setVisible(matching != null)
+        binding.tvSavedAnalysis.text = matching?.let {
+            fragment.getString(R.string.analysis_saved_heading) + "\n" + format(it.nova, it.confidence, it.scores)
+        }.orEmpty()
+        val candidate = fresh?.takeIf { it.matches(text, vm.predictionSource()) && binding.checkPredictionReview.isChecked }
+        binding.btnSaveNote.setText(when {
+            candidate != null -> R.string.analysis_save
+            matching != null -> R.string.analysis_keep
+            else -> R.string.analysis_save_text
+        })
+        binding.btnSaveNote.isEnabled = vm.ready.value && vm.status.value != OcrStatus.Reading &&
+            !vm.saving.value && text.isNotBlank() && job?.isActive != true
     }
+    fun save() {
+        val text = binding.editReviewed.text?.toString()?.trim().orEmpty()
+        val candidate = fresh?.takeIf { it.matches(text, vm.predictionSource()) && binding.checkPredictionReview.isChecked }
+        vm.save(candidate)
+    }
+    private fun format(nova: Int, confidence: Double, scores: List<Double>): String = fragment.getString(
+        R.string.prediction_success, nova, confidence, scores[0], scores[1], scores[2], scores[3])
     fun permissionResult(granted: Boolean) {
         if (!awaitingPermission) return
         awaitingPermission = false
@@ -75,7 +101,8 @@ internal class PredictionPanel(
             return
         }
         // Conservatively treat text derived from any existing OCR capture as OCR even if edited.
-        val source = if (vm.originalText.value.isNotBlank() || vm.inputSource.value != "manual") "ocr" else "manual"
+        val source = vm.predictionSource()
+        fresh = null
         val ticket = ++generation
         binding.tvPredictionResult.setText(R.string.prediction_loading)
         binding.btnPredictNova.isEnabled = false
@@ -83,11 +110,17 @@ internal class PredictionPanel(
             try {
                 val result = PredictionApi.predict(text, source, source == "ocr")
                 if (ticket == generation && text == binding.editReviewed.text?.toString()?.trim() &&
-                    binding.checkPredictionReview.isChecked) render(result)
+                    binding.checkPredictionReview.isChecked) {
+                    fresh = (result as? PredictionApi.Result.Predicted)?.let {
+                        SavedAnalysis(text, source, it.nova, it.confidence, it.scores.toList(), System.currentTimeMillis())
+                    }
+                    render(result)
+                }
             } finally {
                 if (ticket == generation) { job = null; refresh() }
             }
         }
+        refresh()
     }
     private fun render(result: PredictionApi.Result) {
         when (result) {

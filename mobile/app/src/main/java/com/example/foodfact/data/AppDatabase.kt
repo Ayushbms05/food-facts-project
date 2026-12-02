@@ -8,6 +8,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 // Room runs `suspend` DAO functions off the main thread and Flow queries re-emit on every change.
@@ -37,6 +39,9 @@ interface OcrNoteDao {
 
     @Query("SELECT * FROM ocr_notes WHERE id = :id")
     suspend fun get(id: String): OcrNote?
+
+    @Query("SELECT * FROM ocr_notes WHERE id = :id")
+    fun observeById(id: String): Flow<OcrNote?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(note: OcrNote)
@@ -77,7 +82,7 @@ interface ProductDao {
  */
 @Database(
     entities = [ScanRecord::class, OcrNote::class, SavedProduct::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -86,7 +91,20 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisNova INTEGER")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisConfidence REAL")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisScore1 REAL")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisScore2 REAL")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisScore3 REAL")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisScore4 REAL")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisSource TEXT")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisModel TEXT")
+                db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisAt INTEGER")
+            }
+        }
         fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "foodfacts.db").build()
+            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "foodfacts.db").addMigrations(MIGRATION_1_2).build()
     }
 }

@@ -152,6 +152,13 @@
                 android:layout_height="wrap_content"
                 android:text="@string/prediction_title" />
             <TextView
+                android:id="@+id/tvCataloguePrefillNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:visibility="gone"
+                android:text="@string/prediction_catalogue_prefill" />
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/prediction_notice" />
@@ -176,6 +183,13 @@
                 android:textIsSelectable="true"
                 android:text="@string/prediction_idle" />
         </LinearLayout>
+        <TextView
+            android:id="@+id/tvSavedAnalysis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            android:textIsSelectable="true" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveNote"
             app:icon="@drawable/ic_save"

@@ -28,9 +28,17 @@ data class OcrNote(
     val reviewedText: String,
     val inputSource: String,       // OcrSource.CAMERA / GALLERY / MANUAL
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = createdAt
+    val updatedAt: Long = createdAt,
+    val analysisNova: Int? = null,
+    val analysisConfidence: Double? = null,
+    val analysisScore1: Double? = null,
+    val analysisScore2: Double? = null,
+    val analysisScore3: Double? = null,
+    val analysisScore4: Double? = null,
+    val analysisSource: String? = null,
+    val analysisModel: String? = null,
+    val analysisAt: Long? = null
 )
-
 /** A locally saved product draft. gtin14 is "" when the product has no barcode. */
 @Entity(tableName = "products")
 data class SavedProduct(

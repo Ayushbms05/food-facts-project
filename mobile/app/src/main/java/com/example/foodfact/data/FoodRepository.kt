@@ -21,6 +21,7 @@ class FoodRepository(private val db: AppDatabase) {
     // ---- OCR notes ----
     val notes: Flow<List<OcrNote>> = noteDao.observeAll()
     suspend fun getNote(id: String): OcrNote? = noteDao.get(id)
+    fun observeNote(id: String): Flow<OcrNote?> = noteDao.observeById(id)
     suspend fun saveNote(note: OcrNote) = noteDao.upsert(note)
     suspend fun deleteNote(id: String) = noteDao.delete(id)
     suspend fun clearNotes() = noteDao.clear()

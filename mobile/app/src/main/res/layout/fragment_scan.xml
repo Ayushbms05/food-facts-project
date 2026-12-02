@@ -133,6 +133,34 @@
                 android:textIsSelectable="true"
                 android:text="@string/catalogue_idle" />
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCatalogueSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:visibility="gone"
+                android:text="@string/catalogue_save" />
+            <TextView
+                android:id="@+id/tvCatalogueSaveStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCatalogueLibrary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:text="@string/catalogue_open_library" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCatalogueAnalyze"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                android:text="@string/catalogue_analyze" />
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCatalogueLookup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
