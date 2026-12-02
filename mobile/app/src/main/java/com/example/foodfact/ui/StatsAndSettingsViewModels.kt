@@ -7,12 +7,12 @@ import com.example.foodfact.FoodFactsApp
 import com.example.foodfact.R
 import com.example.foodfact.util.LoadState
 import com.example.foodfact.util.Stats
+import com.example.foodfact.util.LocalAnalysisStats
 import com.example.foodfact.util.UiEvent
 import com.example.foodfact.util.asLoadState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
@@ -21,8 +21,10 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = getApplication<FoodFactsApp>().repository
 
     val stats: StateFlow<LoadState<Stats>> =
-        combine(repository.scans, repository.notes.map { it.size }, repository.products.map { it.size }) { scans, notes, products ->
-            Stats.from(scans, notes, products)
+        combine(repository.scans, repository.notes, repository.products) { scans, notes, products ->
+            Stats.from(scans, notes.size, products.size).copy(
+                localAnalyses = LocalAnalysisStats.from(notes, products.count { it.favorite })
+            )
         }.asLoadState(viewModelScope)
 }
 

@@ -60,6 +60,7 @@ class ProductAdapter(
             tvName.text = product.name
             tvMeta.text = if (product.gtin14.isEmpty()) context.getString(R.string.product_no_barcode)
             else context.getString(R.string.product_barcode_value, product.gtin14)
+            tvMeta.text = "${tvMeta.text}\n${catalogueMetadata(context, product)}"
             tvIngredients.text = product.ingredients.ifBlank { context.getString(R.string.product_no_ingredients) }
 
             // Only products with ingredient text can be compared.

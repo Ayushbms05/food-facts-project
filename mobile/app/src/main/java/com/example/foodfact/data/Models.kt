@@ -49,9 +49,11 @@ data class SavedProduct(
     val inputSource: String = ProductSource.MANUAL,
     val favorite: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = createdAt
+    val updatedAt: Long = createdAt,
+    val catalogueBrand: String? = null,
+    val recordedNova: Int? = null,
+    val catalogueSavedAt: Long? = null
 )
-
 object EntryMethod {
     const val CAMERA = "camera"
     const val MANUAL = "manual"

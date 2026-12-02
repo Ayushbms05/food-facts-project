@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="product_catalogue_not_saved">No recorded catalogue metadata saved</string>
+    <string name="product_recorded_unavailable">Recorded NOVA: unavailable</string>
+    <string name="product_recorded_value">Recorded NOVA: %1$d</string>
+    <string name="product_catalogue_brand">Brand: %1$s · %2$s</string>
+    <string name="compare_recorded_title">Saved catalogue information</string>
+    <string name="compare_recorded_values">%1$s\n%2$s\n\n%3$s\n%4$s</string>
+    <string name="compare_recorded_notice">Recorded NOVA is a saved catalogue value, not a model prediction or health ranking. AI analyses remain separate.</string>
+</resources>

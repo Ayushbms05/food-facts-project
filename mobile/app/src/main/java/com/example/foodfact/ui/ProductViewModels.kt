@@ -205,7 +205,15 @@ class ProductEditorViewModel(app: Application, private val handle: SavedStateHan
                 updatedAt = now
             )
             try {
-                repository.saveProduct(product)
+                val old = if (isNew) null else repository.getProduct(id)
+                val sameDetails = old != null && old.name == product.name &&
+                    old.gtin14 == product.gtin14 && old.ingredients == product.ingredients &&
+                    old.inputSource == product.inputSource
+                val updated = if (sameDetails && old != null) product.copy(
+                    catalogueBrand = old.catalogueBrand, recordedNova = old.recordedNova,
+                    catalogueSavedAt = old.catalogueSavedAt, favorite = old.favorite
+                ) else product.copy(favorite = old?.favorite ?: product.favorite)
+                repository.saveProduct(updated)
                 // Only now is it safe to leave the screen.
                 _ui.update { it.copy(saving = false, saved = true) }
                 _events.send(UiEvent.Done)

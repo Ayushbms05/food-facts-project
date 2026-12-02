@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_analyses_tab">Analyses</string>
+    <string name="history_new_analysis">New ingredient analysis</string>
+    <string name="history_analysis_summary">Predicted NOVA %1$d · %2$.2f%% confidence · %3$s</string>
+    <string name="history_text_summary">No saved prediction · %1$s</string>
+    <string name="local_analysis_title">Your saved analyses</string>
+    <string name="local_analysis_explanation">On this device only. Counts describe saved ingredient analyses, not food consumption, model accuracy or recorded catalogue NOVA. Unsaved predictions are excluded.</string>
+    <string name="local_favorites">Favourite products</string>
+    <string name="local_valid_analyses">Saved AI analyses</string>
+    <string name="local_without_prediction">Notes without a valid prediction</string>
+    <string name="local_analysis_empty">No saved predictions yet. Analyze ingredients and optionally save a result to see the breakdown.</string>
+    <string name="local_nova_group">Predicted NOVA %1$d</string>
+    <string name="local_nova_count">%1$d (%2$.1f%%)</string>
+</resources>

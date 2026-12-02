@@ -1,0 +1,223 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "2002f5f7664868e3bf5da659af045b0c",
+    "entities": [
+      {
+        "tableName": "scans",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `originalBarcode` TEXT NOT NULL, `gtin14` TEXT NOT NULL, `entryMethod` TEXT NOT NULL, `scannedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originalBarcode",
+            "columnName": "originalBarcode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gtin14",
+            "columnName": "gtin14",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entryMethod",
+            "columnName": "entryMethod",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scannedAt",
+            "columnName": "scannedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "ocr_notes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `originalText` TEXT NOT NULL, `reviewedText` TEXT NOT NULL, `inputSource` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `analysisNova` INTEGER, `analysisConfidence` REAL, `analysisScore1` REAL, `analysisScore2` REAL, `analysisScore3` REAL, `analysisScore4` REAL, `analysisSource` TEXT, `analysisModel` TEXT, `analysisAt` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originalText",
+            "columnName": "originalText",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reviewedText",
+            "columnName": "reviewedText",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inputSource",
+            "columnName": "inputSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analysisNova",
+            "columnName": "analysisNova",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "analysisConfidence",
+            "columnName": "analysisConfidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "analysisScore1",
+            "columnName": "analysisScore1",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "analysisScore2",
+            "columnName": "analysisScore2",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "analysisScore3",
+            "columnName": "analysisScore3",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "analysisScore4",
+            "columnName": "analysisScore4",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "analysisSource",
+            "columnName": "analysisSource",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "analysisModel",
+            "columnName": "analysisModel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "analysisAt",
+            "columnName": "analysisAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "products",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `gtin14` TEXT NOT NULL, `ingredients` TEXT NOT NULL, `inputSource` TEXT NOT NULL, `favorite` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `catalogueBrand` TEXT, `recordedNova` INTEGER, `catalogueSavedAt` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gtin14",
+            "columnName": "gtin14",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingredients",
+            "columnName": "ingredients",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inputSource",
+            "columnName": "inputSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "favorite",
+            "columnName": "favorite",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catalogueBrand",
+            "columnName": "catalogueBrand",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "recordedNova",
+            "columnName": "recordedNova",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "catalogueSavedAt",
+            "columnName": "catalogueSavedAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2002f5f7664868e3bf5da659af045b0c')"
+    ]
+  }
+}

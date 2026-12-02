@@ -30,6 +30,9 @@ class FoodRepository(private val db: AppDatabase) {
     val products: Flow<List<SavedProduct>> = productDao.observeAll()
     suspend fun getProduct(id: String): SavedProduct? = productDao.get(id)
     suspend fun saveProduct(product: SavedProduct) = productDao.upsert(product)
+    suspend fun attachCatalogue(id: String, gtin: String, name: String, ingredients: String,
+        brand: String?, nova: Int?, savedAt: Long): Int =
+        productDao.attachCatalogue(id, gtin, name, ingredients, brand, nova, savedAt)
     suspend fun setFavorite(id: String, favorite: Boolean) = productDao.setFavorite(id, favorite)
     suspend fun deleteProduct(id: String) = productDao.delete(id)
     suspend fun clearProducts() = productDao.clear()

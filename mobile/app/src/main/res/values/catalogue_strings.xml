@@ -25,7 +25,8 @@
     <string name="catalogue_save">Save to my products</string>
     <string name="catalogue_save_unnamed">Product %1$s</string>
     <string name="catalogue_save_pending">Saving on this device…</string>
-    <string name="catalogue_saved">Name, barcode and ingredients saved locally.</string>
+    <string name="catalogue_saved">Product and available recorded catalogue information saved locally.</string>
+    <string name="catalogue_enriched">Recorded catalogue information added to your existing local copy.</string>
     <string name="catalogue_already_saved">A local copy already exists. Your saved edits and favourite are unchanged.</string>
     <string name="catalogue_save_failed">Could not save locally. You can retry; the catalogue result is still available.</string>
     <string name="catalogue_open_library">Open saved products</string>

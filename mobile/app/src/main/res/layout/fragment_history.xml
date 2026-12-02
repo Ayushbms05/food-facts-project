@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/history_notes" />
+            android:text="@string/history_analyses_tab" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <FrameLayout
@@ -73,6 +73,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
-        android:text="@string/history_new_note"
+        android:text="@string/history_new_analysis"
         android:visibility="gone" />
 </LinearLayout>

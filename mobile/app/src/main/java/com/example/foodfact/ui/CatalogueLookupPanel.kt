@@ -151,9 +151,13 @@ internal class CatalogueLookupPanel(
             val repository = (fragment.requireActivity().application as FoodFactsApp).repository
             saveJob = fragment.viewLifecycleOwner.lifecycleScope.launch {
                 try {
-                    val inserted = CatalogueSave.save(repository, code, name, product.ingredients.orEmpty())
+                    val outcome = CatalogueSave.save(repository, code, name, product.ingredients.orEmpty(), product.brands, product.recordedNova)
                     if (ticket == generation) {
-                        binding.tvCatalogueSaveStatus.setText(if (inserted) R.string.catalogue_saved else R.string.catalogue_already_saved)
+                        binding.tvCatalogueSaveStatus.setText(when (outcome) {
+                            CatalogueSave.Outcome.INSERTED -> R.string.catalogue_saved
+                            CatalogueSave.Outcome.ENRICHED -> R.string.catalogue_enriched
+                            CatalogueSave.Outcome.EXISTS -> R.string.catalogue_already_saved
+                        })
                         binding.btnCatalogueSave.setVisible(false)
                         binding.btnCatalogueLibrary.setVisible(true)
                         binding.btnCatalogueLibrary.setOnClickListener {

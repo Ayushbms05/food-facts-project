@@ -46,6 +46,22 @@
                 android:textAppearance="?attr/textAppearanceBodySmall" />
 
             <TextView
+                style="@style/Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/compare_recorded_title" />
+            <TextView
+                android:id="@+id/tvRecordedNova"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textIsSelectable="true" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/compare_recorded_notice"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+            <TextView
                 android:id="@+id/titleShared"
                 style="@style/Text.Section"
                 android:layout_width="match_parent"

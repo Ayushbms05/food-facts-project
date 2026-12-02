@@ -7,6 +7,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.foodfact.R
+import com.example.foodfact.data.SavedAnalysis
 import com.example.foodfact.databinding.FragmentHistoryBinding
 import com.example.foodfact.util.LoadState
 import com.example.foodfact.util.collectEvents
@@ -69,7 +70,10 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
                     RecordRow(
                         id = note.id,
                         title = note.reviewedText.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: getString(R.string.note_empty_title),
-                        subtitle = getString(ocrSourceLabel(note.inputSource)),
+                        subtitle = SavedAnalysis.from(note)?.let { analysis ->
+                            getString(R.string.history_analysis_summary, analysis.nova, analysis.confidence,
+                                getString(ocrSourceLabel(note.inputSource)))
+                        } ?: getString(R.string.history_text_summary, getString(ocrSourceLabel(note.inputSource))),
                         caption = formatDateTime(note.updatedAt)
                     )
                 })

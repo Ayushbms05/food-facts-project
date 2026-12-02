@@ -62,6 +62,12 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun get(id: String): SavedProduct?
 
+    @Query("""UPDATE products SET catalogueBrand = :brand, recordedNova = :nova, catalogueSavedAt = :savedAt
+        WHERE id = :id AND gtin14 = :gtin AND name = :name AND ingredients = :ingredients
+        AND inputSource = 'barcode' AND catalogueSavedAt IS NULL""")
+    suspend fun attachCatalogue(id: String, gtin: String, name: String, ingredients: String,
+        brand: String?, nova: Int?, savedAt: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(product: SavedProduct)
 
@@ -82,7 +88,7 @@ interface ProductDao {
  */
 @Database(
     entities = [ScanRecord::class, OcrNote::class, SavedProduct::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -104,7 +110,14 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE ocr_notes ADD COLUMN analysisAt INTEGER")
             }
         }
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE products ADD COLUMN catalogueBrand TEXT")
+                db.execSQL("ALTER TABLE products ADD COLUMN recordedNova INTEGER")
+                db.execSQL("ALTER TABLE products ADD COLUMN catalogueSavedAt INTEGER")
+            }
+        }
         fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "foodfacts.db").addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "foodfacts.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }

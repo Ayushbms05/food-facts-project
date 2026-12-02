@@ -45,5 +45,43 @@
 
         <include android:id="@+id/rowNotes" layout="@layout/view_stat_row" />
         <include android:id="@+id/rowProducts" layout="@layout/view_stat_row" />
+        <LinearLayout
+            android:id="@+id/localAnalysisSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                style="@style/Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/local_analysis_title" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/local_analysis_explanation"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+            <include android:id="@+id/rowFavorites" layout="@layout/view_stat_row" />
+            <include android:id="@+id/rowAnalyses" layout="@layout/view_stat_row" />
+            <include android:id="@+id/rowTextOnly" layout="@layout/view_stat_row" />
+            <TextView
+                android:id="@+id/tvAnalysisEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/local_analysis_empty"
+                android:visibility="gone" />
+            <LinearLayout
+                android:id="@+id/localNovaRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <include android:id="@+id/rowNova1" layout="@layout/view_stat_row" />
+                <include android:id="@+id/rowNova2" layout="@layout/view_stat_row" />
+                <include android:id="@+id/rowNova3" layout="@layout/view_stat_row" />
+                <include android:id="@+id/rowNova4" layout="@layout/view_stat_row" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

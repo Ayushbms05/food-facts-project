@@ -1,6 +1,6 @@
 # Food Facts — Backend–App Integration
 
-**Living technical report | Revision 0.8.1 | 3 December 2026 | Saved AI analysis reopening confirmed by user**
+**Living technical report | Revision 0.10.1 | 3 December 2026 | Saved catalogue comparison and local Insights verified**
 
 Repository: `Ayushbms05/food-facts-project`  
 Active integration branch: `MADapp`  
@@ -391,3 +391,30 @@ The corrected installer was applied and the updated app ran on the existing emul
 | Revision | Date | Change |
 |---|---|---|
 | 0.8.1 | 2026-12-03 | Recorded successful corrected installer and user-confirmed saved analysis reopening. |
+
+## 18. I11.3.7a — Local history and analysis insights (prepared)
+
+History now labels the existing notes tab Analyses. Valid saved snapshots display predicted NOVA and confidence directly in the row with the original input source; notes without valid saved predictions are identified separately. Existing open/delete actions and scan history remain unchanged. The existing Insights screen extends its Room Flow aggregation to include favourites, valid saved analysis count, notes without valid predictions and predicted NOVA 1–4 counts and percentages. The denominator is valid saved note snapshots only, not all model requests, unique products or food consumption; empty distribution is hidden. Uses SavedAnalysis.from validation shared with reopening. Changes react to saved/deleted/edited notes and favourites while flows are collected. No network call or telemetry, new dependency, schema migration or backend modification. Existing Room version 2 remains. Comparison of saved ingredient text remains unchanged; product-level NOVA metadata and visual redesign are future tasks.
+
+Guarded installer checks unchanged affected files against pinned baseline and exact previous report or verified 0.8.1 report. Offline checks: Python syntax, Kotlin aggregation helper with fixtures, XML and simulated source protection; no full Android build. Acceptance: open History/Analyses, verify Milk row summary, open Insights and compare count with saved predictions, optionally save a second analysis and see counts update. No need to repeat backend tests. Do not infer a nutrition/health rating from NOVA.
+
+| 0.9 | 2026-12-03 | Prepared local saved-analysis History and Insights enhancement. |
+
+
+## 19. I11.3.7a confirmation and I11.3.7b — Saved catalogue metadata and comparison
+
+User confirmed more details are shown without opening the entry. Treat History summary as user-confirmed; no screenshot or numeric reconciliation supplied for Insights. Latest confirmed remote commit remains 1c47fd8; later push outputs not received. No repeat of BDA or DL experiments required.
+
+Prepared Room version 3: explicit Migration(2,3) adds three nullable columns to products (catalogueBrand, recordedNova, catalogueSavedAt). Migration(1,2) retained, all existing data preserved by additive SQL. Saved catalogue metadata is an explicitly saved snapshot, not inferred from local notes. Older copies have NULL fields until explicitly re-saved from a successful catalogue response with the same stable ID, GTIN, name, ingredients and barcode source. Conditional SQL only attaches missing metadata, preserves edits, favourites and timestamps, and does not silently refresh an existing snapshot. New copies include metadata on first save; repeated saves remain repeat-safe. The product editor preserves metadata on unchanged details; if name, barcode or ingredients change it clears metadata conservatively. Existing editor read/write is not a general concurrent multi-editor transaction; use normal single-device navigation. Library and comparison show recorded NOVA, distinguishing unavailable recorded value from metadata not saved. AI predictions remain in separate analysis records; no matching by ingredient text or assumed health ranking. No new dependencies, backend changes or telemetry. Existing local data deletion remains available; additional privacy polish deferred to UI redesign.
+
+Guarded installer uses original pinned source and prior exact reconstructed patches (including the fixed v2 migration), refuses unexpected edits, report mismatch or staged affected paths. Retain v1 and v2 exported schemas and stage v3 after successful local build. Actual Android build, migration and UI checks pending. Acceptance: update without uninstalling, search and save existing Chamomile Herbal Tea and Linden Flowers Tea again, compare saved entries, verify recorded NOVA 1 and unavailable respectively if existing details match; old notes and scans remain accessible. Verify Insights if not already checked. Offline checks are fixture-level only, not a live Room migration.
+
+| 0.10 | 2026-12-03 | User-confirmed History summary; prepared additive product metadata migration and comparison. |
+
+## 20. Functional integration checkpoint — 3 December 2026
+
+The user supplied emulator screenshots confirming saved catalogue metadata in comparison: Chamomile Herbal Tea (Lagg's, recorded NOVA 1) and Linden Flowers Tea (Lagg's, recorded NOVA unavailable). Shared ingredient entries: 0; unique entries CHAMOMILE FLOWERS and LINDEN FLOWERS respectively. The Insights screenshot shows 11 total scans, 4 unique GTIN-14 barcodes, 11 scans in the last seven days, 0 camera scans, 11 typed scans, 1 OCR note, 2 saved products, 0 favourites, 1 valid saved AI analysis, 0 notes without valid predictions, predicted NOVA 1 count 1 (100%) and NOVA 2 count 0 (0%). NOVA 3/4 rows are outside the screenshot. These are device-local counts, not consumption or accuracy. The successful updated app and metadata display are live evidence for the demonstrated migration path, not exhaustive migration/negative-case verification. Actual camera barcode and photo OCR-to-prediction, offline reopening with server stopped, editing stale predictions, and full final acceptance remain pending. Latest independently supplied Git push is 1c47fd8; subsequent pushes have been requested but output has not been supplied.
+
+Commit the verified Android source and all exported Room schemas (1, 2, 3) after inspecting the staged files; no credentials, SDK configuration, build outputs or data. Work remains on MADapp in the original food-facts-project directory. No new BDA/DL benchmarks needed.
+
+| 0.10.1 | 2026-12-03 | Recorded comparison and local Insights screenshots; functional checkpoint. |

@@ -11,7 +11,8 @@ data class Stats(
     val cameraScans: Int,
     val manualScans: Int,
     val ocrNotes: Int,
-    val products: Int
+    val products: Int,
+    val localAnalyses: LocalAnalysisStats = LocalAnalysisStats.empty()
 ) {
     companion object {
         const val RECENT_DAYS = 7

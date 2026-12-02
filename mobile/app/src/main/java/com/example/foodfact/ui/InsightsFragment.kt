@@ -22,6 +22,7 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
         _binding = FragmentInsightsBinding.bind(view)
         collectFlow(viewModel.stats) { state ->
             binding.tvError.setVisible(state is LoadState.Failed)
+            binding.localAnalysisSection.setVisible(state is LoadState.Loaded)
             when (state) {
                 is LoadState.Loaded -> show(state.data)
                 is LoadState.Failed -> binding.tvError.text = getString(R.string.error_load, state.message)
@@ -42,6 +43,19 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
         row(binding.rowManual, getString(R.string.insights_manual_scans), stats.manualScans)
         row(binding.rowNotes, getString(R.string.insights_ocr_notes), stats.ocrNotes)
         row(binding.rowProducts, getString(R.string.insights_products), stats.products)
+        val local = stats.localAnalyses
+        row(binding.rowFavorites, getString(R.string.local_favorites), local.favorites)
+        row(binding.rowAnalyses, getString(R.string.local_valid_analyses), local.total)
+        row(binding.rowTextOnly, getString(R.string.local_without_prediction), local.withoutPrediction)
+        binding.tvAnalysisEmpty.setVisible(local.total == 0)
+        binding.localNovaRows.setVisible(local.total > 0)
+        listOf(binding.rowNova1, binding.rowNova2, binding.rowNova3, binding.rowNova4)
+            .forEachIndexed { index, item ->
+                val count = local.counts[index]
+                item.label.text = getString(R.string.local_nova_group, index + 1)
+                item.value.text = getString(R.string.local_nova_count, count,
+                    if (local.total == 0) 0.0 else 100.0 * count / local.total)
+            }
     }
 
     override fun onDestroyView() {
