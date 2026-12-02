@@ -23,16 +23,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         _binding = FragmentHomeBinding.bind(view)
         val nav = findNavController()
         // Each tile = icon + title + hint + what happens on tap.
-        setUpTile(binding.cardScan, R.drawable.ic_scan, R.string.home_scan, R.string.home_scan_hint) {
+        setUpTile(binding.cardScan, R.drawable.ic_scope_scan, R.string.home_scan, R.string.home_scan_hint) {
             nav.navigateToTab(R.id.scanFragment)
         }
-        setUpTile(binding.cardOcr, R.drawable.ic_article, R.string.home_ocr, R.string.home_ocr_hint) {
+        setUpTile(binding.cardOcr, R.drawable.ic_scope_analysis, R.string.home_ocr, R.string.home_ocr_hint) {
             nav.navigate(R.id.ocrFragment)
         }
-        setUpTile(binding.cardProducts, R.drawable.ic_inventory, R.string.home_products, R.string.home_products_hint) {
+        setUpTile(binding.cardProducts, R.drawable.ic_scope_bookmark, R.string.home_products, R.string.home_products_hint) {
             nav.navigate(R.id.libraryFragment)
         }
-        setUpTile(binding.cardHistory, R.drawable.ic_history, R.string.home_history, R.string.home_history_hint) {
+        setUpTile(binding.cardHistory, R.drawable.ic_scope_history, R.string.home_history, R.string.home_history_hint) {
             nav.navigateToTab(R.id.historyFragment)
         }
 

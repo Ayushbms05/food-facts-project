@@ -111,8 +111,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_marginTop="24dp"
-            android:padding="16dp"
-            android:visibility="gone">
+            android:padding="18dp"
+            android:visibility="gone"
+        android:background="@drawable/scope_product_card" >
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -132,6 +133,81 @@
                 android:accessibilityLiveRegion="polite"
                 android:textIsSelectable="true"
                 android:text="@string/catalogue_idle" />
+            <LinearLayout
+                android:id="@+id/scopeProductDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                android:accessibilityLiveRegion="polite">
+                <TextView
+                    android:id="@+id/tvScopeProductName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textIsSelectable="true" />
+                <TextView
+                    android:id="@+id/tvScopeProductBrand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textIsSelectable="true" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/scope_nova_card"
+                    android:padding="16dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scope_recorded_nova"
+                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                    <TextView
+                        android:id="@+id/tvScopeRecordedNova"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="?attr/textAppearanceTitleLarge"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnSurface" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/scope_nova_note"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/scope_ingredients"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvScopeIngredients"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textIsSelectable="true" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/scope_product_source"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCatalogueSave"
                 android:layout_width="match_parent"
@@ -139,7 +215,8 @@
                 android:layout_marginTop="12dp"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:visibility="gone"
-                android:text="@string/catalogue_save" />
+                android:text="@string/catalogue_save"
+        app:icon="@drawable/ic_scope_bookmark" />
             <TextView
                 android:id="@+id/tvCatalogueSaveStatus"
                 android:layout_width="match_parent"
@@ -159,7 +236,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:visibility="gone"
-                android:text="@string/catalogue_analyze" />
+                android:text="@string/catalogue_analyze"
+        app:icon="@drawable/ic_scope_analysis" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCatalogueLookup"
                 android:layout_width="match_parent"

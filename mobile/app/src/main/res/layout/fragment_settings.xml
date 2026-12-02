@@ -1,91 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            style="@style/Text.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:text="@string/settings_clear_section" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_clear_intro" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClearScans"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            android:textColor="@color/error_red"
-            app:iconTint="@color/error_red"
-            app:strokeColor="@color/error_red"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_clear_scans" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClearNotes"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            android:textColor="@color/error_red"
-            app:iconTint="@color/error_red"
-            app:strokeColor="@color/error_red"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_clear_notes" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnClearProducts"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            android:textColor="@color/error_red"
-            app:iconTint="@color/error_red"
-            app:strokeColor="@color/error_red"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_clear_products" />
-
-        <TextView
-            style="@style/Text.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_integrations_section" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_integrations_body" />
-
-        <TextView
-            style="@style/Text.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_about_section" />
-
-        <TextView
-            android:id="@+id/tvAbout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginBottom="14dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_appearance" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_appearance_intro" android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+            <RadioGroup android:id="@+id/scopeThemeGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp">
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/scopeThemeSystem" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scope_theme_system" android:textColor="?attr/colorOnSurface" />
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/scopeThemeLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scope_theme_light" android:textColor="?attr/colorOnSurface" />
+                <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/scopeThemeDark" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/scope_theme_dark" android:textColor="?attr/colorOnSurface" />
+            </RadioGroup>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginBottom="14dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_privacy" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_privacy_body" android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginBottom="14dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_connection" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_settings_connection_body" android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginBottom="14dp">
+            <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="@string/settings_clear_section" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_clear_intro" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnClearScans" app:icon="@drawable/ic_delete" app:iconGravity="textStart" app:iconPadding="10dp" android:textColor="?attr/colorError" app:iconTint="?attr/colorError" app:strokeColor="?attr/colorError" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/settings_clear_scans" android:minHeight="48dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnClearNotes" app:icon="@drawable/ic_delete" app:iconGravity="textStart" app:iconPadding="10dp" android:textColor="?attr/colorError" app:iconTint="?attr/colorError" app:strokeColor="?attr/colorError" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/settings_clear_notes" android:minHeight="48dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnClearProducts" app:icon="@drawable/ic_delete" app:iconGravity="textStart" app:iconPadding="10dp" android:textColor="?attr/colorError" app:iconTint="?attr/colorError" app:strokeColor="?attr/colorError" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/settings_clear_products" android:minHeight="48dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginBottom="14dp">
+            <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_about_section" android:layout_marginTop="0dp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView android:id="@+id/tvAbout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -24,6 +24,10 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Decorative Home-only brand; keep real text and ordinary destination titles.
+        val homeBrand = layoutInflater.inflate(R.layout.view_scope_home_brand, binding.toolbar, false)
+        homeBrand.isVisible = false
+        binding.toolbar.addView(homeBrand)
 
         // Keep content out from under the status bar, and above the keyboard / gesture bar.
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
@@ -41,7 +45,9 @@ class MainActivity : AppCompatActivity() {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val isTab = destination.id in tabs
             binding.bottomNav.isVisible = isTab                       // secondary screens get the full height
-            binding.toolbar.title = destination.label
+            val isHome = destination.id == R.id.homeFragment
+            binding.toolbar.title = if (isHome) null else destination.label
+            homeBrand.isVisible = isHome
             binding.toolbar.navigationIcon = if (isTab) null else AppCompatResources.getDrawable(this, R.drawable.ic_arrow_back)
         }
         binding.toolbar.setNavigationContentDescription(R.string.back)

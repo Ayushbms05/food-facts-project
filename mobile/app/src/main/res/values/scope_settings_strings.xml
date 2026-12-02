@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_settings_appearance">Appearance</string>
+    <string name="scope_settings_appearance_intro">Choose your preferred theme. Your choice is remembered on this device.</string>
+    <string name="scope_theme_system">Follow system</string>
+    <string name="scope_theme_light">Light</string>
+    <string name="scope_theme_dark">Dark</string>
+    <string name="scope_settings_privacy">Privacy and connection</string>
+    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured local server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. No automatic mobile streaming telemetry is enabled.</string>
+    <string name="scope_settings_connection">Development backend</string>
+    <string name="scope_settings_connection_body">Product search and AI prediction need the local server. This build uses the Android emulator connection; physical-phone backend access is not configured yet. Saved records and comparisons work locally.</string>
+    <string name="scope_compare_footer">This comparison describes saved ingredients and recorded processing classifications. It is not a health ranking or allergen check.</string>
+</resources>

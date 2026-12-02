@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FoodFacts</string>
+    <string name="app_name">IngrediScope</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -13,7 +13,7 @@
     <string name="title_insights">Insights</string>
     <string name="title_settings">Settings</string>
     <string name="title_scan_detail">Scan details</string>
-    <string name="title_ocr">Ingredient OCR</string>
+    <string name="title_ocr">Ingredient analysis</string>
     <string name="title_library">Saved products</string>
     <string name="title_product_editor">Product draft</string>
     <string name="title_compare">Compare ingredients</string>
@@ -35,18 +35,18 @@
     <string name="method_manual">Typed in</string>
 
     <!-- Home -->
-    <string name="home_greeting">Welcome to FoodFacts</string>
-    <string name="home_intro">Scan barcodes, analyze ingredients and compare products. Searches send barcodes and explicit prediction requests send reviewed text to the local server.</string>
+    <string name="home_greeting">Know what you eat.</string>
+    <string name="home_intro">Scan food products, explore ingredients and analyze processing levels. Searches send barcodes; AI requests send reviewed text to the local server.</string>
     <string name="home_quick_actions">Quick actions</string>
     <string name="home_scan_hint">Camera or type a code</string>
-    <string name="home_ocr_hint">Read a label photo</string>
-    <string name="home_products_hint">Drafts and comparing</string>
-    <string name="home_history_hint">Scans and OCR notes</string>
+    <string name="home_ocr_hint">Read a label or type ingredients</string>
+    <string name="home_products_hint">Your personal food library</string>
+    <string name="home_history_hint">Scans and saved analyses</string>
     <string name="home_count_scans">Scans</string>
-    <string name="home_count_notes">OCR notes</string>
+    <string name="home_count_notes">Analyses / notes</string>
     <string name="home_count_products">Products</string>
     <string name="home_scan">Scan a barcode</string>
-    <string name="home_ocr">Ingredient OCR</string>
+    <string name="home_ocr">AI ingredient analysis</string>
     <string name="home_products">Saved products</string>
     <string name="home_history">History</string>
 
@@ -94,7 +94,7 @@
 
     <!-- Camera permission -->
     <string name="perm_camera_title">Camera access</string>
-    <string name="perm_camera_rationale">FoodFacts needs the camera only to take a photo of an ingredient label. The photo is read on this phone and deleted afterwards.</string>
+    <string name="perm_camera_rationale">IngrediScope needs the camera only to take a photo of an ingredient label. The photo is read on this phone and deleted afterwards.</string>
     <string name="perm_allow">Continue</string>
     <string name="perm_denied">Camera permission was denied. You can still choose an existing image or type the text.</string>
     <string name="perm_denied_forever">Camera permission is turned off. Enable it in the app settings, or choose an existing image instead.</string>
@@ -192,7 +192,7 @@
     <string name="cleared_products">All saved products cleared</string>
     <string name="error_clear">Could not clear the data: %1$s</string>
     <string name="settings_integrations_section">Online services</string>
-    <string name="settings_integrations_body">Debug builds search the local Food Facts server for barcodes and send reviewed ingredient text when you request NOVA prediction. Scan history, OCR notes, saved products and comparisons are stored on this phone.</string>
+    <string name="settings_integrations_body">Debug builds search the local IngrediScope server for barcodes and send reviewed ingredient text when you request NOVA prediction. Scan history, OCR notes, saved products and comparisons are stored on this phone.</string>
     <string name="settings_about_section">About</string>
-    <string name="settings_about_body">FoodFacts version %1$s. Text recognition runs on the device; photos are not uploaded.</string>
+    <string name="settings_about_body">IngrediScope version %1$s. Text recognition runs on the device; photos are not uploaded.</string>
 </resources>

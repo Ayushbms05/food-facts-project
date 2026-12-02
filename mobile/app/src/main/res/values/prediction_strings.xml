@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prediction_title">AI ingredient analysis</string>
-    <string name="prediction_notice">Type ingredients above or review the text read from a label. Only the ingredient text and input type are sent to the local Food Facts server when you tap Predict NOVA. No photo or note is uploaded.</string>
+    <string name="prediction_notice">Type ingredients above or review the text read from a label. Only the ingredient text and input type are sent to the local IngrediScope server when you tap Predict NOVA. No photo or note is uploaded.</string>
     <string name="prediction_confirm">I checked the ingredient text and want to analyze it</string>
     <string name="prediction_action">Predict NOVA</string>
     <string name="prediction_idle">Review your ingredients to request a prediction.</string>

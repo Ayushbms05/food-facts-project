@@ -1,10 +1,33 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.FOODFACT" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_green_light</item>
-        <item name="colorOnPrimary">@color/brand_green_dark</item>
-        <item name="colorPrimaryContainer">#FF1B5E20</item>
-        <item name="colorOnPrimaryContainer">#FFB9F6CA</item>
-        <item name="colorSecondaryContainer">#FF2F4232</item>
-        <item name="colorOnSecondaryContainer">#FFDCE8DC</item>
+        <item name="colorPrimary">#A4D8B5</item>
+        <item name="colorOnPrimary">#123D29</item>
+        <item name="colorPrimaryContainer">#234D37</item>
+        <item name="colorOnPrimaryContainer">#D4EBDD</item>
+        <item name="colorSecondaryContainer">#30483A</item>
+        <item name="colorOnSecondaryContainer">#DCE9DF</item>
+        <item name="colorSecondary">#B6CDBA</item>
+        <item name="colorOnSecondary">#233B2D</item>
+        <item name="colorTertiary">#E8C991</item>
+        <item name="colorOnTertiary">#402E14</item>
+        <item name="colorTertiaryContainer">#594529</item>
+        <item name="colorOnTertiaryContainer">#F6E5CB</item>
+        <item name="colorSurface">#141E19</item>
+        <item name="colorOnSurface">#E5EDE5</item>
+        <item name="colorSurfaceVariant">#33443A</item>
+        <item name="colorOnSurfaceVariant">#BCCBBE</item>
+        <item name="colorSurfaceContainerLowest">#101913</item>
+        <item name="colorSurfaceContainerLow">#1B2720</item>
+        <item name="colorSurfaceContainer">#223128</item>
+        <item name="colorSurfaceContainerHigh">#2A3A30</item>
+        <item name="colorSurfaceContainerHighest">#334439</item>
+        <item name="colorOutline">#879B8C</item>
+        <item name="colorOutlineVariant">#43584B</item>
+        <item name="colorError">#FFB4AB</item>
+        <item name="colorOnError">#690E0D</item>
+        <item name="colorErrorContainer">#8B2322</item>
+        <item name="colorOnErrorContainer">#FFDAD5</item>
+        <item name="android:colorBackground">#141E19</item>
+        <item name="android:windowBackground">#141E19</item>
     </style>
 </resources>

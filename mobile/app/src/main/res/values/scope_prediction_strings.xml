@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_prediction_live">AI PREDICTION · DISTILBERT</string>
+    <string name="scope_prediction_saved">SAVED AI ANALYSIS · AVAILABLE OFFLINE</string>
+    <string name="scope_prediction_group">NOVA %1$d</string>
+    <string name="scope_nova_meaning_1">Unprocessed or minimally processed foods</string>
+    <string name="scope_nova_meaning_2">Processed culinary ingredients</string>
+    <string name="scope_nova_meaning_3">Processed foods</string>
+    <string name="scope_nova_meaning_4">Ultra-processed foods</string>
+    <string name="scope_prediction_confidence">Model confidence</string>
+    <string name="scope_prediction_percent">%1$.2f%%</string>
+    <string name="scope_prediction_breakdown">Prediction breakdown</string>
+    <string name="scope_prediction_score">NOVA %1$d · %2$.2f%%</string>
+    <string name="scope_prediction_disclaimer">Predicted from ingredient text by DistilBERT. NOVA describes processing, not nutritional quality. Model scores are not guarantees of correctness or health ratings. Recorded catalogue NOVA is separate.</string>
+</resources>

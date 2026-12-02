@@ -27,6 +27,8 @@ internal class PredictionPanel(
     private var fresh: SavedAnalysis? = null
     private var generation = 0L
     private var awaitingPermission = false
+    private val liveCard = PredictionResultCard(binding.scopeLivePrediction)
+    private val savedCard = PredictionResultCard(binding.scopeSavedPrediction)
     init {
         binding.predictionPanel.setVisible(enabled)
         binding.checkPredictionReview.isChecked = false
@@ -57,11 +59,14 @@ internal class PredictionPanel(
         val stored = vm.savedNote.value?.let(SavedAnalysis::from)
         val matching = stored?.takeIf { it.matches(text, vm.predictionSource()) &&
             vm.savedNote.value?.originalText == vm.originalText.value }
-        binding.tvSavedAnalysis.setVisible(matching != null)
-        binding.tvSavedAnalysis.text = matching?.let {
-            fragment.getString(R.string.analysis_saved_heading) + "\n" + format(it.nova, it.confidence, it.scores)
-        }.orEmpty()
         val candidate = fresh?.takeIf { it.matches(text, vm.predictionSource()) && binding.checkPredictionReview.isChecked }
+        // Keep the status TextView for idle, loading and errors; never show stale live scores.
+        binding.tvPredictionResult.setVisible(candidate == null)
+        binding.tvSavedAnalysis.setVisible(false)
+        binding.tvSavedAnalysis.text = ""
+        val alreadySaved = candidate != null && candidate == matching
+        liveCard.show(candidate, if (alreadySaved) R.string.scope_prediction_saved else R.string.scope_prediction_live)
+        savedCard.show(matching?.takeUnless { alreadySaved }, R.string.scope_prediction_saved)
         binding.btnSaveNote.setText(when {
             candidate != null -> R.string.analysis_save
             matching != null -> R.string.analysis_keep
@@ -75,8 +80,6 @@ internal class PredictionPanel(
         val candidate = fresh?.takeIf { it.matches(text, vm.predictionSource()) && binding.checkPredictionReview.isChecked }
         vm.save(candidate)
     }
-    private fun format(nova: Int, confidence: Double, scores: List<Double>): String = fragment.getString(
-        R.string.prediction_success, nova, confidence, scores[0], scores[1], scores[2], scores[3])
     fun permissionResult(granted: Boolean) {
         if (!awaitingPermission) return
         awaitingPermission = false
@@ -87,8 +90,10 @@ internal class PredictionPanel(
         if (!enabled || !vm.ready.value || vm.status.value == OcrStatus.Reading ||
             !binding.checkPredictionReview.isChecked || job?.isActive == true || awaitingPermission) return
         val text = binding.editReviewed.text?.toString()?.trim().orEmpty()
+        fresh = null
         if (text.isBlank() || text.length > 4000) {
             binding.tvPredictionResult.setText(R.string.prediction_invalid)
+            refresh()
             return
         }
         val context = fragment.requireContext()
@@ -102,7 +107,6 @@ internal class PredictionPanel(
         }
         // Conservatively treat text derived from any existing OCR capture as OCR even if edited.
         val source = vm.predictionSource()
-        fresh = null
         val ticket = ++generation
         binding.tvPredictionResult.setText(R.string.prediction_loading)
         binding.btnPredictNova.isEnabled = false

@@ -1,101 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:indeterminate="true" />
-
-        <TextView
-            android:id="@+id/tvError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/error_red"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tvProducts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/compare_disclaimer"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
-
-            <TextView
-                style="@style/Text.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/compare_recorded_title" />
-            <TextView
-                android:id="@+id/tvRecordedNova"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textIsSelectable="true" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/compare_recorded_notice"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
-            <TextView
-                android:id="@+id/titleShared"
-                style="@style/Text.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:id="@+id/tvShared"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textIsSelectable="true" />
-
-            <TextView
-                android:id="@+id/titleFirst"
-                style="@style/Text.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:id="@+id/tvFirst"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textIsSelectable="true" />
-
-            <TextView
-                android:id="@+id/titleSecond"
-                style="@style/Text.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:id="@+id/tvSecond"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textIsSelectable="true" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:indeterminate="true" />
+        <TextView android:id="@+id/tvError" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/error_red" android:visibility="gone" />
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView android:id="@+id/tvProducts" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="?attr/textAppearanceHeadlineSmall" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+            <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/compare_recorded_title" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp" android:gravity="top" android:baselineAligned="false">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_nova_card" android:padding="12dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginStart="0dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/scopeCompareName1" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                    <TextView android:id="@+id/tvRecordedNova" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_nova_card" android:padding="12dp" android:layout_weight="1" android:layout_marginEnd="0dp" android:layout_marginStart="6dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/scopeCompareName2" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/scopeCompareMetadataTwo" android:textIsSelectable="true" android:layout_marginTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/compare_recorded_notice" android:textAppearance="?attr/textAppearanceBodySmall" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginTop="12dp">
+                <TextView android:id="@+id/titleShared" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/tvShared" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginTop="12dp">
+                <TextView android:id="@+id/titleFirst" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/tvFirst" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="16dp" android:layout_marginTop="12dp">
+                <TextView android:id="@+id/titleSecond" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/tvSecond" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" android:layout_marginTop="8dp" android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:background="@drawable/scope_product_card" android:padding="14dp" android:layout_marginTop="14dp" android:layout_marginBottom="8dp" android:gravity="top">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_scope_info" android:importantForAccessibility="no" android:layout_marginEnd="10dp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="@string/scope_compare_footer" android:textAppearance="?attr/textAppearanceBodyMedium" android:layout_weight="1" android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

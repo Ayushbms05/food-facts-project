@@ -98,8 +98,13 @@ internal class CatalogueLookupPanel(
                 val p = result.product
                 val missing = fragment.getString(R.string.catalogue_unavailable)
                 val nova = p.recordedNova?.let { fragment.getString(R.string.catalogue_nova_value, it) } ?: missing
-                binding.tvCatalogueResult.text = fragment.getString(R.string.catalogue_found,
-                    p.name ?: missing, p.brands ?: missing, nova, p.ingredients ?: missing)
+                binding.tvScopeProductName.text = p.name?.takeIf { it.isNotBlank() } ?: missing
+                binding.tvScopeProductBrand.text = fragment.getString(R.string.scope_product_brand,
+                    p.brands?.takeIf { it.isNotBlank() } ?: missing)
+                binding.tvScopeRecordedNova.text = nova
+                binding.tvScopeIngredients.text = p.ingredients?.takeIf { it.isNotBlank() } ?: missing
+                binding.tvCatalogueResult.setVisible(false)
+                binding.scopeProductDetails.setVisible(true)
                 offerAnalysis(p.ingredients)
                 offerSave(p)
             }
@@ -125,6 +130,12 @@ internal class CatalogueLookupPanel(
     }
 
     private fun clearAnalysis() {
+        binding.scopeProductDetails.setVisible(false)
+        binding.tvScopeProductName.text = ""
+        binding.tvScopeProductBrand.text = ""
+        binding.tvScopeRecordedNova.text = ""
+        binding.tvScopeIngredients.text = ""
+        binding.tvCatalogueResult.setVisible(true)
         saveJob?.cancel()
         saveJob = null
         binding.btnCatalogueSave.setVisible(false)

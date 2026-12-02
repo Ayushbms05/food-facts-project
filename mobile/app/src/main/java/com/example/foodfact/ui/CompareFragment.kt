@@ -26,10 +26,11 @@ class CompareFragment : Fragment(R.layout.fragment_compare) {
                 is CompareState.Error -> binding.tvError.text = getString(state.messageRes)
                 is CompareState.Ready -> {
                     val diff = state.difference
-                    binding.tvProducts.text = getString(R.string.compare_products, state.first.name, state.second.name)
-                    binding.tvRecordedNova.text = getString(R.string.compare_recorded_values,
-                        state.first.name, catalogueMetadata(requireContext(), state.first),
-                        state.second.name, catalogueMetadata(requireContext(), state.second))
+                    binding.tvProducts.setText(R.string.scope_compare_heading)
+                    binding.scopeCompareName1.text = state.first.name
+                    binding.scopeCompareName2.text = state.second.name
+                    binding.tvRecordedNova.text = catalogueMetadata(requireContext(), state.first)
+                    binding.scopeCompareMetadataTwo.text = catalogueMetadata(requireContext(), state.second)
                     binding.titleShared.text = getString(R.string.compare_shared, diff.shared.size)
                     binding.titleFirst.text = getString(R.string.compare_only, state.first.name, diff.onlyFirst.size)
                     binding.titleSecond.text = getString(R.string.compare_only, state.second.name, diff.onlySecond.size)

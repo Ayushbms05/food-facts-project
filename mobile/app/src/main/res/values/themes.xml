@@ -1,12 +1,35 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme (Material 3, light). Change colorPrimary to re-color the whole app. -->
     <style name="Base.Theme.FOODFACT" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_green</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">#FFB9F6CA</item>
-        <item name="colorOnPrimaryContainer">#FF00210A</item>
-        <item name="colorSecondaryContainer">#FFDCE8DC</item>
-        <item name="colorOnSecondaryContainer">#FF0F1F12</item>
+        <item name="colorPrimary">#235B43</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D4EBDD</item>
+        <item name="colorOnPrimaryContainer">#123C2A</item>
+        <item name="colorSecondaryContainer">#DCE9DF</item>
+        <item name="colorOnSecondaryContainer">#1D392A</item>
+        <item name="colorSecondary">#4C6455</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorTertiary">#735A35</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#F6E5CB</item>
+        <item name="colorOnTertiaryContainer">#39270D</item>
+        <item name="colorSurface">#F7F8F4</item>
+        <item name="colorOnSurface">#192B22</item>
+        <item name="colorSurfaceVariant">#E5EBE2</item>
+        <item name="colorOnSurfaceVariant">#46584B</item>
+        <item name="colorSurfaceContainerLowest">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#F0F4EE</item>
+        <item name="colorSurfaceContainer">#E9EFE7</item>
+        <item name="colorSurfaceContainerHigh">#E2E9E1</item>
+        <item name="colorSurfaceContainerHighest">#DBE4DB</item>
+        <item name="colorOutline">#708075</item>
+        <item name="colorOutlineVariant">#C2CEC2</item>
+        <item name="colorError">#A92B2B</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#FDE2DF</item>
+        <item name="colorOnErrorContainer">#671714</item>
+        <item name="android:colorBackground">#F7F8F4</item>
+        <item name="android:windowBackground">#F7F8F4</item>
     </style>
 
     <style name="Theme.FOODFACT" parent="Base.Theme.FOODFACT" />

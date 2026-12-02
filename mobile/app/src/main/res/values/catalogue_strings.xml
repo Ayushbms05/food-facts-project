@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="catalogue_title">Food Facts catalogue</string>
+    <string name="catalogue_title">IngrediScope catalogue</string>
     <string name="catalogue_search">Search product</string>
     <string name="catalogue_lookup">Retry search</string>
     <string name="catalogue_result_code">Product barcode: %1$s</string>
-    <string name="catalogue_idle">Search the local Food Facts catalogue. Only the barcode is sent.</string>
+    <string name="catalogue_idle">Search the local IngrediScope catalogue. Only the barcode is sent.</string>
     <string name="catalogue_loading">Searching the food catalogue…</string>
     <string name="catalogue_unavailable">Unavailable</string>
     <string name="catalogue_nova_value">NOVA %1$d</string>
@@ -15,8 +15,8 @@
     <string name="catalogue_database">Catalogue database unavailable. Try again later.</string>
     <string name="catalogue_inconsistent">Catalogue inconsistency. No product was selected. Try again later.</string>
     <string name="catalogue_timeout">The server did not respond in time. Check FastAPI and the local network permission, then retry.</string>
-    <string name="catalogue_connection">Cannot connect to the local Food Facts server. Check FastAPI and network permission, then retry.</string>
-    <string name="catalogue_unexpected">Unexpected response from the Food Facts server. No product information was accepted.</string>
+    <string name="catalogue_connection">Cannot connect to the local IngrediScope server. Check FastAPI and network permission, then retry.</string>
+    <string name="catalogue_unexpected">Unexpected response from the IngrediScope server. No product information was accepted.</string>
     <string name="catalogue_permission_prompt">Allow local network access to reach FastAPI on your Mac.</string>
     <string name="catalogue_permission_granted">Local network access allowed.</string>
     <string name="catalogue_permission_denied">Local network access denied. Allow it in Android app settings to use catalogue lookup. Offline features still work.</string>

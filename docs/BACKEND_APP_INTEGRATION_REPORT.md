@@ -1,6 +1,6 @@
-# Food Facts — Backend–App Integration
+# IngrediScope — Backend–App Integration
 
-**Living technical report | Revision 0.10.1 | 3 December 2026 | Saved catalogue comparison and local Insights verified**
+**Living technical report | Revision 0.18.1 | 3 December 2026 | UI checkpoint planned; Tailscale private connectivity selected**
 
 Repository: `Ayushbms05/food-facts-project`  
 Active integration branch: `MADapp`  
@@ -418,3 +418,102 @@ The user supplied emulator screenshots confirming saved catalogue metadata in co
 Commit the verified Android source and all exported Room schemas (1, 2, 3) after inspecting the staged files; no credentials, SDK configuration, build outputs or data. Work remains on MADapp in the original food-facts-project directory. No new BDA/DL benchmarks needed.
 
 | 0.10.1 | 2026-12-03 | Recorded comparison and local Insights screenshots; functional checkpoint. |
+
+## 21. I11.3.8a — Shared visual foundation and Home (prepared)
+
+Chosen visual direction: forest green, neutral off-white and sage in light mode; charcoal-green surfaces and mint accents in dark mode. Use explicit Material3 semantic colour roles for surfaces, text, primary/secondary/tertiary and error states, with day/night resources. All five navigation labels visible; Home hero has a small section label, stronger typography, clearer spacing and flatter outlined shortcut tiles. Real counts and existing shortcut IDs preserved. Shared toolbar and bottom navigation colours follow the theme. Existing ViewBinding, Fragment navigation, Room v3, FastAPI, catalogue and DL logic remain unchanged. No new libraries, fonts, images or dependencies. Kotlin/XML, not Compose. No health-rating implication from colour. All existing UI actions retained. Further redesign of product result, prediction visualization, history, comparison, insights and privacy copy is pending; the present increment is not a full redesign or a new manual dark-mode toggle (existing system DayNight behavior retained).
+
+Guarded installer reconstructs affected unmodified XML resources from original commit 1c47fd8 and refuses unexpected edits, report mismatch, symlinks or staged targets. Accepts report 0.10 or 0.10.1. Check with --check before applying. Offline checks: Python syntax, XML parse, preservation of original binding IDs in simulated fixtures, contrast checks for selected foreground/background roles. Full Gradle resource linking, visual appearance, system dark mode and accessibility at different font sizes must be verified on the actual emulator. No commit or push automatically.
+
+| 0.11 | 2026-12-03 | Prepared shared theme and first Home UI redesign increment. |
+
+## 22. I11.3.8a branding — IngrediScope (prepared)
+
+The user confirmed the new name IngrediScope (ingredient + scope). Previously the project was presented to college as NutriScope and the implementation used FoodFacts / Food Facts. This is a display-brand change, not a repository, Android package or data migration. Earlier reports and commit messages retain their historical names. The academic title should be updated with college approval where needed. Preliminary name searches do not establish trademark clearance.
+
+The user supplied real-device dark-mode screenshots showing the mint/forest-green Home and Scan screens and one locally recorded barcode. The phone APK launches and the barcode reached the lookup screen; physical-device backend connectivity remains pending. The emulator light-mode Home screenshot also confirms the theme increment. These screenshots do not demonstrate a successful physical-device server lookup or photo OCR.
+
+The branding installer updates user-facing Android string resources and display attributes, preserving Open Food Facts as a third-party source. New launcher artwork combines scan brackets and a leaf using the existing palette, with adaptive foreground/background and legacy density-specific PNGs. The Android 12+ system splash uses the launcher icon by default; no custom splash activity or startup delay is introduced. Preserve applicationId, Kotlin namespace, Room v3, database filename, API routes, debug network rules, Gradle pins and all existing source identifiers. Streamlit display titles and README branding are updated, not analytics logic. Historical technical reports and Member 3's original report remain intact; this report records the new identity.
+
+Run --check to preview paths and residual old-name occurrences before applying. The installer checks the branch, original merge ancestor, expected report, app label and launcher references, XML parse, staging and symlinks; it refuses unexpected targeted anchors and existing conflicting new icon resources. It does not commit or push. Actual resource linking, icon/splash appearance, in-place update retaining Room data, and Streamlit rendering need live verification. The phone backend remains emulator-address limited until the later connectivity increment.
+
+| 0.12 | 2026-12-03 | Recorded physical-device theme evidence; prepared IngrediScope branding. |
+
+## 23. I11.3.8a.2 — Premium Home branding and rounded outline icons (prepared)
+
+The user supplied a physical-phone screenshot showing the IngrediScope title, new hero copy and dark theme, with the existing local scan count of one retained. This confirms the displayed brand and functioning APK update for the demonstrated screen; launcher/splash appearance and Streamlit branding were not separately shown. The user approved a mockup featuring a thin rounded mint frame around the app name, with a small sprout emerging from the top-left edge, and modern rounded line icons for the four Home shortcuts. The second reference also uses outline navigation icons.
+
+Implementation: a native XML Home-only toolbar badge, real text from app_name, a theme-aware 1dp rounded outline and a small decorative two-leaf vector overlay. MainActivity toggles the badge on the Home destination and restores ordinary destination labels and existing Back behavior elsewhere. The toolbar retains its normal minimum height and can expand to accommodate larger text. HomeFragment points the existing shortcuts at new vector resources (barcode scan brackets, ingredient text scan, bookmark and history); the bottom navigation uses matching outline home, scan, history, chart and settings icons. Existing drawable resources remain available to other screens. All existing menu IDs, navigation actions, click handlers, Room flows, theme roles, launcher icon, API, package identity and database schema remain unchanged. No new dependency or raster screenshot in the Android UI. The decorative leaf is excluded from accessibility announcements; text remains real and accessible. The light theme uses its existing forest-green primary role; the dark theme uses mint.
+
+Guarded installer uses the original merge commit for unchanged Kotlin/menu files, reconstructs the prior toolbar visual patch, and requires the exact v0.12 report and new brand label. It validates XML and checks for staged targets, conflicting new paths and symlinks before writing. Check with --check. Local fixture checks exercise source matching, navigation IDs and repeat refusal; actual Gradle build, rendering and large-font behavior remain pending. Test Home title and all tabs in emulator and physical-device APK, including navigation away and back. No backend restart or database migration necessary. Next I11.3.8b: barcode result card redesign. Physical-phone backend connectivity remains pending.
+
+| 0.13 | 2026-12-03 | Physical-phone branding observed; prepared Home badge and coherent vector icons. |
+
+## 24. I11.3.8b — Floating navigation and structured catalogue results (prepared)
+
+The user's physical-phone screenshot confirms the Home leaf-framed IngrediScope title, refreshed shortcut and five navigation outline icons in dark mode, and the retained local scan count. The user approved this appearance and requested a floating bottom navigation bar with side and bottom margins and rounded corners. The new native XML background uses the existing Material surface-container role, 24dp corners, 12dp start/end margins, 10dp bottom and 6dp top margin, plus modest elevation. Keep the navigation in the existing layout flow, not a screen overlay, and preserve its ID, menu, visibility rules, keyboard/system inset handling, tab selection and current navigation actions. The existing system gesture inset remains separate from the decorative bottom margin. Light and dark themes use their existing semantic colours.
+
+Next catalogue screen increment: retain existing camera/manual input and all API, fallback, save and library actions. Replace the flat found-product text with a structured result card containing product title, brand, barcode, an explicitly recorded NOVA value (including unavailable), ingredients and Open Food Facts attribution. The NOVA container is neutral rather than a health score. Loading and error text remains separate and visible, and the found-only section is hidden and cleared on a new request or retry. No model prediction is triggered by display, and no product metadata is invented. Existing debug-only connectivity, permission handling, Room v3, source attribution, and local-only history remain unchanged. New resources are native XML; existing click handlers and menu IDs preserved.
+
+Installer checks previous report, branch, baseline ancestor, expected prior XML/Kotlin source and staged paths before applying; --check is non-mutating. Offline fixture checks cover XML structure, original IDs, source guard and expected visibility/render paths; not a full Android build. Device acceptance: verify floating bar on all five tabs in light/dark mode, check bottom gesture area and scroll to final items, open a secondary screen and return, test keyboard on manual scan. Look up Chamomile Herbal Tea (recorded NOVA 1) and Linden Flowers Tea (recorded NOVA unavailable), then a missing barcode to ensure stale details disappear. Verify AI and save buttons still work. No backend changes, new dependencies or database migration. No push automatically. Next I11.3.8c: prediction cards and score visualization; wireless physical-phone backend connectivity remains pending.
+
+| 0.14 | 2026-12-03 | Home refinement observed on device; floating navigation and catalogue result UI prepared. |
+
+
+## 25. I11.3.8b.1 — Home title alignment refinement (prepared)
+
+The user supplied an emulator screenshot showing the rounded floating navigation bar and structured Chamomile Herbal Tea catalogue result: recorded NOVA 1, Lagg's brand, chamomile flowers and the optional save/AI actions visible. This verifies the demonstrated rendering and found-product path, not all tabs, input methods or error states. The user requested that the IngrediScope Home wordmark sit centrally within the existing leaf frame, reporting excess space above the text.
+
+Inspecting the exact Home title layout produced by the prior polish installer shows 15dp start versus 13dp end padding and default TextView font padding. Change only the title TextView in view_scope_home_brand.xml to equal 15dp horizontal and 6dp vertical padding, center gravity and includeFontPadding=false. Retain wrap_content sizing, 20sp bold text, the existing 1dp outline, corner radius, theme-aware colors, decorative sprout overlay and its positioning. This centers the text's font-metric box within the frame while allowing font scaling; optical glyph centering and actual font-dependent appearance require device confirmation. Do not modify navigation, catalogue cards, database, networking or model behavior.
+
+The installer requires the exact v0.14 report and prior Home layout, checks the MADapp branch and original consolidation ancestor, rejects staged targets and symlink paths, and supports non-mutating --check. The local fixture verifies the two target files, XML attribute changes, preservation of the sprout and frame, repeat refusal and no writes during check mode. Actual Android rendering remains pending. No automatic Git commit or push. Next planned increment remains I11.3.8c, AI prediction cards and scores.
+
+| 0.14.1 | 2026-12-03 | Recorded floating navigation and product card screenshot; prepared wordmark alignment fix. |
+
+
+## 26. I11.3.8c — AI prediction result visualization (prepared)
+
+The user confirmed the corrected Home title looks good. The previous emulator screenshot verifies the rounded navigation and structured found-product card. This increment changes only AI result presentation: a reusable native XML card for fresh and stored validated SavedAnalysis snapshots, neutral theme-aware NOVA classification section with group meaning, confidence and four horizontal score bars at 0–100% scale, exact two-decimal labels, and a processing-not-health disclaimer. No scores are invented. Saved results are labelled available offline and a matching live/stored snapshot is rendered only once. A prior matching saved result may remain visible during a fresh request but is explicitly labelled saved; stale or mismatched results are hidden. Existing status text remains for idle, invalid, loading, permission and error states. Review confirmation, API client, generation guards, Room v3, saving, navigation, application ID and data collection remain intact. New requests clear the live presentation before validation/permission handling. No new dependencies or backend changes.
+
+The installer reconstructs the expected OCR layout using the original merge ancestor and prior patches, checks the exact PredictionPanel and report v0.14.1, validates XML, protects staged files and symlinks, and supports --check. Offline fixture verification covers the XML and binding IDs, guarded application, and rendering-state source checks; full Gradle build and device rendering remain pending. Acceptance: predict Milk and the previously tested sugar/glucose mixture, edit ingredients to clear old live scores, reopen a saved analysis without requesting a new prediction, and confirm the existing save actions still work. Light/dark colours use existing theme roles; verify font scaling on device. No automatic commit or push. Next I11.3.8d: saved products and comparison UI.
+
+| 0.15 | 2026-12-03 | User confirmed title alignment; prepared AI prediction cards and graphical scores. |
+
+
+## 27. I11.3.8d — Saved product library and comparison redesign (prepared)
+
+The user confirmed that the AI result cards look good. This is confirmation of the observed appearance, not separate evidence of every saved/live or error path. This increment styles the existing product library and comparison using the forest-green/mint theme. Library rows retain the MaterialCardView root, all binding IDs and existing adapter; product information receives a wider line, with comparison selection, favourite and delete in a separate row of existing controls. Existing search, add, edit, delete, favourite and two-item selection behavior is unchanged. Compare shows two equal-width wrapping summary cards containing each product name and its saved catalogue metadata. Keep the exact shared and unique ingredient counts and text returned by the existing ViewModel, grouped into rounded cards. Existing notices about ingredient-only comparison and recorded NOVA are retained. A missing recorded value remains unavailable; no AI score, ranking or health judgment is inferred. No schema or networking changes, new dependencies or model retraining.
+
+The installer derives the prior layouts and CompareFragment from the original consolidation Git ancestor plus the known I11.3.7b patches, and checks them against local source before editing. Uses native XML, existing theme drawables and original control IDs; adds three binding IDs for side-by-side names and the second metadata value. Non-mutating --check, staged-path and symlink protection, file-level rollback on exceptions. Offline fixture checks verify structural changes, control IDs, expected metadata binding anchors, and guard rejection. Actual Android Gradle build, wrapping at large font sizes and live interaction require device confirmation. Test the two saved teas, compare, toggle favourite, search and return to library. No backend required for local library. Next I11.3.8e: History and graphical Insights.
+
+| 0.16 | 2026-12-03 | AI cards user-confirmed; saved library and comparison UI prepared. |
+
+
+## 28. I11.3.8e — Graphical local History and Insights (prepared)
+
+The user reported the saved-library/compare redesign looks good. A subsequent screenshot depicts the Scan screen, not comparison; the user mentioned an unspecified missing element on comparison. The existing secondary-screen Back navigation is intentionally retained pending identification of that element. No claim that all comparison paths were re-tested.
+
+This increment groups existing statistic rows into theme-aware rounded cards; adds four horizontal NOVA distribution indicators using the existing validated local saved-analysis counts and their existing denominator; and refreshes the shared history row styling. The existing labels/counts, empty/error/loading handling, Room Flow observers, history actions and resource IDs remain intact. The NOVA rows and bars are hidden when there are no valid saved predictions. The percentages refer only to saved AI analyses, not model accuracy, food consumption, catalogue NOVA or global streaming activity. A neutral primary accent is used for all four groups. No new dependencies, backend changes, migrations, navigation changes or real-user telemetry.
+
+Guarded installer reconstructs affected source from the pinned consolidation ancestor and the previous I11.3.7a edits, checks the current report, preserves XML IDs and types, and refuses unexpected source or staged paths. Local fixture tests validate XML, grouping, distribution bar IDs, binding anchors and non-mutating checks; actual Gradle build and device rendering still pending. Next: Settings, privacy and theme selection, then physical-phone backend connectivity.
+
+| 0.17 | 2026-12-03 | Local History and graphical Insights prepared. |
+
+
+## 29. I11.3.8f — Settings, theme preferences and comparison notice (prepared)
+
+User confirmed the History and Insights increment with “done”; no separate numerical screenshot or empty-state verification was supplied. Correction to §28: the earlier screenshot shows a comparison disclaimer, not the Scan screen or bottom navigation. The missing footer is a presentation issue; the secondary-page Back navigation remains unchanged.
+
+Settings now groups appearance, privacy and connectivity, local data deletion and about information into theme-aware cards. A persistent SharedPreferences choice (system/light/dark) is applied in FoodFactsApp.onCreate via AppCompatDelegate and updated by a RadioGroup. Default is Follow system. Existing clear-data confirmations, Room schema, package ID and backend addresses remain unchanged. Theme change may recreate the activity; no promise of retaining every in-flight request. The privacy copy distinguishes local records from explicit barcode and reviewed-text requests to the local development backend. No photo or note upload through the prediction feature and no automatic mobile Kafka telemetry. Backend connection remains emulator-specific; the text describes configuration, not a live health check.
+
+Comparison moves the existing ingredient disclaimer into a distinct informational footer and adds the requested combined explanation, retaining original disclaimer and recorded-metadata warning semantics. The footer is inside the scrollable content and uses theme-aware colours. No scoring, model, storage, or comparison calculations changed.
+
+Installer checks pinned original settings/application files, reconstructs the comparison XML from the earlier deterministic patches, verifies report v0.17, preserves existing view IDs and guards against staged or unexpected source changes. Fixture XML and non-mutating prepare checks were performed; actual Gradle build, device theme persistence and comparison footer rendering remain pending. Next: commit verified UI work, then debug-only physical-phone backend connectivity.
+
+| 0.18 | 2026-12-03 | Settings, theme selection and comparison disclaimer prepared. |
+
+## 30. UI checkpoint and remote connectivity decision
+
+The user selected Tailscale private remote connectivity rather than recurring managed cloud hosting, and requested saving the existing UI work to MADapp first. User confirmations and screenshots in earlier sections stand; Settings theme switching/persistence and corrected comparison footer do not yet have a separate device verification result in the conversation. Verify those before staging the UI checkpoint. The Git commit/push has not yet been observed. See `docs/CLOUD_DEPLOYMENT_REPORT.md` revision 0.2 for the selected private HTTPS reverse-proxy approach and acceptance gates. No new Android network changes, Room migration, backend edits, paid resources or automatic telemetry in this report update. Device-specific endpoint configuration will be designed after the phone browser connectivity test.
+
+| 0.18.1 | 2026-12-03 | Tailscale architecture selected; UI Git checkpoint pending evidence. |

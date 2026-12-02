@@ -182,6 +182,12 @@
                 android:accessibilityLiveRegion="polite"
                 android:textIsSelectable="true"
                 android:text="@string/prediction_idle" />
+            <FrameLayout
+                android:id="@+id/scopeLivePrediction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
         </LinearLayout>
         <TextView
             android:id="@+id/tvSavedAnalysis"
@@ -190,6 +196,12 @@
             android:layout_marginTop="12dp"
             android:visibility="gone"
             android:textIsSelectable="true" />
+        <FrameLayout
+            android:id="@+id/scopeSavedPrediction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveNote"
             app:icon="@drawable/ic_save"

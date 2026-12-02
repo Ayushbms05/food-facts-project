@@ -135,9 +135,9 @@ def stream_revisions(runs):
 def render():
     import streamlit as st
     from src.streaming.analytics_db_access import reader_connection, list_runs, load_snapshot
-    st.set_page_config(page_title='Food Facts | Streaming Analytics',page_icon='📊',layout='wide',initial_sidebar_state='expanded')
+    st.set_page_config(page_title='IngrediScope | Streaming Analytics',page_icon='📊',layout='wide',initial_sidebar_state='expanded')
     st.markdown(CSS,unsafe_allow_html=True)
-    st.sidebar.markdown('<div class="ff-eyebrow">Food Facts / BDA</div><div class="ff-brand">NOVA Analytics</div><div class="ff-sub">Streaming research dashboard</div>',unsafe_allow_html=True)
+    st.sidebar.markdown('<div class="ff-eyebrow">IngrediScope / BDA</div><div class="ff-brand">NOVA Analytics</div><div class="ff-sub">Streaming research dashboard</div>',unsafe_allow_html=True)
     page=st.sidebar.radio('Navigation',['Overview','NOVA analysis','Products','Time windows','Pipeline details'],label_visibility='collapsed')
     st.sidebar.divider()
     st.sidebar.button('Refresh published snapshots',width='stretch')
@@ -183,7 +183,7 @@ def render_snapshot(page,rid,s):
     from src.streaming.analytics_db_access import digest
     d=dashboard_data(s); m=d['meta']
     heading='Streaming Analytics Dashboard' if page=='Overview' else page
-    st.markdown(f'<div class="ff-header"><div><div class="ff-eyebrow">Food Facts · Streaming intelligence</div><h1>{escape(heading)}</h1><div class="ff-sub">Kafka deliveries, barcode lookup activity and NOVA predictions</div></div><span class="ff-tag">Published snapshot · synthetic</span></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="ff-header"><div><div class="ff-eyebrow">IngrediScope · Streaming intelligence</div><h1>{escape(heading)}</h1><div class="ff-sub">Kafka deliveries, barcode lookup activity and NOVA predictions</div></div><span class="ff-tag">Published snapshot · synthetic</span></div>',unsafe_allow_html=True)
     if page=='Overview':
         st.markdown(overview(d),unsafe_allow_html=True)
         st.caption('Synthetic test data only. Counts describe events, not people, food consumption or model accuracy.')

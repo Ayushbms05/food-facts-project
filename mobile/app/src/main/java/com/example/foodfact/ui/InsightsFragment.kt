@@ -55,6 +55,10 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
                 item.label.text = getString(R.string.local_nova_group, index + 1)
                 item.value.text = getString(R.string.local_nova_count, count,
                     if (local.total == 0) 0.0 else 100.0 * count / local.total)
+                val bars = listOf(binding.scopeNovaBar1, binding.scopeNovaBar2,
+                    binding.scopeNovaBar3, binding.scopeNovaBar4)
+                bars[index].progress = if (local.total == 0) 0 else
+                    (10000.0 * count / local.total + 0.5).toInt().coerceIn(0, 10000)
             }
     }
 

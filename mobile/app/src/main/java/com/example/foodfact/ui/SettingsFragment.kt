@@ -2,6 +2,8 @@ package com.example.foodfact.ui
 
 import android.os.Bundle
 import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
+import com.example.foodfact.util.ScopeTheme
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.foodfact.R
@@ -17,6 +19,21 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentSettingsBinding.bind(view)
+        val checked = when (ScopeTheme.get(requireContext())) {
+            AppCompatDelegate.MODE_NIGHT_NO -> R.id.scopeThemeLight
+            AppCompatDelegate.MODE_NIGHT_YES -> R.id.scopeThemeDark
+            else -> R.id.scopeThemeSystem
+        }
+        binding.scopeThemeGroup.check(checked)
+        binding.scopeThemeGroup.setOnCheckedChangeListener { _, id ->
+            val mode = when (id) {
+                R.id.scopeThemeLight -> AppCompatDelegate.MODE_NIGHT_NO
+                R.id.scopeThemeDark -> AppCompatDelegate.MODE_NIGHT_YES
+                R.id.scopeThemeSystem -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                else -> return@setOnCheckedChangeListener
+            }
+            ScopeTheme.select(requireContext().applicationContext, mode)
+        }
 
         binding.btnClearScans.setOnClickListener {
             confirmDialog(R.string.clear_scans_title, R.string.clear_scans_message, R.string.clear) { viewModel.clearScans() }
@@ -37,6 +54,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     }
 
     override fun onDestroyView() {
+        binding.scopeThemeGroup.setOnCheckedChangeListener(null)
         _binding = null
         super.onDestroyView()
     }

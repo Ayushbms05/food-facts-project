@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_product_brand">Brand: %1$s</string>
+    <string name="scope_recorded_nova">RECORDED PROCESSING GROUP</string>
+    <string name="scope_nova_note">Catalogue classification, not a health rating or AI prediction.</string>
+    <string name="scope_ingredients">Ingredients</string>
+    <string name="scope_product_source">Source: Open Food Facts local catalogue.</string>
+</resources>
