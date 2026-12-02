@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.foodfact.R
+import com.example.foodfact.network.CatalogueApi
 import com.example.foodfact.data.ProductSource
 import com.example.foodfact.databinding.FragmentOcrBinding
 import com.example.foodfact.util.collectEvents
@@ -38,6 +39,10 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
     private var _binding: FragmentOcrBinding? = null
     private val binding get() = _binding!!
     private val viewModel: OcrViewModel by viewModels()
+    private var predictionPanel: PredictionPanel? = null
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        predictionPanel?.permissionResult(granted)
+    }
 
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         viewModel.onPhotoTaken(success)
@@ -52,6 +57,9 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentOcrBinding.bind(view)
+        predictionPanel = PredictionPanel(this, binding, viewModel) {
+            localNetworkPermission.launch(CatalogueApi.LOCAL_PERMISSION)
+        }
 
         binding.btnTakePhoto.setOnClickListener { takePhotoWithPermission() }
         binding.btnPickImage.setOnClickListener {
@@ -63,7 +71,10 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
         }
         binding.btnCancelOcr.setOnClickListener { viewModel.cancelOcr() }
         binding.btnRestoreOriginal.setOnClickListener { viewModel.restoreOriginal() }
-        binding.editReviewed.doAfterTextChanged { viewModel.onReviewedTextChanged(it?.toString().orEmpty()) }
+        binding.editReviewed.doAfterTextChanged {
+            viewModel.onReviewedTextChanged(it?.toString().orEmpty())
+            predictionPanel?.invalidate()
+        }
         binding.btnSaveNote.setOnClickListener { viewModel.save() }
         binding.btnDeleteNote.setOnClickListener {
             confirmDialog(R.string.delete_note_title, R.string.delete_note_message, R.string.delete) { viewModel.delete() }
@@ -102,11 +113,18 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
             binding.cardOriginal.setVisible(text.isNotEmpty())
             binding.btnRestoreOriginal.setVisible(text.isNotEmpty())
             binding.tvOriginal.text = text
+            predictionPanel?.invalidate()
         }
-        collectFlow(viewModel.status) { renderStatus(it) }
+        collectFlow(viewModel.inputSource) { predictionPanel?.invalidate() }
+        collectFlow(viewModel.status) {
+            renderStatus(it)
+            if (it == OcrStatus.Reading) predictionPanel?.invalidate()
+            predictionPanel?.refresh()
+        }
         collectFlow(viewModel.ready) { ready ->
             binding.progressLoadNote.setVisible(!ready)
             binding.editReviewed.isEnabled = ready
+            predictionPanel?.refresh()
         }
         collectFlow(viewModel.isSaved) { saved ->
             binding.btnDeleteNote.setVisible(saved)
@@ -172,6 +190,8 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
     }
 
     override fun onDestroyView() {
+        predictionPanel?.dispose()
+        predictionPanel = null
         _binding = null
         super.onDestroyView()
     }

@@ -90,10 +90,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveBarcode"
-            app:icon="@drawable/ic_save"
             app:iconGravity="textStart"
             app:iconPadding="10dp"
-            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -107,6 +105,41 @@
             android:indeterminate="true"
             android:visibility="gone" />
 
+        <LinearLayout
+            android:id="@+id/cataloguePanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="24dp"
+            android:padding="16dp"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalogue_title"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+            <TextView
+                android:id="@+id/tvCatalogueCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textIsSelectable="true" />
+            <TextView
+                android:id="@+id/tvCatalogueResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:textIsSelectable="true"
+                android:text="@string/catalogue_idle" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCatalogueLookup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                android:text="@string/catalogue_lookup" />
+        </LinearLayout>
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardLast"
             android:layout_width="match_parent"

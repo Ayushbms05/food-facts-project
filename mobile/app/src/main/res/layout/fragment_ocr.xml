@@ -139,6 +139,43 @@
                 android:minLines="8" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <LinearLayout
+            android:id="@+id/predictionPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                style="@style/Text.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/prediction_title" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/prediction_notice" />
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkPredictionReview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:saveEnabled="false"
+                android:text="@string/prediction_confirm" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPredictNova"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/prediction_action" />
+            <TextView
+                android:id="@+id/tvPredictionResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite"
+                android:textIsSelectable="true"
+                android:text="@string/prediction_idle" />
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveNote"
             app:icon="@drawable/ic_save"

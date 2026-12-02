@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prediction_title">AI ingredient analysis</string>
+    <string name="prediction_notice">Type ingredients above or review the text read from a label. Only the ingredient text and input type are sent to the local Food Facts server when you tap Predict NOVA. No photo or note is uploaded.</string>
+    <string name="prediction_confirm">I checked the ingredient text and want to analyze it</string>
+    <string name="prediction_action">Predict NOVA</string>
+    <string name="prediction_idle">Review your ingredients to request a prediction.</string>
+    <string name="prediction_loading">Analyzing ingredients…</string>
+    <string name="prediction_success">Predicted NOVA %1$d\nModel confidence: %2$.2f%%\n\nClass scores\nNOVA 1: %3$.2f%%\nNOVA 2: %4$.2f%%\nNOVA 3: %5$.2f%%\nNOVA 4: %6$.2f%%\n\nPredicted from ingredient text by DistilBERT. Model scores are not guarantees of correctness or health ratings.</string>
+    <string name="prediction_invalid">Invalid ingredient text. Enter a complete readable ingredient list, at most 4000 characters. Very long inputs may exceed the model token limit.</string>
+    <string name="prediction_review">The model needs a clearer ingredient list. Review, correct or retake the label before trying again. No prediction was returned.</string>
+    <string name="prediction_request">The request was rejected. Check the ingredient text and length.</string>
+    <string name="prediction_model">Prediction model unavailable. Try again later.</string>
+    <string name="prediction_timeout">Prediction timed out. You can try again.</string>
+    <string name="prediction_connection">Cannot connect to the local prediction server. Check FastAPI and network access.</string>
+    <string name="prediction_unexpected">Unexpected prediction response. No NOVA result displayed.</string>
+    <string name="prediction_permission_prompt">Allow local network access to connect to FastAPI.</string>
+    <string name="prediction_permission_allowed">Network access allowed. Tap Predict NOVA to submit the reviewed text.</string>
+    <string name="prediction_permission_denied">Local network access denied. Allow access in Android settings before predicting.</string>
+</resources>

@@ -22,7 +22,7 @@ object GtinValidator {
         if (code.isEmpty()) return GtinResult.Invalid(GtinError.EMPTY)
         if (!code.all { it in '0'..'9' }) return GtinResult.Invalid(GtinError.NOT_DIGITS)
         if (code.length !in VALID_LENGTHS) return GtinResult.Invalid(GtinError.BAD_LENGTH)
-        if (!hasValidCheckDigit(code)) return GtinResult.Invalid(GtinError.BAD_CHECK_DIGIT)
+        if (code.all { it == '0' } || !hasValidCheckDigit(code)) return GtinResult.Invalid(GtinError.BAD_CHECK_DIGIT)
         return GtinResult.Valid(code.padStart(14, '0'))
     }
 

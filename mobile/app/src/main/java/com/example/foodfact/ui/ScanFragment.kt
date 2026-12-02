@@ -1,6 +1,8 @@
 package com.example.foodfact.ui
 
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.foodfact.network.CatalogueApi
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.widget.doAfterTextChanged
@@ -29,12 +31,20 @@ class ScanFragment : Fragment(R.layout.fragment_scan) {
     private var _binding: FragmentScanBinding? = null
     private val binding get() = _binding!!
     private val viewModel: ScanViewModel by viewModels()
+    private var cataloguePanel: CatalogueLookupPanel? = null
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        cataloguePanel?.permissionResult(granted)
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentScanBinding.bind(view)
+        cataloguePanel = CatalogueLookupPanel(this, binding) {
+            localNetworkPermission.launch(CatalogueApi.LOCAL_PERMISSION)
+        }
 
         binding.btnCamera.setOnClickListener { startCameraScan() }
         binding.btnSaveBarcode.setOnClickListener { submitTypedBarcode() }
+        if (cataloguePanel?.isEnabled == true) binding.btnSaveBarcode.setText(R.string.catalogue_search)
         binding.editBarcode.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) { submitTypedBarcode(); true } else false
         }
@@ -45,8 +55,11 @@ class ScanFragment : Fragment(R.layout.fragment_scan) {
             binding.btnSaveBarcode.isEnabled = !busy
             binding.progress.setVisible(busy)
         }
+        collectFlow(viewModel.catalogueRequest) { request ->
+            cataloguePanel?.showRequest(request?.id, request?.gtin14)
+        }
         collectFlow(viewModel.lastScan) { scan ->
-            binding.cardLast.setVisible(scan != null)
+            binding.cardLast.setVisible(scan != null && cataloguePanel?.isEnabled != true)
             if (scan == null) return@collectFlow
             binding.tvLastGtin.text = scan.gtin14
             binding.tvLastDetails.text = getString(
@@ -95,6 +108,8 @@ class ScanFragment : Fragment(R.layout.fragment_scan) {
     }
 
     override fun onDestroyView() {
+        cataloguePanel?.dispose()
+        cataloguePanel = null
         _binding = null
         super.onDestroyView()
     }

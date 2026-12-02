@@ -29,6 +29,10 @@ import kotlinx.coroutines.launch
 class ScanViewModel(app: Application, private val handle: SavedStateHandle) : AndroidViewModel(app) {
     private val repository = getApplication<FoodFactsApp>().repository
 
+    data class CatalogueRequest(val id: String, val gtin14: String)
+    private val _catalogueRequest = MutableStateFlow<CatalogueRequest?>(null)
+    val catalogueRequest: StateFlow<CatalogueRequest?> = _catalogueRequest
+
     private val _events = Channel<UiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -68,12 +72,14 @@ class ScanViewModel(app: Application, private val handle: SavedStateHandle) : An
         lastAt = now
 
         val scan = ScanRecord(originalBarcode = rawInput.trim(), gtin14 = gtin, entryMethod = method)
+        // The accepted input is available immediately; lookup never waits for Room.
+        _catalogueRequest.value = CatalogueRequest(scan.id, gtin)
         _saving.value = true
         viewModelScope.launch {
             try {
                 repository.saveScan(scan)
                 handle[KEY_LAST_SCAN] = scan.id            // only after Room confirmed the write
-                message(R.string.scan_saved)
+                // Local history is automatic, not a separate user action.
             } catch (e: Exception) {
                 lastGtin = null                            // allow a retry of the same code
                 _events.send(UiEvent.Message(getApplication<Application>().getString(R.string.error_save_scan, e.localizedMessage ?: "")))

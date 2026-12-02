@@ -36,7 +36,7 @@
 
     <!-- Home -->
     <string name="home_greeting">Welcome to FoodFacts</string>
-    <string name="home_intro">Scan barcodes, read ingredient labels and compare ingredient lists. Everything stays on this phone.</string>
+    <string name="home_intro">Scan barcodes, analyze ingredients and compare products. Searches send barcodes and explicit prediction requests send reviewed text to the local server.</string>
     <string name="home_quick_actions">Quick actions</string>
     <string name="home_scan_hint">Camera or type a code</string>
     <string name="home_ocr_hint">Read a label photo</string>
@@ -69,7 +69,7 @@
     <string name="gtin_error_empty">Enter a barcode number.</string>
     <string name="gtin_error_not_digits">Use digits only (spaces and hyphens are ignored).</string>
     <string name="gtin_error_length">A barcode has 8, 12, 13 or 14 digits.</string>
-    <string name="gtin_error_check_digit">The last digit does not match – check the number for typing mistakes.</string>
+    <string name="gtin_error_check_digit">The check digit is invalid or the barcode is all zeros. Check the number for typing mistakes.</string>
 
     <!-- Scan detail / history -->
     <string name="detail_normalized">Normalized barcode (GTIN-14)</string>
@@ -192,7 +192,7 @@
     <string name="cleared_products">All saved products cleared</string>
     <string name="error_clear">Could not clear the data: %1$s</string>
     <string name="settings_integrations_section">Online services</string>
-    <string name="settings_integrations_body">Product lookup (BDA) and NOVA prediction (deep learning) are not connected to this app yet. Scanning, OCR, saving and comparing all work offline on this phone.</string>
+    <string name="settings_integrations_body">Debug builds search the local Food Facts server for barcodes and send reviewed ingredient text when you request NOVA prediction. Scan history, OCR notes, saved products and comparisons are stored on this phone.</string>
     <string name="settings_about_section">About</string>
     <string name="settings_about_body">FoodFacts version %1$s. Text recognition runs on the device; photos are not uploaded.</string>
 </resources>
