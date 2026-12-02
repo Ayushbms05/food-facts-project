@@ -13,6 +13,8 @@ import com.example.foodfact.FoodFactsApp
 import com.example.foodfact.data.CatalogueSave
 import com.example.foodfact.databinding.FragmentScanBinding
 import com.example.foodfact.network.CatalogueApi
+import com.example.foodfact.network.ScopeEndpoint
+import com.example.foodfact.network.ScopeOrigin
 import com.example.foodfact.util.setVisible
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
@@ -70,7 +72,8 @@ internal class CatalogueLookupPanel(
         if (!isEnabled || job?.isActive == true || awaitingPermission) return
         clearAnalysis()
         val context = fragment.requireContext()
-        if (Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context,
+        val base = ScopeEndpoint.current(context)
+        if (base == ScopeOrigin.EMULATOR && Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context,
                 CatalogueApi.LOCAL_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             awaitingPermission = true
             binding.btnCatalogueLookup.isEnabled = false
@@ -84,7 +87,7 @@ internal class CatalogueLookupPanel(
         binding.tvCatalogueResult.setText(R.string.catalogue_loading)
         job = fragment.viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val result = CatalogueApi.lookup(code)
+                val result = CatalogueApi.lookup(code, base)
                 if (ticket == generation) render(result)
             } finally {
                 if (ticket == generation) binding.btnCatalogueLookup.isEnabled = true

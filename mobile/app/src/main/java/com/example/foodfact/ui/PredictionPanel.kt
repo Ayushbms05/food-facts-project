@@ -10,6 +10,8 @@ import com.example.foodfact.R
 import com.example.foodfact.data.SavedAnalysis
 import com.example.foodfact.databinding.FragmentOcrBinding
 import com.example.foodfact.network.CatalogueApi
+import com.example.foodfact.network.ScopeEndpoint
+import com.example.foodfact.network.ScopeOrigin
 import com.example.foodfact.network.PredictionApi
 import com.example.foodfact.util.setVisible
 import kotlinx.coroutines.Job
@@ -97,7 +99,8 @@ internal class PredictionPanel(
             return
         }
         val context = fragment.requireContext()
-        if (Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context,
+        val base = ScopeEndpoint.current(context)
+        if (base == ScopeOrigin.EMULATOR && Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context,
                 CatalogueApi.LOCAL_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
             awaitingPermission = true
             binding.tvPredictionResult.setText(R.string.prediction_permission_prompt)
@@ -112,7 +115,7 @@ internal class PredictionPanel(
         binding.btnPredictNova.isEnabled = false
         job = fragment.viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val result = PredictionApi.predict(text, source, source == "ocr")
+                val result = PredictionApi.predict(text, source, source == "ocr", base)
                 if (ticket == generation && text == binding.editReviewed.text?.toString()?.trim() &&
                     binding.checkPredictionReview.isChecked) {
                     fresh = (result as? PredictionApi.Result.Predicted)?.let {

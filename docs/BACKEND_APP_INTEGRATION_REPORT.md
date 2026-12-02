@@ -1,6 +1,6 @@
 # IngrediScope — Backend–App Integration
 
-**Living technical report | Revision 0.18.1 | 3 December 2026 | UI checkpoint planned; Tailscale private connectivity selected**
+**Living technical report | Revision 0.20 | 3 December 2026 | Remote APK user-confirmed; supervised demonstration launcher prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Active integration branch: `MADapp`  
@@ -517,3 +517,24 @@ Installer checks pinned original settings/application files, reconstructs the co
 The user selected Tailscale private remote connectivity rather than recurring managed cloud hosting, and requested saving the existing UI work to MADapp first. User confirmations and screenshots in earlier sections stand; Settings theme switching/persistence and corrected comparison footer do not yet have a separate device verification result in the conversation. Verify those before staging the UI checkpoint. The Git commit/push has not yet been observed. See `docs/CLOUD_DEPLOYMENT_REPORT.md` revision 0.2 for the selected private HTTPS reverse-proxy approach and acceptance gates. No new Android network changes, Room migration, backend edits, paid resources or automatic telemetry in this report update. Device-specific endpoint configuration will be designed after the phone browser connectivity test.
 
 | 0.18.1 | 2026-12-03 | Tailscale architecture selected; UI Git checkpoint pending evidence. |
+
+
+## I12.3 — Private HTTPS Android client (prepared, 3 December 2026)
+
+The user confirmed both Mac and phone joined the free tailnet after switching networks, and a phone Chrome request received JSON through Tailscale Serve. Background Serve was enabled after foreground Ctrl+C removed its configuration. Browser connectivity is user-confirmed, not a complete independent-network or APK test. UI checkpoint push still needs confirmation.
+
+Both existing debug-only API clients now take a shared selected origin, read from private SharedPreferences per request. Emulator HTTP remains restricted to its existing origin; remote mode accepts explicit HTTPS machine.tailnet.ts.net origins only, without paths, query strings, user information or ports. Normal platform certificate verification, no redirects, no silent retry to another server, existing response validation and review/consent logic retained. No personal hostname embedded in source. A Tailscale-looking domain alone does not establish trusted ownership or private access; enter only your own authorized Serve endpoint and keep Funnel disabled. Settings saves the chosen address explicitly, offers emulator reset, and checks /health without sending ingredient text or barcodes. HTTP 200 with status ok and database ready establishes catalogue readiness only, not DL readiness. Local network permission gating remains for emulator mode; remote VPN mode does not request that permission.
+
+No changes to Room, package ID, model, FastAPI or PostgreSQL. No cloud billing, automatic telemetry, public release connectivity or new dependencies. Source guards and fixture validation are local; actual Gradle build, migration-free APK update, remote lookup and prediction, network separation, settings persistence and disconnect behavior still require verification. Before teammate access, review tailnet grants and API exposure; Serve forwards the whole API, not just lookup and predict.
+
+## I12.4 — Supervised physical-phone demonstration launcher (prepared)
+
+The user confirmed both APK catalogue lookup and AI prediction work through the private Tailscale HTTPS endpoint. This is user-confirmed functionality, not independently logged cross-network, camera/OCR, disconnect/recovery or team access verification. The UI checkpoint commit/push hash has not been supplied.
+
+Added `src/integration/phone_demo.py`, a standard-library macOS launcher that reuses `src.integration.local_demo api`. It checks Tailscale state and refuses existing Serve/Funnel configurations or a busy local API port, verifies a local Docker context and existing loopback-only PostgreSQL container, starts Docker Desktop if necessary, starts PostgreSQL only if stopped, checks readiness, starts the loopback API, and starts a private foreground HTTPS Serve child (not Funnel and not persistent `--bg`). It probes HTTPS health, a known barcode and synthetic Milk inference. The hostname is discovered at runtime and not committed. The existing background proxy must be turned off once before using this launcher.
+
+Commands (from repository root): `.venv-integration/bin/python -m src.integration.phone_demo self-test`, then `start`, `status` or `stop` instead of `self-test`. Keep the launcher terminal open; Ctrl+C or a separate `stop` command requests supervised cleanup. The stop command uses a local ignored runtime session marker and does not signal arbitrary PIDs. Shutdown stops the launcher-owned proxy and API, stops PostgreSQL only if started by this session, and leaves preexisting database work, Docker Desktop and Tailscale login intact. No container creation, deletion, volume removal, model edits, Android edits or database migration. An idle-sleep assertion is held while serving; lid closure, network loss or power failure may still interrupt access. Abrupt termination can leave the API/database running and may require manual inspection. Do not run other Serve changes concurrently.
+
+Verification: offline Python syntax, configuration fixtures rejecting public/unrelated proxies, API response fixtures and mocked child shutdown passed. No live Mac Docker, Tailscale, or process-lifecycle integration test was performed in the authoring environment. Exact CLI JSON shape and local Docker port bindings must match on the Mac; the launcher refuses unexpected configurations rather than overriding them. The start-time HTTPS check is from the Mac, not a substitute for phone tests. Remaining checks: live start/status/stop, actual phone on independent network, camera barcode and photo OCR, restricted teammate access and failure/recovery. No automatic mobile Kafka telemetry.
+
+| 0.20 | 2026-12-03 | Remote APK lookup/prediction user-confirmed; supervised demo launcher prepared. |

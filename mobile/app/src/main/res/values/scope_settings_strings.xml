@@ -6,8 +6,24 @@
     <string name="scope_theme_light">Light</string>
     <string name="scope_theme_dark">Dark</string>
     <string name="scope_settings_privacy">Privacy and connection</string>
-    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured local server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. No automatic mobile streaming telemetry is enabled.</string>
+    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. No automatic mobile streaming telemetry is enabled.</string>
     <string name="scope_settings_connection">Development backend</string>
-    <string name="scope_settings_connection_body">Product search and AI prediction need the local server. This build uses the Android emulator connection; physical-phone backend access is not configured yet. Saved records and comparisons work locally.</string>
+    <string name="scope_settings_connection_body">Product search and AI prediction need the local server. Use the emulator or a trusted private Tailscale HTTPS server. Remote requests require Tailscale and the Mac server to be online. Saved records and comparisons work locally.</string>
     <string name="scope_compare_footer">This comparison describes saved ingredients and recorded processing classifications. It is not a health ranking or allergen check.</string>
+    <string name="scope_remote_intro">Enter only your own trusted Tailscale Serve address. Saving it directs future barcode searches and confirmed ingredient requests to that server. Do not enter an unknown server. No automatic fallback.</string>
+    <string name="scope_remote_hint">https://machine.tailnet.ts.net</string>
+    <string name="scope_save_remote">Save private HTTPS server</string>
+    <string name="scope_use_emulator">Use local emulator</string>
+    <string name="scope_test_connection">Test saved connection</string>
+    <string name="scope_active_origin">Active server: %1$s</string>
+    <string name="scope_invalid_origin">Use an HTTPS Tailscale origin only, without an endpoint, port or credentials.</string>
+    <string name="scope_connection_not_tested">Server selected. Connection not tested.</string>
+    <string name="scope_connection_save_failed">Could not save connection preference.</string>
+    <string name="scope_connection_local_permission">Grant local network access from Scan first, then retry.</string>
+    <string name="scope_connection_testing">Checking database readiness…</string>
+    <string name="scope_connection_ready">Connected. Catalogue database ready. AI prediction must be tested separately.</string>
+    <string name="scope_connection_database">Server reached; catalogue database unavailable.</string>
+    <string name="scope_connection_timeout">Connection timed out. Check Tailscale and the Mac server.</string>
+    <string name="scope_connection_failed">Could not reach the server. Check Tailscale, HTTPS and the Mac server.</string>
+    <string name="scope_connection_unexpected">Unexpected health response. Verify the server address.</string>
 </resources>

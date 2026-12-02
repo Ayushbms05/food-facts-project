@@ -1,6 +1,6 @@
 # IngrediScope — Cloud deployment feasibility
 
-**Living technical report | Revision 0.2 | 3 December 2026 | Private Tailscale architecture selected; connectivity verification pending**
+**Living technical report | Revision 0.4 | 3 December 2026 | Remote APK user-confirmed; supervised demonstration launcher prepared**
 
 Repository: `Ayushbms05/food-facts-project`  
 Branch: `MADapp`  
@@ -74,3 +74,24 @@ Status: architecture selected, Git checkpoint and actual network tests pending. 
 |---|---|---|
 | 0.1 | 2026-12-03 | Cloud cost feasibility and alternatives |
 | 0.2 | 2026-12-03 | Tailscale selected; private HTTPS and phased verification plan |
+
+
+## 7. I12.3 — Phone browser connectivity and Android client preparation (3 December 2026)
+
+User confirmed both devices registered and connected after a mobile hotspot test; original network control-plane TLS timeout and DERP map failure were observed. Actual root cause not established. Foreground Serve was stopped with Ctrl+C; after background configuration the user reported a JSON response on the phone browser. This verifies reported browser connectivity, not yet independent-network APK access or prediction. Mac and phone must remain connected; FastAPI and PostgreSQL remain on loopback.
+
+Run `tailscale serve --bg 8000` to configure the private HTTPS reverse proxy independently of the terminal. `tailscale serve status` displays it; `tailscale serve --https=443 off` removes the HTTPS proxy, and `tailscale down` disconnects the device. These do not stop FastAPI or PostgreSQL. Do not use Funnel. Keep personal hostnames, auth keys and credentials out of source and reports.
+
+Prepared shared Android origin settings for both API clients, with explicit selection, HTTPS only for remote mode, emulator fallback by user selection, and a database-only health test. See backend-app integration report. Verify actual APK build, health, barcode lookup, reviewed-text prediction, network separation, offline handling, and persistence before claiming completion. Do not invite other users before verifying tailnet access policy and reviewing all exposed API routes. No cloud resources provisioned or additional hosting costs introduced.
+
+| 0.3 | 2026-12-03 | Browser HTTPS user-confirmed; Android origin configuration prepared |
+
+## 8. I12.4 — Remote APK confirmed; repeatable demonstration startup
+
+The user confirmed both catalogue and AI requests work from the physical Android APK after configuring the private HTTPS endpoint. Independent network conditions and camera/OCR paths were not separately logged. No paid cloud deployment or Firebase synchronization has been introduced.
+
+The new macOS `src.integration.phone_demo` module supervises the existing local backend, PostgreSQL and an ephemeral foreground Tailscale Serve session. It does not use Funnel, public forwarding, cloud credentials, or automatically alter tailnet policies. Existing background Serve must be disabled once (`tailscale serve --https=443 off` only after confirming it is the prior demo proxy). The launcher refuses other Serve/Funnel configuration. Start, status and stop commands are described in the backend-app report; the stop request is scoped to an active launcher session. Existing Docker Desktop and Tailscale login stay available; database is stopped only if this session started it. The local database and model remain unchanged.
+
+Offline fixture checks and Python syntax passed; live orchestration remains pending. No hard uptime guarantee: the Mac must stay awake and online, tailnet clients must be connected, and network/ACL changes may interrupt service. Before adding teammates, scope access and inspect all forwarded API routes. No hostname, authentication key or local credentials in source. No new cloud resources or paid hosting.
+
+| 0.4 | 2026-12-03 | APK connectivity user-confirmed; launcher prepared. |

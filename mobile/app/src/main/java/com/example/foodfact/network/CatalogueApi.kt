@@ -10,10 +10,9 @@ import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/** Local debug catalogue only; no database credentials, redirects, telemetry or automatic retries. */
+/** Debug catalogue over emulator or approved HTTPS origin; no database credentials, redirects, telemetry or automatic retries. */
 internal object CatalogueApi {
     const val LOCAL_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
-    private const val BASE = "http://10.0.2.2:8000"
     private const val MAX_CHARS = 1_000_000
 
     data class Product(val name: String?, val brands: String?, val ingredients: String?, val recordedNova: Int?)
@@ -24,16 +23,16 @@ internal object CatalogueApi {
         }
     }
 
-    suspend fun lookup(gtin: String): Result = withContext(Dispatchers.IO) {
+    suspend fun lookup(gtin: String, base: String): Result = withContext(Dispatchers.IO) {
         if (gtin.length != 14 || !gtin.all { it in '0'..'9' } || gtin.all { it == '0' }) {
             Result.Problem.INVALID
-        } else request(gtin)
+        } else request(gtin, base)
     }
 
-    private fun request(gtin: String): Result {
+    private fun request(gtin: String, base: String): Result {
         var connection: HttpURLConnection? = null
         return try {
-            val conn = URL("$BASE/products/$gtin").openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            val conn = URL("$base/products/$gtin").openConnection(Proxy.NO_PROXY) as HttpURLConnection
             connection = conn
             conn.requestMethod = "GET"
             conn.connectTimeout = 5000

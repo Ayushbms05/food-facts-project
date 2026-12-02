@@ -10,20 +10,20 @@ import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/** Explicit local debug inference. No photos, telemetry, automatic retry or raw-text logging. */
+/** Explicit debug inference over emulator or approved HTTPS origin. No photos, telemetry, automatic retry or raw-text logging. */
 internal object PredictionApi {
     sealed interface Result {
         data class Predicted(val nova: Int, val confidence: Double, val scores: List<Double>) : Result
         enum class Problem : Result { INVALID, REVIEW, REQUEST, MODEL, TIMEOUT, CONNECTION, UNEXPECTED }
     }
-    suspend fun predict(text: String, source: String, reviewed: Boolean): Result = withContext(Dispatchers.IO) {
+    suspend fun predict(text: String, source: String, reviewed: Boolean, base: String): Result = withContext(Dispatchers.IO) {
         if (text.isBlank() || text.length > 4000 || source !in setOf("manual", "ocr") ||
-            (source == "ocr" && !reviewed)) Result.Problem.INVALID else request(text, source, reviewed)
+            (source == "ocr" && !reviewed)) Result.Problem.INVALID else request(text, source, reviewed, base)
     }
-    private fun request(text: String, source: String, reviewed: Boolean): Result {
+    private fun request(text: String, source: String, reviewed: Boolean, base: String): Result {
         var connection: HttpURLConnection? = null
         return try {
-            val conn = URL("http://10.0.2.2:8000/predict").openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            val conn = URL("$base/predict").openConnection(Proxy.NO_PROXY) as HttpURLConnection
             connection = conn
             conn.requestMethod = "POST"
             conn.connectTimeout = 5000
