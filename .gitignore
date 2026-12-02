@@ -1,15 +1,39 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+.venv/
+venv/
+data/
+__pycache__/
+*.pyc
+*.py[cod]
+.ipynb_checkpoints/
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+*.csv
+*.parquet
+
+# Integration environment
+.venv-integration/
+
+# Android generated and local files
+mobile/.gradle/
+mobile/.kotlin/
+mobile/.idea/
+mobile/**/build/
+mobile/local.properties
+mobile/**/*.iml
+
+cat >> .gitignore <<'EOF'
+
+# Backend infrastructure and generated artifacts
+/infra/.env
+/data/backend/
+/.venv/
+/.venv-integration/
+__pycache__/
+*.pyc
+EOF
+/infra/.env.api
+
+# Analytics dashboard
+/infra/.env.analytics
+/.venv-dashboard/
+
+infra/.env.analytics-writer

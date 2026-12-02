@@ -1,0 +1,39 @@
+# Local-only Kafka pilot. Separate from the foodfacts PostgreSQL project.
+name: foodfacts-streaming
+services:
+  kafka:
+    image: apache/kafka:4.1.2
+    hostname: kafka
+    ports:
+      - '127.0.0.1:9092:9092'
+    mem_limit: 1536m
+    cpus: 1.0
+    environment:
+      CLUSTER_ID: 'fQxJ9r8vT6G4uN2mZ7wK5A'
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_LISTENERS: 'HOST://:9092,INTERNAL://:19092,CONTROLLER://:29093'
+      KAFKA_ADVERTISED_LISTENERS: 'HOST://127.0.0.1:9092,INTERNAL://kafka:19092'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'HOST:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT'
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_HEAP_OPTS: '-Xms512m -Xmx512m'
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ['CMD-SHELL', 'KAFKA_HEAP_OPTS="-Xms64m -Xmx128m" /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list >/dev/null 2>&1']
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 40s
+volumes:
+  kafka_data:
