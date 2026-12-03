@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ocr_enhanced_button">Compare enhanced reading</string>
+    <string name="ocr_enhanced_title">Compare ingredient readings</string>
+    <string name="ocr_enhanced_compare">Check both readings against the package. The enhanced reading may be better or worse. Selecting it replaces your current draft.\n\nCurrent draft:\n%1$s\n\nEnhanced reading:\n%2$s</string>
+    <string name="ocr_enhanced_keep">Keep current</string>
+    <string name="ocr_enhanced_use">Use enhanced</string>
+    <string name="ocr_enhanced_selected">Enhanced reading selected. Check against the label.</string>
+    <string name="ocr_tools_title">OCR review</string>
+    <string name="ocr_tools_hint">Compare readings or inspect the original label text.</string>
+    <string name="ocr_tools_raw_hint">Inspect the original label text if needed.</string>
+    <string name="ocr_compare_intro">Compare both readings with the label.</string>
+    <string name="ocr_compare_current">Current draft</string>
+    <string name="ocr_compare_alternative">Enhanced reading</string>
+    <string name="ocr_compare_replace">Use enhanced replaces your draft.</string>
+    <string name="ocr_enhanced_unavailable_button">Enhanced reading unavailable</string>
+    <string name="ocr_enhanced_unavailable_title">No alternative available</string>
+    <string name="ocr_enhanced_unavailable_message">No distinct enhanced reading is available for this draft. Your current draft is unchanged. Check it against the label.</string>
+    <string name="ocr_compact_reviewed">Reviewed ingredients</string>
+    <string name="ocr_compact_prediction_notice">Prediction sends ingredient text and input type to your configured server. No photo is uploaded.</string>
+    <string name="ocr_compact_prediction_confirm">I checked the ingredients.</string>
+</resources>

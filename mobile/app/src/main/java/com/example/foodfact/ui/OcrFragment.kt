@@ -8,6 +8,8 @@ import android.net.Uri
 import android.provider.Settings
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,6 +42,8 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
     private val binding get() = _binding!!
     private val viewModel: OcrViewModel by viewModels()
     private var predictionPanel: PredictionPanel? = null
+    private var showRawOcr = false
+    private var comparisonDialog: AlertDialog? = null
     private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         predictionPanel?.permissionResult(granted)
     }
@@ -73,7 +77,40 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
             }
         }
         binding.btnCancelOcr.setOnClickListener { viewModel.cancelOcr() }
-        binding.btnRestoreOriginal.setOnClickListener { viewModel.restoreOriginal() }
+        showRawOcr = false
+        binding.btnToggleRawOcr.setOnClickListener {
+            showRawOcr = !showRawOcr
+            renderRawOcr()
+            if (showRawOcr) binding.scrollOriginalOcr.scrollTo(0, 0)
+        }
+        binding.btnCompareEnhanced.setOnClickListener {
+            val alternative = viewModel.enhancedAlternative.value
+            if (viewModel.status.value != OcrStatus.Reading) {
+                if (alternative.isNotBlank()) {
+                    showReadingComparison(alternative)
+                } else {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.ocr_enhanced_unavailable_title)
+                        .setMessage(R.string.ocr_enhanced_unavailable_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            }
+        }
+        collectFlow(viewModel.enhancedAlternative) {
+            renderRawOcr()
+        }
+        binding.btnRestoreOriginal.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.ocr_region_restore_title)
+                .setMessage(R.string.ocr_region_restore_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ocr_region_restore_action) { _, _ ->
+                    viewModel.restoreOriginal()
+                    predictionPanel?.invalidate()
+                }
+                .show()
+        }
         binding.editReviewed.doAfterTextChanged {
             viewModel.onReviewedTextChanged(it?.toString().orEmpty())
             predictionPanel?.invalidate()
@@ -112,10 +149,22 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
             }
         }
         collectFlow(viewModel.originalText) { text ->
-            binding.labelOriginal.setVisible(text.isNotEmpty())
-            binding.cardOriginal.setVisible(text.isNotEmpty())
-            binding.btnRestoreOriginal.setVisible(text.isNotEmpty())
+            showRawOcr = false
             binding.tvOriginal.text = text
+            binding.scrollOriginalOcr.scrollTo(0, 0)
+            renderRawOcr()
+            predictionPanel?.invalidate()
+        }
+        collectFlow(viewModel.selectionMode) { mode ->
+            val message = when (mode) {
+                "candidate" -> R.string.ocr_region_candidate
+                "enhanced" -> R.string.ocr_enhanced_selected
+                "needs_review" -> R.string.ocr_region_uncertain
+                "raw" -> R.string.ocr_region_raw_warning
+                else -> null
+            }
+            binding.tvIngredientSelection.setVisible(message != null)
+            if (message != null) binding.tvIngredientSelection.setText(message)
             predictionPanel?.invalidate()
         }
         collectFlow(viewModel.inputSource) { predictionPanel?.invalidate() }
@@ -178,11 +227,48 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
         snackbar.show()
     }
 
+    private fun showReadingComparison(alternative: String) {
+        comparisonDialog?.dismiss()
+        val draft = viewModel.reviewedText.value
+        val builder = MaterialAlertDialogBuilder(requireContext())
+        val content = android.view.LayoutInflater.from(builder.context)
+            .inflate(R.layout.dialog_ocr_readings, null, false)
+        content.findViewById<TextView>(R.id.tvCompareCurrent).text = draft
+        content.findViewById<TextView>(R.id.tvCompareEnhanced).text = alternative
+        comparisonDialog = builder
+            .setTitle(R.string.ocr_enhanced_title)
+            .setView(content)
+            .setNegativeButton(R.string.ocr_enhanced_keep, null)
+            .setPositiveButton(R.string.ocr_enhanced_use) { _, _ ->
+                if (viewModel.reviewedText.value == draft) {
+                    viewModel.useEnhancedAlternative(alternative)
+                    predictionPanel?.invalidate()
+                }
+            }.show()
+    }
+
+    private fun renderRawOcr() {
+        val hasRaw = viewModel.originalText.value.isNotBlank()
+        val hasAlternative = viewModel.enhancedAlternative.value.isNotBlank()
+        val expanded = hasRaw && showRawOcr
+        binding.cardOcrTools.setVisible(hasRaw || hasAlternative)
+        binding.btnCompareEnhanced.setVisible(hasRaw || hasAlternative)
+        binding.btnCompareEnhanced.setText(if (hasAlternative) R.string.ocr_enhanced_button else R.string.ocr_enhanced_unavailable_button)
+        binding.tvOcrToolsHint.setVisible(false)
+        binding.btnToggleRawOcr.setVisible(hasRaw)
+        binding.btnToggleRawOcr.setText(if (expanded) R.string.ocr_region_hide_raw else R.string.ocr_region_show_raw)
+        binding.labelOriginal.setVisible(expanded)
+        binding.cardOriginal.setVisible(expanded)
+        binding.btnRestoreOriginal.setVisible(expanded)
+    }
+
     private fun renderStatus(status: OcrStatus) {
         val reading = status == OcrStatus.Reading
         binding.readingRow.setVisible(reading)
         binding.btnTakePhoto.isEnabled = !reading
         binding.btnPickImage.isEnabled = !reading
+        binding.btnRestoreOriginal.isEnabled = !reading
+        binding.btnCompareEnhanced.isEnabled = !reading
         val message = when (status) {
             OcrStatus.Cancelled -> getString(R.string.ocr_cancelled)
             OcrStatus.NoText -> getString(R.string.ocr_no_text)
@@ -194,6 +280,8 @@ class OcrFragment : Fragment(R.layout.fragment_ocr) {
     }
 
     override fun onDestroyView() {
+        comparisonDialog?.dismiss()
+        comparisonDialog = null
         predictionPanel?.dispose()
         predictionPanel = null
         _binding = null

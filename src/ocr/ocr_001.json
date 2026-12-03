@@ -1,0 +1,9 @@
+{
+  "id": "ocr_001",
+  "source": "user-provided photo and pasted Android OCR output, 2026-12-03",
+  "split": "development",
+  "reference": "Gram Flour (34%), Rice Flour (24%), Urad Flour, Tapioca Flour, Peanuts, Curry Leaves, Refined Palmolein oil, Puffed Rice, Red Chilli, Ajwain, Jeera, Garam Masala, Turmeric, Salt.\n*Garam masala: House blend of coriander seeds, cumin, mace, fennel, cloves, cardamom, nutmeg, Bay leaf, black pepper.",
+  "raw_ocr": "Lic. No.11217333000343\nSowbhagya Foods, 171/11 Varthur Gunjur Main\nRoad, Gunjur Village, Bangalore- 560087\niam Flour (34%), Rice Flour (24%), Urad Flour, Tapioca Flour,\nPeanuts, Curry Leaves, Refined Palmolein oil, Puffed Rice,\nRed Chilli, Ajwain, Jeera, Garam Masala, Turmeric, Salt.\n*Garam másala: House blend of coriander seeds, cumin, mace,\nfennel, cloves, cardamom, nutmeg, Bay leaf, black pepper.\nEnergy\nProtein\nManulactured by\nStore hygienically in a cool dry place away from\ndirect sunlight. Do not buy if the pack is\ntorn/open/damaged. Once opened transřer to\nan air tight container.\nNUTRITIONAL INFORMATION\nCarbohydrates\nDletary Fiber\nTotal Sugars\nTotal Fat\nStorage Information\nAdded Sugars\nfssat\nSaturated Fat\n-MUFA\nUnsaturated Fat\n-PUFA\nIngredients\nTrans Fat\nSodium\nCholesterol\nValue per 100g\n580 Kcal\nBLO- Below Limit of Quantification\n10.77 g\n44.51 g\n6.72 &\n2..79 8\nBLQ\n39,94 g\n17.43 &\n22.5 8\n17,4 &\n5.08 &\nBLQ\nBLQ\n324.5 mg\nValue per\nServe 30g\n174 Kcal\n3.23 g\n13.35 g\n2.01 g\n0.837 g\n11.98 g\n5.23\n97.35 mg\n*Percentage contribution to Recommended Dietary Allowance calculated on basls ot\nPer Serve\nContribution\n% to RDA\nLOa (mit of Quanifcation) for Cholesterole 1.Omg/100g, Added Sugar\n8.70%\n17,80%\n231N",
+  "manual_span_start_line": 4,
+  "manual_span_end_line": 8
+}

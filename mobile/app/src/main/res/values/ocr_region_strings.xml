@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ocr_region_candidate">Ingredients detected. Check against the label.</string>
+    <string name="ocr_region_uncertain">Ingredients not isolated. Frame the full ingredient list, or enter it manually.</string>
+    <string name="ocr_region_raw_warning">Full label restored. Remove unrelated text before analysis.</string>
+    <string name="ocr_region_show_raw">Show full OCR text</string>
+    <string name="ocr_region_hide_raw">Hide full OCR text</string>
+    <string name="ocr_region_restore_title">Use full OCR text?</string>
+    <string name="ocr_region_restore_message">This replaces the current ingredient draft with all recognized label text, including unrelated sections. Review and remove non-ingredient text before analysis.</string>
+    <string name="ocr_region_restore_action">Use full OCR text</string>
+</resources>

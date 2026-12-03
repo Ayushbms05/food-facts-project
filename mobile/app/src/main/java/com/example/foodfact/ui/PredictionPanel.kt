@@ -63,7 +63,8 @@ internal class PredictionPanel(
             vm.savedNote.value?.originalText == vm.originalText.value }
         val candidate = fresh?.takeIf { it.matches(text, vm.predictionSource()) && binding.checkPredictionReview.isChecked }
         // Keep the status TextView for idle, loading and errors; never show stale live scores.
-        binding.tvPredictionResult.setVisible(candidate == null)
+        binding.tvPredictionResult.setVisible(candidate == null &&
+            binding.tvPredictionResult.text.toString() != fragment.getString(R.string.prediction_idle))
         binding.tvSavedAnalysis.setVisible(false)
         binding.tvSavedAnalysis.text = ""
         val alreadySaved = candidate != null && candidate == matching

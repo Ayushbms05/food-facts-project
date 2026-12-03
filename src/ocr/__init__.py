@@ -1,0 +1,1 @@
+"""IngrediScope OCR evaluation utilities."""

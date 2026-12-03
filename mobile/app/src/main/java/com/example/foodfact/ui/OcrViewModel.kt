@@ -11,6 +11,7 @@ import com.example.foodfact.data.OcrNote
 import com.example.foodfact.data.SavedAnalysis
 import com.example.foodfact.data.OcrSource
 import com.example.foodfact.util.OcrRecognizer
+import com.example.foodfact.util.IngredientRegion
 import com.example.foodfact.util.PhotoFiles
 import com.example.foodfact.util.UiEvent
 import kotlinx.coroutines.CancellationException
@@ -58,6 +59,9 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
         ?: UUID.randomUUID().toString().also { handle[KEY_NEW_ID] = it }
 
     val originalText: StateFlow<String> = handle.getStateFlow(KEY_ORIGINAL, "")
+    // Selection feedback survives recreation of an in-progress draft, not Room reload.
+    val enhancedAlternative: StateFlow<String> = handle.getStateFlow(KEY_ENHANCED, "")
+    val selectionMode: StateFlow<String> = handle.getStateFlow(KEY_SELECTION_MODE, "")
     // Default only: restored edits and existing notes always take precedence.
     private val cataloguePrefill = if (existingNoteArg == null)
         handle.get<String>("catalogueIngredients")?.takeIf { it.isNotBlank() && it.length <= 4000 }.orEmpty()
@@ -159,13 +163,19 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
         ocrJob = viewModelScope.launch {
             _status.value = OcrStatus.Reading
             try {
-                val text = OcrRecognizer.recognize(getApplication(), uri)
-                if (text.isBlank()) {
+                val inspection = OcrRecognizer.recognizeIngredients(getApplication(), uri)
+                val raw = inspection.rawText.trim()
+                if (raw.isBlank()) {
+                    // Failed capture does not overwrite the prior draft.
                     _status.value = OcrStatus.NoText
                 } else {
-                    handle[KEY_ORIGINAL] = text            // untouched copy of what ML Kit read
-                    handle[KEY_REVIEWED] = text            // editable copy
+                    val candidate = inspection.result as? IngredientRegion.Result.Candidate
+                    handle[KEY_ENHANCED] = inspection.alternative.orEmpty()
+                    handle[KEY_ORIGINAL] = raw
+                    // Never put an unfiltered full label into the ingredient field automatically.
+                    handle[KEY_REVIEWED] = candidate?.text.orEmpty()
                     handle[KEY_SOURCE] = source
+                    handle[KEY_SELECTION_MODE] = if (candidate != null) "candidate" else "needs_review"
                     _status.value = OcrStatus.Idle
                 }
             } catch (e: CancellationException) {
@@ -190,8 +200,18 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
         if (handle.get<String>(KEY_REVIEWED) != text) handle[KEY_REVIEWED] = text
     }
 
+    fun useEnhancedAlternative(expected: String) {
+        if (status.value == OcrStatus.Reading || expected.isBlank() || enhancedAlternative.value != expected) return
+        handle[KEY_REVIEWED] = expected
+        handle[KEY_ENHANCED] = ""
+        handle[KEY_SELECTION_MODE] = "enhanced"
+    }
+
     fun restoreOriginal() {
+        if (status.value == OcrStatus.Reading) return
         handle[KEY_REVIEWED] = handle.get<String>(KEY_ORIGINAL) ?: ""
+        handle[KEY_SELECTION_MODE] = "raw"
+        handle[KEY_ENHANCED] = ""
     }
 
     internal fun predictionSource(): String =
@@ -262,6 +282,8 @@ class OcrViewModel(app: Application, private val handle: SavedStateHandle) : And
     private companion object {
         const val KEY_NEW_ID = "newNoteId"
         const val KEY_ORIGINAL = "originalText"
+        const val KEY_ENHANCED = "enhancedAlternative"
+        const val KEY_SELECTION_MODE = "ingredientSelectionMode"
         const val KEY_REVIEWED = "reviewedText"
         const val KEY_SOURCE = "inputSource"
         const val KEY_SAVED = "isSaved"
