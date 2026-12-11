@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="scope_library_scans_count"><item quantity="one">%d scan</item><item quantity="other">%d scans</item></plurals>
+    <plurals name="scope_library_analyses_count"><item quantity="one">%d saved analysis</item><item quantity="other">%d saved analyses</item></plurals>
+    <string name="scope_library_empty_scans">No scans yet. Use the Scan tab.</string>
+    <string name="scope_library_empty_analyses">No saved analyses yet.</string>
+    <string name="scope_library_search_hint">Search saved products</string>
+    <string name="scope_library_add">Add product</string>
+    <string name="scope_library_count">%1$d of %2$d products</string>
+    <string name="scope_library_empty_products">No saved products. Add a product to begin.</string>
+    <string name="scope_library_select_hint">Select two products to compare ingredients.</string>
+    <string name="scope_library_select_one">Select one more product.</string>
+    <string name="scope_library_select_ready">Two products selected.</string>
+    <string name="scope_history_scan_meta">%1$s · %2$s</string>
+    <string name="scope_history_original">Entered as %1$s</string>
+    <string name="scope_history_more_for">More actions for %1$s</string>
+</resources>

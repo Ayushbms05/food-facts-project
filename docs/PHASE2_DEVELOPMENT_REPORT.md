@@ -473,3 +473,346 @@ version control and team review.
 ### Next development milestone
 
 P2.4 - Food Explorer and catalogue search.
+
+## P2.4a–c — Food Explorer: catalogue audit, search indexes and candidate API
+
+Baseline: merge commit `0415ac3`; branch `feature/phase2-food-explorer`.
+
+The catalogue exposes 25 columns, including name, brand, recorded NOVA, India
+source tagging and obsolete status; no category column exists. PostgreSQL
+`reltuples` estimated 4,693,098 rows. The repeatable 9,019-row block sample had
+8,492 named, 5,722 branded, 2,174 known-NOVA, 34 India-tagged and zero obsolete
+records. These are sample results, not exact full-catalogue coverage.
+
+The user verified pg_trgm 1.6 and two valid partial GIN indexes, excluding
+obsolete records. Name index 276 MB; brand index 116 MB; total catalogue
+6,874 -> 7,266 MB (392 MB overhead). Single-run SQL execution milliseconds:
+
+| Search | Before | After |
+|---|---:|---:|
+| Milk/name | 4.880 | 3.940 |
+| Nestle/brand | 140.179 | 194.486 |
+| Cardamom/combined | 155.379 | 57.184 |
+| Expected no match | not measured | 2.231 |
+
+Cardamom used both GIN indexes; Milk retained the primary-key scan. Nestle
+regressed on the first indexed measurement, so repeated benchmarks are needed.
+No claim of universal speedup or measured API latency yet.
+
+P2.4c candidate: GET /search/products with literal substring matching, scope,
+optional recorded NOVA and India-tagged filters, bounded keyset pagination in
+record_id order, 20 default/50 maximum rows, and a 2.5-second SQL statement
+timeout. Uses the existing restricted connection pool, no writes, no research
+telemetry. Search summaries bound name and brand fields to 300 characters;
+known conflicting GTINs are flagged rather than resolved. Existing barcode
+lookup remains authoritative for detail retrieval. Categories, accent folding,
+fuzzy ranking, cursor binding and Android UI remain pending. Pagination is
+stable for an unchanged catalogue, not a cross-request database snapshot.
+
+Candidate offline tests cover SQL construction and mock-pool HTTP behavior;
+actual PostgreSQL execution and end-to-end regression are pending.
+
+## P2.4c live verification and P2.4d candidate checks
+
+User verified all ten P2.4c offline tests and six live HTTP search scenarios:
+name, brand, combined, India-tagged plus recorded NOVA, no-match and invalid
+short query (HTTP 400). The existing serving smoke suite and private HTTPS
+launcher status passed. No search telemetry is collected.
+
+P2.4d adds a local HTTP regression verifier, without changing search behavior.
+It checks three five-row pages against one fifteen-row reference for four
+query configurations, cursor progression, repeated pages, terminal pages,
+invalid parameters, summary/detail consistency, and five measured HTTP
+requests per query after one warmup. Seven offline verifier tests passed in
+the development harness. Live P2.4d checks remain pending. Keyset pagination
+assumes unchanged catalogue contents and the same filters between requests;
+raw record-ID cursors are not bound to a query. No category metadata or
+accent folding is implemented. Latency samples are not load tests.
+
+## P2.4d live results and P2.4e.1 Android search foundation
+
+P2.4d: user verified all seven offline tests and live HTTP checks. Each of
+four query configurations reconciled three five-record pages against one
+fifteen-record page. Repeat, empty/terminal pages, invalid parameters and
+summary/detail identity checks passed. One warmup plus five local requests
+per configuration gave median/min/max milliseconds:
+
+| Search | Median | Min | Max |
+|---|---:|---:|---:|
+| Name | 2.19 | 2.12 | 2.64 |
+| Brand | 4.57 | 4.47 | 5.40 |
+| Combined | 4.53 | 4.34 | 4.77 |
+| India + NOVA | 86.38 | 84.93 | 107.20 |
+| No match | 2.15 | 1.80 | 3.28 |
+
+These are warmed local samples, not phone/network or concurrency benchmarks.
+The documentation whitespace warning was resolved.
+
+P2.4e.1 candidate: Android private HTTPS client and view-scoped search state.
+Literal query parameters are URL encoded; responses are size bounded and
+validated for summary shape, ordering, cursor progression and filters. Nullable
+metadata and barcode conflicts are preserved. State rejects obsolete tickets,
+prevents overlapping next-page requests and caps loaded results at 500. No
+search telemetry, pilot headers, persistent query cache, or automatic polling.
+Seven pure Kotlin model/state test methods passed in a JVM assertion harness;
+network client compiled against JSON/ScopeOrigin stubs and JVM coroutines.
+Actual Android compilation, JSON parsing, HTTPS retrieval, UI and navigation
+integration remain pending. Private HTTPS is deliberately required for this
+initial client. Existing Android screens and backend are unchanged.
+
+## P2.4e.1 verified build and P2.4e.2 Food Explorer UI
+
+The user confirmed successful targeted ExplorerSearchModelTest and full
+Android unit-test/debug APK builds using JDK 25. The existing Home and
+navigation sources were supplied. P2.4e.2 adds a Home shortcut and a secondary
+Food Explorer destination, preserving the five existing bottom tabs and Back
+navigation. Search and Load more use the existing private HTTPS client and
+view-scoped pagination state; filters are collapsible and changes invalidate
+previous results. Results use a recycled ListView. Missing metadata and barcode
+ambiguity are labeled; tapping a record shows only a catalogue summary, not
+an authoritative detail lookup. No personal search history, telemetry or
+persistent cache is added. Actual Gradle compilation and device UI/HTTPS
+verification of this increment are pending. Full product detail integration,
+category metadata and final regression testing remain separate tasks.
+
+## P2.4e.2 build and device evidence; P2.4e.3 layout refinement
+
+User confirmed Gradle unit tests and debug build, APK installation and visible
+Home shortcut, Explorer initial state and real 20-record Ghee search. The
+screenshots show existing bottom tabs and correct missing metadata labels.
+Other device cases (pagination, filter changes, errors, dark mode) are pending.
+
+P2.4e.3 candidate: compact Home tagline, prominent Explorer entry, activity
+counts below quick actions, concise on-demand data-use disclosure; outlined
+Material search field, compact filters with active count, contextual empty
+state, compact recycled rows and visible end-of-results status. Recorded NOVA
+and source-tag meaning remain accessible through an info dialog. Existing
+colors, navigation destinations, explicit search, query validation, private
+HTTPS, pagination, barcode ambiguity and telemetry behavior are preserved.
+No new dependencies, backend changes, search history or personal data capture.
+Android compilation, device appearance and remaining regressions are pending.
+Other screens require a separate source/layout audit before edits.
+
+## P2.4e.3b — Home quick-action hierarchy
+
+The user confirmed the compact Home redesign visually and requested removal of
+redundant History navigation. This candidate keeps the two primary action cards,
+uses a compact full-width Saved products row, and removes the Home History tile.
+History remains in the bottom navigation. Existing aggregate activity counts,
+Food Explorer, data-use disclosure, colors, and navigation destinations remain.
+No new history preview or data collection is introduced. Compact spacing and
+initial ScrollView focus handling address a reported clipped tagline; the exact
+cause of clipping has not been established. Device verification remains pending.
+
+## P2.4e.4 — Scan and ingredient analysis layout refinement
+
+Home quick-action refinement visually confirmed by the user: tagline no longer
+clipped in the supplied screenshot, History tile removed, compact Saved products
+row and activity counts visible. This does not establish all device regressions.
+
+Scan: compact camera action, outlined manual barcode entry, contextual Food Explorer
+shortcut. Existing barcode validation, scan saving and catalogue result panels retained.
+Ingredient analysis: grouped camera/gallery actions, outlined ingredient editor,
+OCR review tools adjacent to the editor, concise AI submission notice and clearer
+secondary draft action. Existing review confirmation, permission handling, OCR
+processing, inference, save/delete logic and result panels remain unchanged.
+No new data collection, backend changes or theme changes. No new dependencies.
+Installer structural checks passed; Android Gradle and device verification pending.
+
+## P2.4e.5 — History and Saved products layout refinement
+
+Scan and Ingredient Analysis initial layouts visually accepted by the user in
+supplied screenshots. Camera, OCR, inference and other functional device checks
+remain pending; screenshots do not establish those regressions.
+
+History: compact existing two-tab selector, live counts for the selected list,
+shorter empty states and tighter spacing. Existing shared record row adapter,
+scan/note opening and deletion behavior retained.
+Saved products: outlined search with clear action, visible/total count, Add product
+beside the count, compact existing product cards with labelled comparison selection,
+and a single bottom Compare action with selection guidance. Compare disabled when
+list data is loading or failed. Existing Room queries, favorite/delete confirmation,
+editor navigation and two-product comparison retained. No new telemetry, database
+changes, dependencies or colors. Structural checks passed; Android build and
+functional/visual verification pending.
+
+## P2.4e.5b — Compact History rows
+
+Saved products layout visually accepted by the user; History list identified as
+too crowded in the supplied screenshots. History now uses a dedicated flat list
+with subtle dividers, compact metadata, one barcode when the entered value equals
+the canonical GTIN, and a per-record overflow menu for the existing confirmed
+delete action. Different original barcodes remain visible. Scan and note types
+travel with their IDs for opening and deleting, including during list updates.
+Existing shared adapter, Saved products, navigation, Room and backend are unchanged.
+No new tracking or colors. Android build, visual and functional checks pending.
+
+## P2.4e.6 — Compact Insights and grouped Settings
+
+The user visually accepted the Saved products layout and the revised flat
+History list. Those screenshots establish appearance, not full functional
+regression coverage.
+
+Insights prioritizes device-local activity using four real count tiles:
+scans, notes, saved products and favorites. Detailed scan counts and the
+existing local analysis distribution remain available in a collapsed activity
+breakdown. Debug fixture analytics remains separate, with its original
+synthetic-data disclosure, revision/status, refresh and four metrics.
+Request, recorded NOVA and predicted NOVA charts expand independently.
+Existing fixture retrieval, lifecycle, stale/offline handling and aggregation
+logic are unchanged. Prediction completion is not model accuracy.
+
+Settings groups appearance, backend connection, privacy, local storage and
+about into compact rows with icons and expandable bodies. The existing
+adult-only research card remains intact and separate, with its disable
+control and status visible when the card is available. Privacy and server
+connection descriptions now explicitly cover Food Explorer query text and
+filters. Theme controls, connection verification, deletion confirmation,
+research eligibility and all underlying data behavior are unchanged.
+
+No new colors, dependencies, telemetry, backend requests or persistent
+preferences. The research analytics pipeline remains fixture-only for
+development verification; real telemetry must stay off. Structural checks
+and simulated installer tests passed; Android build, visual verification,
+expanded chart values, settings behavior and dark-mode checks pending.
+
+## P2.4e.6 visual acceptance and P2.4f.1 detail contract audit
+
+The user accepted the new Insights and Settings screenshots. Insights shows
+local activity counts and collapsed breakdowns; the fixture panel displays
+unavailable placeholders because a private HTTPS development backend is not
+selected in the shown emulator. This is not evidence of live fixture retrieval.
+Settings shows grouped rows and research analytics off. Expanded states,
+dark mode, remaining functional device checks and final Gradle regression
+remain to be verified. The eight-screen UI redesign has been visually accepted
+at the milestone level, with remaining behavior checks explicitly pending.
+
+P2.4f.1 reuses the existing read-only barcode endpoint as the authoritative
+source of detail records. No new serving endpoint, database schema, or Android
+changes are introduced. The local HTTP verifier samples fixed catalogue queries,
+compares search summaries to detail record IDs and canonical barcodes, checks
+conflict rejection when encountered, preserves null fields, and reports the
+shape of structured catalogue metadata without interpreting nutrient units or
+allergen absence. Seven offline verifier tests passed. Live metadata verification
+is pending. No pilot opt-in headers, user history, or search telemetry are used.
+A dedicated detail screen with bounded parsing and explicit user actions follows
+once the actual response formats have been verified.
+
+## P2.4f.1 live results and P2.4f.2 Android detail foundation
+
+The uploaded PRODUCT_DETAILS_AUDIT.txt reports 15 singleton detail identities
+verified and zero conflicting summaries checked. Missing and empty metadata
+were observed; arrays of tags, structured ingredient objects and nutrient
+objects, and checked source comparisons were observed. This audit verifies
+shape and identity, not nutrient units, allergen absence or formulation identity.
+
+P2.4f.2 adds a private HTTPS detail client and typed Android models without
+changing the existing endpoint or navigation. Selected record ID, canonical
+GTIN, singleton count and active status are checked; known conflicting summaries
+are rejected and HTTP 409 is handled. Missing, empty and malformed tag/nutrient
+arrays remain distinct. Nutrient source fields and measurement bases remain
+separate; no unit conversions or health scoring are performed. Structured
+ingredient tree rendering is deferred. Requests are bounded and omit pilot
+headers; no persistent cache or search telemetry is introduced. Five pure
+model tests ran in a local JVM harness; client compilation used JSON and origin
+stubs, not Android's actual parser. Gradle and live device retrieval are pending.
+
+## P2.4f.2 build verification and P2.4f.3 dedicated details
+
+The user reported all seven P2.4f.1 offline tests passing, the targeted
+ExplorerDetailModelTest Gradle build passing, and the full Android unit-test
+and debug APK build passing. Live Android retrieval remains pending.
+
+P2.4f.3 adds a read-only secondary product-detail destination. The selected
+record ID, GTIN and configured private HTTPS origin are retained for identity
+verification. Known ambiguous search results are blocked without requesting
+details. Missing data, ambiguous responses, stale identity and unavailable
+backend states are distinguished. Original nutrient fields and their source
+units/bases are shown without conversions; empty tags do not prove absence.
+Details are organized into expandable nutrition, allergens/traces, additives,
+quantity/serving and source sections. Checked USDA links are not treated as
+proof of identical formulations. The Explorer retains the current submitted
+query, loaded pages and scroll position in fragment memory for Back navigation
+when the origin remains unchanged; no persistent search history is added.
+Saving and AI analysis actions are deferred to P2.4f.4. No backend or database
+change, new telemetry, or theme change is introduced. Installer structural
+checks and simulated repository installation are performed separately; actual
+Android build, retrieval, back navigation and device rendering are pending.
+
+## P2.4f.3b - Android resource-name collision correction
+
+The first P2.4f.3 Android build failed in packageDebugResources and
+mergeDebugResources because the new explorer_detail_strings.xml defined
+`detail_original` (Original ingredient text), already defined by the existing
+strings.xml (Original barcode). The correction renames only the new resource
+to `explorer_detail_original_ingredients` and updates its Kotlin reference.
+The existing barcode screen's resource is retained. The installer checks the
+new detail string names against the default Android values resources in
+available source sets. No backend, database, navigation, theme or telemetry
+changes are introduced. Gradle rebuild and live detail verification remain
+pending; a successful repair must be confirmed by the next build.
+
+## P2.4f.3b verification and P2.4f.4 catalogue actions
+
+The user reported a successful corrected Gradle unit-test/build/install run.
+Device screenshots show Clarified Butter Ghee details retrieved with GTIN,
+recorded NOVA and ingredient text, and the Explorer query and loaded results
+visible after Back. Expanded metadata and other functional cases remain pending.
+The Explorer ListView now reserves a 10dp end gutter for its 3dp vertical
+scrollbar rather than drawing it over the result cards; scrolling and pagination
+logic are unchanged. Device verification of the gutter remains pending.
+
+P2.4f.4 adds explicit local catalogue save via the same CatalogueSave helper
+used by Scan, and a shortcut into the existing ingredient editor. Save is
+available only after a verified singleton detail response, with duplicate/
+enrichment outcomes, error and retry handling. Only existing saved-product
+fields are stored; no full nutrient metadata is persisted by this change.
+Ingredient handoff uses English text when available, otherwise original text,
+with the existing 4000-character bound and a manual-entry fallback. It does
+not request prediction automatically or mark ingredients reviewed. No backend,
+Room schema, theme, research telemetry or search history changes are introduced.
+Gradle and live device verification of both actions remain pending.
+
+## P2.4f.4b - Explorer scrollbar edge correction
+
+Device screenshots confirm the detail action buttons render, including the
+manual ingredient-entry fallback for missing catalogue ingredients. The first
+scrollbar adjustment did not resolve the overlap: insideOverlay positioned
+its thumb at the padded content edge. Switch to outsideOverlay and retain a
+16dp end gutter with the existing 3dp scrollbar. Leave list clipping,
+view IDs, search, pagination, save and analysis behavior unchanged.
+Visual verification of the new gutter and remaining functional action checks
+are pending. No backend or data changes.
+
+## P2.4g - Consolidated Food Explorer verification
+
+### Implemented scope
+- Catalogue search over the existing OFF catalogue, with partial GIN trigram indexes for product names and brands; 392 MB additional index storage.
+- Bounded, parameterized FastAPI search, recorded NOVA and India-tagged filters, and record-ID keyset pagination.
+- Android Food Explorer, detail identity validation, expandable source metadata, local save and explicit ingredient-analysis navigation.
+- UI refinement across Home, Scan, Ingredient Analysis, History, Saved products, Insights and Settings, as well as Explorer. Resource collision and scrollbar corrections are documented in earlier increments.
+
+### Final verification evidence
+- Final terminal output: 10 search unit/HTTP mock tests passed; live pagination and filter reconciliation passed (four configurations, 15 records each); terminal/empty pages and invalid requests passed.
+- Live detail audit: 15 singleton records verified, zero conflicting search summaries sampled. Original barcode smoke test separately confirmed HTTP 409 for an ambiguous barcode.
+- Original serving smoke checks and private HTTPS launcher status passed, including local fixture Insights.
+- Full Android unit-test and debug APK assembly command succeeded.
+- Developer confirmed 22/22 device checklist items passed, including save, explicit AI analysis, pagination, restored navigation, light/dark mode and analytics disabled.
+- Git diff whitespace check was clean in the supplied verification output. Pre-finalization listing: 19 modified and 37 new files, 56 total.
+
+### Final local HTTP timing (milliseconds)
+One warmup and five measured requests per case, as reported by the live verifier.
+
+| Search | Median | Min | Max |
+|---|---:|---:|---:|
+| Name | 2.67 | 2.33 | 3.17 |
+| Brand | 4.94 | 4.62 | 7.72 |
+| Combined | 4.23 | 3.78 | 4.64 |
+| India + NOVA | 87.82 | 83.47 | 90.38 |
+| No match | 2.02 | 1.94 | 2.14 |
+
+### Scope and limitations
+Local warmed HTTP samples are not mobile network or high-concurrency benchmarks. Device results are developer-reported, not independently reproduced. Detail samples do not establish catalogue-wide metadata quality, allergen absence, or formulation identity. Categories, accent-insensitive matching and relevance ranking remain deferred; search state is in-memory, and full nutrition metadata is not persisted in the local saved library. Recorded and predicted NOVA are processing classifications, not health scores. Real research telemetry remains disabled during development; fixture metrics are synthetic. Production readiness is outside this milestone.
+
+### Version control and next milestone
+P2.4 is ready for staged-content review, feature-branch commit, push and merge commit into main. These Git operations are pending at the time of this entry. Next: P2.5 - extended product information, beginning with a source metadata capability audit.

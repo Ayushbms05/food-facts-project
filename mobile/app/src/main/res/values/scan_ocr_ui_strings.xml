@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scope_ui_scan_title">Scan a barcode</string>
+    <string name="scope_ui_scan_hint">Point your camera at a product code.</string>
+    <string name="scope_ui_open_camera">Open camera</string>
+    <string name="scope_ui_manual_heading">Enter barcode manually</string>
+    <string name="scope_ui_scan_explorer">No barcode? Search products</string>
+    <string name="scope_ui_capture_title">Capture ingredient label</string>
+    <string name="scope_ui_capture_hint">Use a photo or type ingredients below.</string>
+    <string name="scope_ui_gallery">Gallery</string>
+    <string name="scope_ui_ingredients">Ingredients</string>
+    <string name="scope_ui_analyze_title">AI analysis</string>
+    <string name="scope_ui_prediction_notice">Sends ingredient text and input type to your configured server. No photo uploaded.</string>
+    <string name="scope_ui_create_draft">Create product draft</string>
+</resources>

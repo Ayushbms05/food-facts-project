@@ -6,11 +6,11 @@
     <string name="scope_theme_light">Light</string>
     <string name="scope_theme_dark">Dark</string>
     <string name="scope_settings_privacy">Privacy and connection</string>
-    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. Optional research analytics is off by default and is separate from normal serving requests.</string>
+    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode lookups send the barcode; Food Explorer sends search text and selected filters to the configured server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. Optional research analytics is off by default and is separate from normal serving requests.</string>
     <string name="scope_settings_connection">Development backend</string>
     <string name="scope_settings_connection_body">Product search and AI prediction need the local server. Use the emulator or a trusted private Tailscale HTTPS server. Remote requests require Tailscale and the Mac server to be online. Saved records and comparisons work locally.</string>
     <string name="scope_compare_footer">This comparison describes saved ingredients and recorded processing classifications. It is not a health ranking or allergen check.</string>
-    <string name="scope_remote_intro">Enter only your own trusted Tailscale Serve address. Saving it directs future barcode searches and confirmed ingredient requests to that server. Do not enter an unknown server. No automatic fallback.</string>
+    <string name="scope_remote_intro">Enter only your own trusted Tailscale Serve address. Saving it directs future barcode lookups, Food Explorer searches and confirmed ingredient requests to that server. Do not enter an unknown server. No automatic fallback.</string>
     <string name="scope_remote_hint">https://machine.tailnet.ts.net</string>
     <string name="scope_save_remote">Save private HTTPS server</string>
     <string name="scope_use_emulator">Use local emulator</string>

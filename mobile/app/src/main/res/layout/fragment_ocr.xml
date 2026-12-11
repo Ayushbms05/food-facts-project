@@ -1,308 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progressLoadNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:indeterminate="true"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTakePhoto"
-            app:icon="@drawable/ic_camera"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="@string/ocr_take_photo" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPickImage"
-            app:icon="@drawable/ic_image"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/ocr_pick_image" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/readingRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:indeterminate="true" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/ocr_reading" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCancelOcr"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/cancel" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/tvIngredientSelection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardOcrTools"
-            style="@style/Widget.Material3.CardView.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="4dp"
-            android:visibility="gone"
-            app:cardCornerRadius="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    style="@style/Text.Section"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ocr_tools_title" />
-
-                <TextView
-                    android:id="@+id/tvOcrToolsHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="0dp"
-                    android:visibility="gone"
-                    android:text="@string/ocr_tools_hint" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCompareEnhanced"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    app:icon="@drawable/ic_scope_analysis"
-                    app:iconGravity="textStart"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ocr_enhanced_button"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnToggleRawOcr"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    app:icon="@drawable/ic_scope_scan"
-                    app:iconGravity="textStart"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ocr_region_show_raw"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/labelOriginal"
-                    style="@style/Text.Section"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ocr_original_label"
-                    android:visibility="gone" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardOriginal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone">
-
-                    <androidx.core.widget.NestedScrollView
-                        android:id="@+id/scrollOriginalOcr"
-                        android:layout_width="match_parent"
-                        android:layout_height="160dp"
-                        android:fillViewport="true"
-                        android:scrollbars="vertical"
-                        android:fadeScrollbars="false">
-
-                        <TextView
-                            android:id="@+id/tvOriginal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:padding="12dp"
-                            android:textIsSelectable="true" />
-                    </androidx.core.widget.NestedScrollView>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnRestoreOriginal"
-                    app:icon="@drawable/ic_undo"
-                    app:iconGravity="textStart"
-                    app:iconPadding="10dp"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ocr_region_restore_action"
-                    android:visibility="gone" />
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progressLoadNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true" android:visibility="gone" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.CardView.Outlined" app:cardCornerRadius="20dp" app:cardElevation="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_ui_capture_title" android:textAppearance="?attr/textAppearanceTitleMedium" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_ui_capture_hint" android:textAppearance="?attr/textAppearanceBodySmall" android:layout_marginTop="2dp" android:textColor="?attr/colorOnSurfaceVariant" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnTakePhoto" app:icon="@drawable/ic_camera" app:iconGravity="textStart" app:iconPadding="6dp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:layout_weight="1" android:text="@string/ocr_take_photo" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnPickImage" app:icon="@drawable/ic_image" app:iconGravity="textStart" app:iconPadding="6dp" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/scope_ui_gallery" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            style="@style/Text.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/ocr_compact_reviewed" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/inputReviewed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/ocr_reviewed_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/editReviewed"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="top|start"
-                android:inputType="textMultiLine|textCapSentences"
-                android:minLines="5" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <LinearLayout
-            android:id="@+id/predictionPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-            <TextView
-                style="@style/Text.Section"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/prediction_title" />
-            <TextView
-                android:id="@+id/tvCataloguePrefillNotice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:visibility="gone"
-                android:text="@string/prediction_catalogue_prefill" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/ocr_compact_prediction_notice" />
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/checkPredictionReview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:saveEnabled="false"
-                android:text="@string/ocr_compact_prediction_confirm" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPredictNova"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:enabled="false"
-                android:text="@string/prediction_action" />
-            <TextView
-                android:id="@+id/tvPredictionResult"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:accessibilityLiveRegion="polite"
-                android:textIsSelectable="true"
-                android:text="@string/prediction_idle" />
-            <FrameLayout
-                android:id="@+id/scopeLivePrediction"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:visibility="gone" />
+        <LinearLayout android:id="@+id/readingRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal" android:visibility="gone">
+            <com.google.android.material.progressindicator.CircularProgressIndicator android:layout_width="wrap_content" android:layout_height="wrap_content" android:indeterminate="true" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:text="@string/ocr_reading" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelOcr" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/tvSavedAnalysis"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone"
-            android:textIsSelectable="true" />
-        <FrameLayout
-            android:id="@+id/scopeSavedPrediction"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSaveNote"
-            app:icon="@drawable/ic_save"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/ocr_save_note" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCreateProduct"
-            app:icon="@drawable/ic_add"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ocr_create_product" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDeleteNote"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconPadding="10dp"
-            android:textColor="@color/error_red"
-            app:iconTint="@color/error_red"
-            app:strokeColor="@color/error_red"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ocr_delete_note"
-            android:visibility="gone" />
+        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" />
+        <TextView android:id="@+id/tvIngredientSelection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+        <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_ui_ingredients" android:layout_marginTop="12dp" />
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/inputReviewed" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/ocr_reviewed_hint" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp" app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/editReviewed" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="top|start" android:inputType="textMultiLine|textCapSentences" android:minLines="4" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardOcrTools" style="@style/Widget.Material3.CardView.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:layout_marginBottom="4dp" android:visibility="gone" app:cardCornerRadius="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ocr_tools_title" />
+                <TextView android:id="@+id/tvOcrToolsHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="0dp" android:visibility="gone" android:text="@string/ocr_tools_hint" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnCompareEnhanced" style="@style/Widget.Material3.Button.TonalButton" app:icon="@drawable/ic_scope_analysis" app:iconGravity="textStart" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ocr_enhanced_button" android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnToggleRawOcr" style="@style/Widget.Material3.Button.OutlinedButton" app:icon="@drawable/ic_scope_scan" app:iconGravity="textStart" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ocr_region_show_raw" android:visibility="gone" />
+                <TextView android:id="@+id/labelOriginal" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ocr_original_label" android:visibility="gone" />
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardOriginal" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone">
+                    <androidx.core.widget.NestedScrollView android:id="@+id/scrollOriginalOcr" android:layout_width="match_parent" android:layout_height="160dp" android:fillViewport="true" android:scrollbars="vertical" android:fadeScrollbars="false">
+                        <TextView android:id="@+id/tvOriginal" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="12dp" android:textIsSelectable="true" />
+                    </androidx.core.widget.NestedScrollView>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnRestoreOriginal" app:icon="@drawable/ic_undo" app:iconGravity="textStart" app:iconPadding="10dp" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ocr_region_restore_action" android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout android:id="@+id/predictionPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+            <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_ui_analyze_title" />
+            <TextView android:id="@+id/tvCataloguePrefillNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:visibility="gone" android:text="@string/prediction_catalogue_prefill" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scope_ui_prediction_notice" android:textAppearance="?attr/textAppearanceBodySmall" android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/checkPredictionReview" android:layout_width="match_parent" android:layout_height="wrap_content" android:saveEnabled="false" android:text="@string/ocr_compact_prediction_confirm" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnPredictNova" android:layout_width="match_parent" android:layout_height="wrap_content" android:enabled="false" android:text="@string/prediction_action" />
+            <TextView android:id="@+id/tvPredictionResult" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" android:textIsSelectable="true" android:text="@string/prediction_idle" android:textAppearance="?attr/textAppearanceBodyMedium" />
+            <FrameLayout android:id="@+id/scopeLivePrediction" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" />
+        </LinearLayout>
+        <TextView android:id="@+id/tvSavedAnalysis" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" android:textIsSelectable="true" />
+        <FrameLayout android:id="@+id/scopeSavedPrediction" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveNote" app:icon="@drawable/ic_save" app:iconGravity="textStart" app:iconPadding="10dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/ocr_save_note" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnCreateProduct" app:icon="@drawable/ic_add" app:iconGravity="textStart" app:iconPadding="10dp" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/scope_ui_create_draft" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDeleteNote" app:icon="@drawable/ic_delete" app:iconGravity="textStart" app:iconPadding="10dp" android:textColor="@color/error_red" app:iconTint="@color/error_red" app:strokeColor="@color/error_red" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/ocr_delete_note" android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

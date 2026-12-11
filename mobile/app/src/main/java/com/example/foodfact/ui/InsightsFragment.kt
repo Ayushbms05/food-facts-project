@@ -20,10 +20,13 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentInsightsBinding.bind(view)
+        CompactInsightsSections.bind(view)
         FixtureInsightsCard.bind(this, view)
         collectFlow(viewModel.stats) { state ->
             binding.tvError.setVisible(state is LoadState.Failed)
             binding.localAnalysisSection.setVisible(state is LoadState.Loaded)
+            binding.insightSummary.setVisible(state is LoadState.Loaded)
+            binding.insightLocalDetails.setVisible(state is LoadState.Loaded)
             when (state) {
                 is LoadState.Loaded -> show(state.data)
                 is LoadState.Failed -> binding.tvError.text = getString(R.string.error_load, state.message)
@@ -37,15 +40,15 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
             row.label.text = label
             row.value.text = value.toString()
         }
-        row(binding.rowTotal, getString(R.string.insights_total_scans), stats.totalScans)
+        binding.insightScans.text = stats.totalScans.toString()
         row(binding.rowUnique, getString(R.string.insights_unique_gtins), stats.uniqueGtins)
         row(binding.rowRecent, getString(R.string.insights_recent_scans, Stats.RECENT_DAYS), stats.recentScans)
         row(binding.rowCamera, getString(R.string.insights_camera_scans), stats.cameraScans)
         row(binding.rowManual, getString(R.string.insights_manual_scans), stats.manualScans)
-        row(binding.rowNotes, getString(R.string.insights_ocr_notes), stats.ocrNotes)
-        row(binding.rowProducts, getString(R.string.insights_products), stats.products)
+        binding.insightNotes.text = stats.ocrNotes.toString()
+        binding.insightSaved.text = stats.products.toString()
         val local = stats.localAnalyses
-        row(binding.rowFavorites, getString(R.string.local_favorites), local.favorites)
+        binding.insightFavorites.text = local.favorites.toString()
         row(binding.rowAnalyses, getString(R.string.local_valid_analyses), local.total)
         row(binding.rowTextOnly, getString(R.string.local_without_prediction), local.withoutPrediction)
         binding.tvAnalysisEmpty.setVisible(local.total == 0)

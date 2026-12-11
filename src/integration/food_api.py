@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from .api_db_access import api_connection_kwargs
 from .catalogue_lookup import lookup, normalize_barcode
+from .catalogue_search_api import router as catalogue_search_router
 from src.streaming.mobile_event_hooks import start_pilot, stop_pilot, observe
 from src.streaming.mobile_fixture_insights import router as fixture_insights_router
 
@@ -134,3 +135,6 @@ def _predict(payload: PredictionInput, request: Request):
 
 # Development fixture route; disabled by default.
 app.include_router(fixture_insights_router)
+
+# Food Explorer read-only search.
+app.include_router(catalogue_search_router)

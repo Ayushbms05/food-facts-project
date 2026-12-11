@@ -1,42 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-        <include android:id="@+id/fixtureInsightsCard" layout="@layout/view_fixture_insights" />
-        <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_local_heading" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_intro" android:textAppearance="?attr/textAppearanceBodyMedium" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/compact_insight_activity" android:textAppearance="?attr/textAppearanceTitleLarge" android:textStyle="bold" />
         <TextView android:id="@+id/tvError" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/error_red" android:visibility="gone" />
-        <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_scans_section" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="12dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
-            <include android:id="@+id/rowTotal" layout="@layout/view_stat_row" />
-            <include android:id="@+id/rowUnique" layout="@layout/view_stat_row" />
-            <include android:id="@+id/rowRecent" layout="@layout/view_stat_row" />
-            <include android:id="@+id/rowCamera" layout="@layout/view_stat_row" />
-            <include android:id="@+id/rowManual" layout="@layout/view_stat_row" />
-        </LinearLayout>
-        <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_saved_section" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="12dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
-            <include android:id="@+id/rowNotes" layout="@layout/view_stat_row" />
-            <include android:id="@+id/rowProducts" layout="@layout/view_stat_row" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/localAnalysisSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-            <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/local_analysis_title" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/local_analysis_explanation" android:textAppearance="?attr/textAppearanceBodyMedium" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:padding="12dp" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
-                <include android:id="@+id/rowFavorites" layout="@layout/view_stat_row" />
-                <include android:id="@+id/rowAnalyses" layout="@layout/view_stat_row" />
-                <include android:id="@+id/rowTextOnly" layout="@layout/view_stat_row" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/insightSummary" android:visibility="gone" android:layout_marginTop="10dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginBottom="8dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/scope_product_card" android:layout_marginEnd="8dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_placeholder" android:textAppearance="?attr/textAppearanceHeadlineMedium" android:textColor="?attr/colorOnSurface" android:id="@+id/insightScans" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_total_scans" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/scope_product_card">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_placeholder" android:textAppearance="?attr/textAppearanceHeadlineMedium" android:textColor="?attr/colorOnSurface" android:id="@+id/insightNotes" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/compact_insight_notes" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
             </LinearLayout>
-            <TextView android:id="@+id/tvAnalysisEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/local_analysis_empty" android:visibility="gone" />
-            <LinearLayout android:id="@+id/localNovaRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:background="@drawable/scope_product_card" android:padding="14dp" android:layout_marginTop="12dp" android:layout_marginBottom="12dp">
-                <include android:id="@+id/rowNova1" layout="@layout/view_stat_row" />
-                <ProgressBar android:id="@+id/scopeNovaBar1" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
-                <include android:id="@+id/rowNova2" layout="@layout/view_stat_row" />
-                <ProgressBar android:id="@+id/scopeNovaBar2" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
-                <include android:id="@+id/rowNova3" layout="@layout/view_stat_row" />
-                <ProgressBar android:id="@+id/scopeNovaBar3" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
-                <include android:id="@+id/rowNova4" layout="@layout/view_stat_row" />
-                <ProgressBar android:id="@+id/scopeNovaBar4" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginBottom="8dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/scope_product_card" android:layout_marginEnd="8dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_placeholder" android:textAppearance="?attr/textAppearanceHeadlineMedium" android:textColor="?attr/colorOnSurface" android:id="@+id/insightSaved" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_products" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/scope_product_card">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_placeholder" android:textAppearance="?attr/textAppearanceHeadlineMedium" android:textColor="?attr/colorOnSurface" android:id="@+id/insightFavorites" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/local_favorites" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurface" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/scope_product_card" android:layout_marginTop="0dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:id="@+id/insightLocalDetails" android:visibility="gone">
+            <com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/compact_insight_details" android:gravity="start|center_vertical" android:tag="compact_insight_toggle_0" style="@style/Widget.Material3.Button.TextButton" app:icon="@drawable/ic_ui_expand_down" app:iconGravity="end" app:iconTint="?attr/colorOnSurfaceVariant" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:tag="compact_insight_body_0" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingBottom="8dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_intro" android:textAppearance="?attr/textAppearanceBodySmall" />
+                <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_scans_section" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp">
+                    <include android:id="@+id/rowUnique" layout="@layout/view_stat_row" />
+                    <include android:id="@+id/rowRecent" layout="@layout/view_stat_row" />
+                    <include android:id="@+id/rowCamera" layout="@layout/view_stat_row" />
+                    <include android:id="@+id/rowManual" layout="@layout/view_stat_row" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/localAnalysisSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/local_analysis_title" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/local_analysis_explanation" android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp">
+                        <include android:id="@+id/rowAnalyses" layout="@layout/view_stat_row" />
+                        <include android:id="@+id/rowTextOnly" layout="@layout/view_stat_row" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tvAnalysisEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/local_analysis_empty" android:visibility="gone" />
+                    <LinearLayout android:id="@+id/localNovaRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:padding="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp">
+                        <include android:id="@+id/rowNova1" layout="@layout/view_stat_row" />
+                        <ProgressBar android:id="@+id/scopeNovaBar1" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
+                        <include android:id="@+id/rowNova2" layout="@layout/view_stat_row" />
+                        <ProgressBar android:id="@+id/scopeNovaBar2" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
+                        <include android:id="@+id/rowNova3" layout="@layout/view_stat_row" />
+                        <ProgressBar android:id="@+id/scopeNovaBar3" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
+                        <include android:id="@+id/rowNova4" layout="@layout/view_stat_row" />
+                        <ProgressBar android:id="@+id/scopeNovaBar4" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="2dp" android:layout_marginBottom="12dp" android:max="10000" android:progress="0" android:indeterminate="false" android:progressTint="?attr/colorPrimary" android:progressBackgroundTint="?attr/colorOutlineVariant" android:importantForAccessibility="no" style="?android:attr/progressBarStyleHorizontal" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <include android:id="@+id/fixtureInsightsCard" layout="@layout/view_fixture_insights" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" />
     </LinearLayout>
 </ScrollView>

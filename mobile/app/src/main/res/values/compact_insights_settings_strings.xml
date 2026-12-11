@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compact_insight_activity">Your activity</string>
+    <string name="compact_insight_notes">Analyses / notes</string>
+    <string name="compact_insight_details">Activity breakdown</string>
+    <string name="compact_fixture_heading">Development analytics</string>
+    <string name="compact_fixture_refresh">Refresh</string>
+    <string name="compact_settings_appearance">APPEARANCE</string>
+    <string name="compact_settings_application">APPLICATION</string>
+    <string name="compact_settings_about">ABOUT</string>
+</resources>
