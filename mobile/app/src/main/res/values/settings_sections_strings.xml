@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_show">Show</string>
+    <string name="settings_section_hide">Hide</string>
+    <string name="settings_section_show_description">Show %1$s details</string>
+    <string name="settings_section_hide_description">Hide %1$s details</string>
+</resources>

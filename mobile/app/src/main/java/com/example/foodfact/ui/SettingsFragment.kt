@@ -20,6 +20,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentSettingsBinding.bind(view)
         ScopeConnectionSettings.bind(this, binding)
+        MobilePilotSettings.bind(this, binding)
+        SettingsSections.bind(binding.root)
         val checked = when (ScopeTheme.get(requireContext())) {
             AppCompatDelegate.MODE_NIGHT_NO -> R.id.scopeThemeLight
             AppCompatDelegate.MODE_NIGHT_YES -> R.id.scopeThemeDark

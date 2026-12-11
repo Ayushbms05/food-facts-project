@@ -20,6 +20,7 @@ class InsightsFragment : Fragment(R.layout.fragment_insights) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentInsightsBinding.bind(view)
+        FixtureInsightsCard.bind(this, view)
         collectFlow(viewModel.stats) { state ->
             binding.tvError.setVisible(state is LoadState.Failed)
             binding.localAnalysisSection.setVisible(state is LoadState.Loaded)

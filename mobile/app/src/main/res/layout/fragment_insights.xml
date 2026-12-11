@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <include android:id="@+id/fixtureInsightsCard" layout="@layout/view_fixture_insights" />
+        <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/fixture_ui_local_heading" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_intro" android:textAppearance="?attr/textAppearanceBodyMedium" />
         <TextView android:id="@+id/tvError" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/error_red" android:visibility="gone" />
         <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/insights_scans_section" />

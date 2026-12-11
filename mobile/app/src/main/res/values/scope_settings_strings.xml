@@ -6,7 +6,7 @@
     <string name="scope_theme_light">Light</string>
     <string name="scope_theme_dark">Dark</string>
     <string name="scope_settings_privacy">Privacy and connection</string>
-    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. No automatic mobile streaming telemetry is enabled.</string>
+    <string name="scope_settings_privacy_body">Scan history, saved products and ingredient analyses are stored on this device. Barcode searches send the barcode to the configured server; AI requests send reviewed ingredient text and input type only after confirmation. The prediction request does not upload photos or saved notes. Optional research analytics is off by default and is separate from normal serving requests.</string>
     <string name="scope_settings_connection">Development backend</string>
     <string name="scope_settings_connection_body">Product search and AI prediction need the local server. Use the emulator or a trusted private Tailscale HTTPS server. Remote requests require Tailscale and the Mac server to be online. Saved records and comparisons work locally.</string>
     <string name="scope_compare_footer">This comparison describes saved ingredients and recorded processing classifications. It is not a health ranking or allergen check.</string>
@@ -26,4 +26,14 @@
     <string name="scope_connection_timeout">Connection timed out. Check Tailscale and the Mac server.</string>
     <string name="scope_connection_failed">Could not reach the server. Check Tailscale, HTTPS and the Mac server.</string>
     <string name="scope_connection_unexpected">Unexpected health response. Verify the server address.</string>
+    <string name="scope_pilot_title">Research analytics (adult pilot)</string>
+    <string name="scope_pilot_disclosure">Optional research for consenting adult testers only. When enabled, the server may collect lookup and prediction outcomes, confirmed catalogue product codes, NOVA groups, input type and event times. Analytics excludes raw ingredient text, images, device identifiers and location. Ordinary requests still send the barcode or reviewed ingredient text for serving. The pilot uses a 24-hour Kafka retention setting (deletion is not instantaneous); later analytics storage is not enabled yet. Turning off stops new opted-in requests; already submitted events may still arrive. You can use the app without participating. Ask the pilot coordinator about retention and deletion before opting in.</string>
+    <string name="scope_pilot_consent">I am an adult tester, have read the research information and voluntarily consent to this session.</string>
+    <string name="scope_pilot_token_hint">Pilot access token</string>
+    <string name="scope_pilot_enable">Enable for this session</string>
+    <string name="scope_pilot_disable">Disable analytics</string>
+    <string name="scope_pilot_off">Analytics off. Normal app features remain available.</string>
+    <string name="scope_pilot_active">Opt-in active for this server in this app process. Server acceptance has not been verified.</string>
+    <string name="scope_pilot_private_only">Analytics off. A trusted private HTTPS development backend is required.</string>
+    <string name="scope_pilot_invalid">Not enabled. Check the private server, consent and token format.</string>
 </resources>

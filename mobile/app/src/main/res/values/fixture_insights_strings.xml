@@ -1,0 +1,36 @@
+<resources>
+    <string name="fixture_insights_title">Application analytics</string>
+    <string name="fixture_insights_disclosure">Development fixtures only. Not actual mobile activity or food consumption. Prediction completion is not model accuracy.</string>
+    <string name="fixture_insights_refresh">Refresh fixture snapshot</string>
+    <string name="fixture_insights_ready">Select Refresh to load the verified fixture snapshot.</string>
+    <string name="fixture_insights_private">Select the private HTTPS development backend in Settings.</string>
+    <string name="fixture_insights_loading">Loading verified fixture snapshot…</string>
+    <string name="fixture_insights_unavailable">Fixture analytics unavailable. Normal local statistics remain available.</string>
+    <string name="fixture_insights_revision">Verified fixture revision %1$d · five-minute UTC windows</string>
+    <string name="fixture_insights_na">Not available</string>
+    <string name="fixture_insights_requests">Unique requests</string>
+    <string name="fixture_insights_lookup">Catalogue lookup success</string>
+    <string name="fixture_insights_completion">Prediction completion</string>
+    <string name="fixture_insights_ocr">OCR requests</string>
+    <string name="fixture_insights_inputs">Barcode lookups: %1$d · Manual predictions: %2$d · OCR: %3$d</string>
+    <string name="fixture_insights_recorded">Recorded catalogue NOVA: 1: %1$d · 2: %2$d · 3: %3$d · 4: %4$d · Unknown: %5$d</string>
+    <string name="fixture_insights_predicted">Predicted NOVA: 1: %1$d · 2: %2$d · 3: %3$d · 4: %4$d</string>
+    <string name="fixture_ui_request_title">Request distribution</string>
+    <string name="fixture_ui_request_help">Counts of unique application requests. Bars use all requests as the denominator.</string>
+    <string name="fixture_ui_barcode">Barcode lookups</string>
+    <string name="fixture_ui_manual">Manual predictions</string>
+    <string name="fixture_ui_ocr">OCR predictions</string>
+    <string name="fixture_ui_recorded_title">Recorded catalogue NOVA</string>
+    <string name="fixture_ui_recorded_help">Catalogue lookups with a found product, including unknown recorded groups.</string>
+    <string name="fixture_ui_predicted_title">Predicted NOVA</string>
+    <string name="fixture_ui_predicted_help">Successful classification responses only.</string>
+    <string name="fixture_ui_unknown">Unknown</string>
+    <string name="fixture_ui_local_heading">Device-local statistics</string>
+    <string name="fixture_ui_nova1">NOVA 1</string>
+    <string name="fixture_ui_nova2">NOVA 2</string>
+    <string name="fixture_ui_nova3">NOVA 3</string>
+    <string name="fixture_ui_nova4">NOVA 4</string>
+    <string name="fixture_ui_placeholder">—</string>
+    <string name="fixture_ui_refreshing_revision">Refreshing… Showing previous verified revision %1$d.</string>
+    <string name="fixture_ui_stale_revision">Refresh failed. Showing last verified revision %1$d (not current).</string>
+</resources>

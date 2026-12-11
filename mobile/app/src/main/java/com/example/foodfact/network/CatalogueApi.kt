@@ -10,7 +10,7 @@ import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/** Debug catalogue over emulator or approved HTTPS origin; no database credentials, redirects, telemetry or automatic retries. */
+/** Debug catalogue over emulator or approved HTTPS origin; no database credentials, redirects or automatic retries; optional restricted pilot headers. */
 internal object CatalogueApi {
     const val LOCAL_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
     private const val MAX_CHARS = 1_000_000
@@ -40,6 +40,7 @@ internal object CatalogueApi {
             conn.instanceFollowRedirects = false
             conn.useCaches = false
             conn.setRequestProperty("Accept", "application/json")
+            MobilePilot.session.applyTo(conn, base)
             val code = conn.responseCode
             val stream = if (code == 200) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { reader ->
