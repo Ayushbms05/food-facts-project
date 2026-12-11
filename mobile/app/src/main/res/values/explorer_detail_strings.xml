@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_title">Product details</string>
+    <string name="detail_loading">Loading product details…</string>
+    <string name="detail_retry">Try again</string>
+    <string name="detail_invalid">This record cannot be opened. Return to search and choose a valid record.</string>
+    <string name="detail_ambiguous_title">Ambiguous barcode</string>
+    <string name="detail_ambiguous">Multiple catalogue records share this barcode. Details cannot be safely resolved.</string>
+    <string name="detail_origin_changed">The configured private backend is unavailable or has changed. Return to Food Explorer and search again.</string>
+    <string name="detail_not_found">This product is no longer available. Return to search.</string>
+    <string name="detail_timeout">The request timed out. Try again.</string>
+    <string name="detail_database">The catalogue is temporarily unavailable.</string>
+    <string name="detail_connection">Could not reach the configured private backend.</string>
+    <string name="detail_unexpected">The catalogue response could not be verified. No details are displayed.</string>
+    <string name="detail_missing">Not recorded</string>
+    <string name="detail_empty_tags">No tags recorded. This does not establish absence.</string>
+    <string name="detail_invalid_metadata">Source metadata could not be interpreted.</string>
+    <string name="detail_empty_nutrients">No nutrient entries recorded.</string>
+    <string name="detail_unit_missing">(unit not recorded)</string>
+    <string name="detail_nutrient_note">Values are shown on their original source basis. No conversions are applied.</string>
+    <string name="detail_name_missing">Product name not recorded</string>
+    <string name="detail_recorded_nova">Recorded NOVA: %1$s</string>
+    <string name="detail_nova_note">NOVA describes processing, not overall nutritional quality.</string>
+    <string name="detail_ingredients">Ingredients</string>
+    <string name="detail_english_text">Available English ingredient text</string>
+    <string name="explorer_detail_original_ingredients">Original ingredient text</string>
+    <string name="detail_nutrition">Nutrition information</string>
+    <string name="detail_allergens">Allergens and traces</string>
+    <string name="detail_allergen_note">Catalogue tags may be incomplete. Check the product label for allergy information.</string>
+    <string name="detail_additives">Additives</string>
+    <string name="detail_packaging">Quantity and serving size</string>
+    <string name="detail_sources">Catalogue sources</string>
+    <string name="detail_no_comparison">No checked USDA comparison available.</string>
+    <string name="detail_comparison_note">Checked source linkage; not proof of identical formulation.</string>
+    <string name="detail_catalogue_note">Catalogue records may be incomplete or out of date. Check the product label.</string>
+</resources>

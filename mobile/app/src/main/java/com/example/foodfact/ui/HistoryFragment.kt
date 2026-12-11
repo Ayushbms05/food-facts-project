@@ -2,6 +2,13 @@ package com.example.foodfact.ui
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.view.LayoutInflater
+import androidx.appcompat.widget.PopupMenu
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.example.foodfact.databinding.ItemHistoryCompactBinding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -25,22 +32,22 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
     private val binding get() = _binding!!
     private val viewModel: HistoryViewModel by viewModels()
 
-    private lateinit var adapter: RecordAdapter
+    private lateinit var adapter: CompactHistoryAdapter
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentHistoryBinding.bind(view)
         val nav = findNavController()
 
-        adapter = RecordAdapter(
-            onOpen = { id ->
-                if (viewModel.showNotes.value) nav.navigate(R.id.ocrFragment, stringArgs("noteId" to id))
-                else nav.navigate(R.id.scanDetailFragment, stringArgs("scanId" to id))
+        adapter = CompactHistoryAdapter(
+            onOpen = { row ->
+                if (row.isNote) nav.navigate(R.id.ocrFragment, stringArgs("noteId" to row.id))
+                else nav.navigate(R.id.scanDetailFragment, stringArgs("scanId" to row.id))
             },
-            onDelete = { id ->
-                if (viewModel.showNotes.value) {
-                    confirmDialog(R.string.delete_note_title, R.string.delete_note_message, R.string.delete) { viewModel.deleteNote(id) }
+            onDelete = { row ->
+                if (row.isNote) {
+                    confirmDialog(R.string.delete_note_title, R.string.delete_note_message, R.string.delete) { viewModel.deleteNote(row.id) }
                 } else {
-                    confirmDialog(R.string.delete_scan_title, R.string.delete_scan_message, R.string.delete) { viewModel.deleteScan(id) }
+                    confirmDialog(R.string.delete_scan_title, R.string.delete_scan_message, R.string.delete) { viewModel.deleteScan(row.id) }
                 }
             }
         )
@@ -64,11 +71,12 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         val showNotes = viewModel.showNotes.value
         binding.btnNewNote.setVisible(showNotes)
 
-        val state: LoadState<List<RecordRow>> = if (showNotes) {
+        val state: LoadState<List<CompactHistoryRow>> = if (showNotes) {
             when (val s = viewModel.notes.value) {
                 is LoadState.Loaded -> LoadState.Loaded(s.data.map { note ->
-                    RecordRow(
+                    CompactHistoryRow(
                         id = note.id,
+                        isNote = true,
                         title = note.reviewedText.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: getString(R.string.note_empty_title),
                         subtitle = SavedAnalysis.from(note)?.let { analysis ->
                             getString(R.string.history_analysis_summary, analysis.nova, analysis.confidence,
@@ -83,11 +91,12 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         } else {
             when (val s = viewModel.scans.value) {
                 is LoadState.Loaded -> LoadState.Loaded(s.data.map { scan ->
-                    RecordRow(
+                    CompactHistoryRow(
                         id = scan.id,
+                        isNote = false,
                         title = scan.gtin14,
-                        subtitle = getString(R.string.scan_row_subtitle, scan.originalBarcode, getString(entryMethodLabel(scan.entryMethod))),
-                        caption = formatDateTime(scan.scannedAt)
+                        subtitle = getString(R.string.scope_history_scan_meta, getString(entryMethodLabel(scan.entryMethod)), formatDateTime(scan.scannedAt)),
+                        caption = if (scan.originalBarcode == scan.gtin14) "" else getString(R.string.scope_history_original, scan.originalBarcode)
                     )
                 })
                 is LoadState.Failed -> s
@@ -96,11 +105,16 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         }
 
         binding.progress.setVisible(state is LoadState.Loading)
+        binding.tvRecordCount.setVisible(state is LoadState.Loaded)
         when (state) {
             is LoadState.Loaded -> {
                 adapter.submitList(state.data)
+                binding.tvRecordCount.text = resources.getQuantityString(
+                    if (showNotes) R.plurals.scope_library_analyses_count else R.plurals.scope_library_scans_count,
+                    state.data.size, state.data.size
+                )
                 binding.tvMessage.setVisible(state.data.isEmpty())
-                binding.tvMessage.text = getString(if (showNotes) R.string.history_empty_notes else R.string.history_empty_scans)
+                binding.tvMessage.text = getString(if (showNotes) R.string.scope_library_empty_analyses else R.string.scope_library_empty_scans)
             }
             is LoadState.Failed -> {
                 adapter.submitList(emptyList())
@@ -118,5 +132,47 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         binding.list.adapter = null      // detach the adapter so it does not keep the old views
         _binding = null
         super.onDestroyView()
+    }
+}
+
+/** History-only row: keep record type with the ID so delayed list updates cannot target the other tab. */
+private data class CompactHistoryRow(
+    val id: String,
+    val isNote: Boolean,
+    val title: String,
+    val subtitle: String,
+    val caption: String
+)
+
+private class CompactHistoryAdapter(
+    private val onOpen: (CompactHistoryRow) -> Unit,
+    private val onDelete: (CompactHistoryRow) -> Unit
+) : ListAdapter<CompactHistoryRow, CompactHistoryAdapter.Holder>(object : DiffUtil.ItemCallback<CompactHistoryRow>() {
+    override fun areItemsTheSame(oldItem: CompactHistoryRow, newItem: CompactHistoryRow): Boolean =
+        oldItem.id == newItem.id && oldItem.isNote == newItem.isNote
+    override fun areContentsTheSame(oldItem: CompactHistoryRow, newItem: CompactHistoryRow): Boolean = oldItem == newItem
+}) {
+    class Holder(val binding: ItemHistoryCompactBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
+        Holder(ItemHistoryCompactBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val row = getItem(position)
+        val b = holder.binding
+        b.historyIcon.setImageResource(if (row.isNote) R.drawable.ic_scope_analysis else R.drawable.ic_scope_scan)
+        b.historyTitle.text = row.title
+        b.historySubtitle.text = row.subtitle
+        b.historyCaption.text = row.caption
+        b.historyCaption.visibility = if (row.caption.isBlank()) View.GONE else View.VISIBLE
+        b.historyOpen.setOnClickListener { onOpen(row) }
+        b.historyMore.contentDescription = b.root.context.getString(R.string.scope_history_more_for, row.title)
+        b.historyMore.setOnClickListener { anchor ->
+            PopupMenu(anchor.context, anchor).apply {
+                menu.add(R.string.delete)
+                setOnMenuItemClickListener { onDelete(row); true }
+                show()
+            }
+        }
     }
 }

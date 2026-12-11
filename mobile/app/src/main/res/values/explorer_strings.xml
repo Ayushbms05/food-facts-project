@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explorer_title">Food Explorer</string>
+    <string name="explorer_home_hint">Search the catalogue by product name or brand.</string>
+    <string name="explorer_intro">Explore catalogue records by name or brand. Recorded NOVA describes processing, not overall nutritional quality.</string>
+    <string name="explorer_hint">Search products or brands</string>
+    <string name="explorer_search">Search</string>
+    <string name="explorer_show_filters">Filters</string>
+    <string name="explorer_hide_filters">Close filters</string>
+    <string name="explorer_scope_label">Search in</string>
+    <string name="explorer_nova_label">Recorded NOVA group</string>
+    <string name="explorer_india_filter">India-tagged records only</string>
+    <string name="explorer_india">India-tagged</string>
+    <string name="explorer_more">Load more products</string>
+    <string name="explorer_prompt">Search for a product or brand.</string>
+    <string name="explorer_private_backend">Connect the private backend in Settings.</string>
+    <string name="explorer_loading">Searching catalogue…</string>
+    <string name="explorer_invalid">Use 3–80 characters, with 3 consecutive letters or digits.</string>
+    <string name="explorer_timeout">Search timed out. Try a more specific term.</string>
+    <string name="explorer_database">Catalogue temporarily unavailable. Try again.</string>
+    <string name="explorer_connection">Cannot reach server. Check the private connection.</string>
+    <string name="explorer_unexpected">Could not verify results. Try again.</string>
+    <string name="explorer_empty">No matches. Try another search.</string>
+    <string name="explorer_loaded">%1$d records loaded</string>
+    <string name="explorer_cap">500 records loaded. Narrow your search.</string>
+    <string name="explorer_unknown_name">Unnamed product</string>
+    <string name="explorer_unknown_brand">Brand not recorded</string>
+    <string name="explorer_unknown_nova">Recorded NOVA unknown</string>
+    <string name="explorer_nova_value">Recorded NOVA %1$d</string>
+    <string name="explorer_conflict">Ambiguous barcode</string>
+    <string name="explorer_summary">%1$s\nBarcode: %2$s\n%3$s\n\nCatalogue summary only. Full detail retrieval is not yet implemented.</string>
+    <string-array name="explorer_scopes"><item>All</item><item>Name</item><item>Brand</item></string-array>
+    <string-array name="explorer_nova_options"><item>All groups</item><item>NOVA 1</item><item>NOVA 2</item><item>NOVA 3</item><item>NOVA 4</item></string-array>
+    <string name="refine_data_use">Data use</string>
+    <string name="refine_data_use_body">Catalogue lookups send barcodes or search terms and filters to the configured server. AI analysis sends reviewed ingredient text. OCR photos stay on the device. Food Explorer does not save search history or collect research search analytics.</string>
+    <string name="refine_explore_accessibility">Food Explorer. Search by product or brand.</string>
+    <string name="refine_explore_hint">Search products and brands</string>
+    <string name="refine_activity">Your activity</string>
+    <string name="refine_explorer_info_title">About search and NOVA</string>
+    <string name="refine_explorer_info_body">Recorded NOVA describes processing, not overall nutritional quality. India-tagged means source catalogue tagging, not country of manufacture. Your search text and filters go to the configured server. Search history is not saved by Food Explorer and search requests are not collected for research analytics.</string>
+    <string name="refine_filter_count">%1$s · %2$d</string>
+    <string name="refine_results_end">%1$d records · End of results</string>
+</resources>

@@ -3,6 +3,7 @@ package com.example.foodfact.ui
 import android.view.View
 import android.widget.TextView
 import com.example.foodfact.R
+import com.google.android.material.button.MaterialButton
 
 /** Presentation only. Original Settings listeners and visibility gates remain in place. */
 internal object SettingsSections {
@@ -14,7 +15,13 @@ internal object SettingsSections {
             fun render(expanded: Boolean) {
                 body.visibility = if (expanded) View.VISIBLE else View.GONE
                 val label = if (expanded) R.string.settings_section_hide else R.string.settings_section_show
-                toggle.setText(label)
+                if (index == 2) {
+                    toggle.setText(label)
+                } else {
+                    (toggle as MaterialButton).setIconResource(
+                        if (expanded) R.drawable.ic_ui_expand_up else R.drawable.ic_ui_expand_down
+                    )
+                }
                 toggle.contentDescription = root.context.getString(
                     if (expanded) R.string.settings_section_hide_description else R.string.settings_section_show_description,
                     title.text
@@ -22,6 +29,9 @@ internal object SettingsSections {
             }
             render(false)
             toggle.setOnClickListener { render(body.visibility != View.VISIBLE) }
+            if (index != 2) {
+                title.setOnClickListener { render(body.visibility != View.VISIBLE) }
+            }
         }
     }
 }

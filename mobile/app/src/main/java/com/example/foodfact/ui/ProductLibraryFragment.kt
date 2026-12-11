@@ -55,23 +55,39 @@ class ProductLibraryFragment : Fragment(R.layout.fragment_product_library) {
 
         collectFlow(viewModel.ui) { state ->
             binding.progress.setVisible(state is LoadState.Loading)
+            binding.tvLibraryCount.setVisible(state is LoadState.Loaded)
+            if (state !is LoadState.Loaded) {
+                selectedIds = emptyList()
+                binding.btnCompare.isEnabled = false
+                binding.btnCompare.text = getString(R.string.library_compare_count, 0)
+                binding.tvCompareHint.text = getString(R.string.scope_library_select_hint)
+            }
             when (state) {
                 is LoadState.Loaded -> {
                     selectedIds = state.data.selectedIds
                     adapter.submitList(state.data.rows)
+                    binding.tvLibraryCount.text = getString(R.string.scope_library_count, state.data.rows.size, state.data.totalProducts)
                     binding.tvMessage.setVisible(state.data.rows.isEmpty())
                     binding.tvMessage.text = getString(
-                        if (state.data.totalProducts == 0) R.string.library_empty else R.string.library_no_match
+                        if (state.data.totalProducts == 0) R.string.scope_library_empty_products else R.string.library_no_match
                     )
                     binding.btnCompare.isEnabled = selectedIds.size == 2
                     binding.btnCompare.text = getString(R.string.library_compare_count, selectedIds.size)
+                    binding.tvCompareHint.text = getString(when (selectedIds.size) {
+                        0 -> R.string.scope_library_select_hint
+                        1 -> R.string.scope_library_select_one
+                        else -> R.string.scope_library_select_ready
+                    })
                 }
                 is LoadState.Failed -> {
                     adapter.submitList(emptyList())
                     binding.tvMessage.setVisible(true)
                     binding.tvMessage.text = getString(R.string.error_load, state.message)
                 }
-                LoadState.Loading -> binding.tvMessage.setVisible(false)
+                LoadState.Loading -> {
+                    adapter.submitList(emptyList())
+                    binding.tvMessage.setVisible(false)
+                }
             }
         }
         collectEvents(viewModel.events)

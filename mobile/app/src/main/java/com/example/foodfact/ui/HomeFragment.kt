@@ -7,11 +7,11 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.foodfact.R
 import com.example.foodfact.databinding.FragmentHomeBinding
-import com.example.foodfact.databinding.ViewDashboardCardBinding
 import com.example.foodfact.util.LoadState
 import com.example.foodfact.util.collectFlow
 import com.example.foodfact.util.navigateToTab
 import com.example.foodfact.util.setVisible
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** Home: real counts from Room and shortcuts to the main features. */
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -22,19 +22,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentHomeBinding.bind(view)
         val nav = findNavController()
-        // Each tile = icon + title + hint + what happens on tap.
-        setUpTile(binding.cardScan, R.drawable.ic_scope_scan, R.string.home_scan, R.string.home_scan_hint) {
-            nav.navigateToTab(R.id.scanFragment)
+        binding.btnExplorer.setOnClickListener { nav.navigate(R.id.foodExplorerFragment) }
+        binding.homeDataUse.setOnClickListener {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.refine_data_use)
+                .setMessage(R.string.refine_data_use_body)
+                .setPositiveButton(android.R.string.ok, null).show()
         }
-        setUpTile(binding.cardOcr, R.drawable.ic_scope_analysis, R.string.home_ocr, R.string.home_ocr_hint) {
-            nav.navigate(R.id.ocrFragment)
+        // A fresh Home view starts at the top, without focusing a lower card.
+        if (savedInstanceState == null) {
+            binding.root.requestFocus()
+            binding.root.post {
+                if (_binding?.root === view) binding.root.scrollTo(0, 0)
+            }
         }
-        setUpTile(binding.cardProducts, R.drawable.ic_scope_bookmark, R.string.home_products, R.string.home_products_hint) {
-            nav.navigate(R.id.libraryFragment)
-        }
-        setUpTile(binding.cardHistory, R.drawable.ic_scope_history, R.string.home_history, R.string.home_history_hint) {
-            nav.navigateToTab(R.id.historyFragment)
-        }
+        binding.cardScan.setOnClickListener { nav.navigateToTab(R.id.scanFragment) }
+        binding.cardOcr.setOnClickListener { nav.navigate(R.id.ocrFragment) }
+        binding.cardProducts.setOnClickListener { nav.navigate(R.id.libraryFragment) }
 
         collectFlow(viewModel.stats) { state ->
             binding.tvError.setVisible(state is LoadState.Failed)
@@ -48,13 +52,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 LoadState.Loading -> Unit
             }
         }
-    }
-
-    private fun setUpTile(tile: ViewDashboardCardBinding, iconRes: Int, titleRes: Int, hintRes: Int, onClick: () -> Unit) {
-        tile.icon.setImageResource(iconRes)
-        tile.tvTitle.setText(titleRes)
-        tile.tvSubtitle.setText(hintRes)
-        tile.root.setOnClickListener { onClick() }
     }
 
     override fun onDestroyView() {

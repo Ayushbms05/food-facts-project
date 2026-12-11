@@ -42,6 +42,9 @@ class ScanFragment : Fragment(R.layout.fragment_scan) {
             localNetworkPermission.launch(CatalogueApi.LOCAL_PERMISSION)
         }
 
+        binding.btnScanExplorer.setOnClickListener {
+            findNavController().navigate(R.id.foodExplorerFragment)
+        }
         binding.btnCamera.setOnClickListener { startCameraScan() }
         binding.btnSaveBarcode.setOnClickListener { submitTypedBarcode() }
         if (cataloguePanel?.isEnabled == true) binding.btnSaveBarcode.setText(R.string.catalogue_search)

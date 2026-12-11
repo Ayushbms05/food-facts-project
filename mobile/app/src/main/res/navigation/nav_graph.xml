@@ -19,6 +19,14 @@
         android:label="@string/title_settings" tools:layout="@layout/fragment_settings" />
 
     <!-- Secondary screens (toolbar shows a Back arrow) -->
+    <fragment android:id="@+id/foodExplorerFragment" android:name="com.example.foodfact.ui.FoodExplorerFragment"
+        android:label="@string/explorer_title" tools:layout="@layout/fragment_food_explorer" />
+    <fragment android:id="@+id/explorerDetailFragment" android:name="com.example.foodfact.ui.ExplorerDetailFragment"
+        android:label="@string/detail_title" tools:layout="@layout/fragment_explorer_detail">
+        <argument android:name="recordId" app:argType="long" />
+        <argument android:name="gtin14" app:argType="string" />
+        <argument android:name="detailOrigin" app:argType="string" />
+    </fragment>
     <fragment android:id="@+id/scanDetailFragment" android:name="com.example.foodfact.ui.ScanDetailFragment"
         android:label="@string/title_scan_detail" tools:layout="@layout/fragment_scan_detail">
         <argument android:name="scanId" app:argType="string" />
