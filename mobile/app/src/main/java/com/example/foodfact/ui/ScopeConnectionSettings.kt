@@ -42,6 +42,7 @@ internal object ScopeConnectionSettings {
             } else if (ScopeEndpoint.select(context, base)) {
                 binding.scopeRemoteAddress.error = null
                 showCurrent()
+                MobilePilotSettings.serverChanged(fragment, binding)
                 binding.scopeConnectionStatus.setText(R.string.scope_connection_not_tested)
             } else binding.scopeConnectionStatus.setText(R.string.scope_connection_save_failed)
         }
@@ -49,6 +50,7 @@ internal object ScopeConnectionSettings {
             if (ScopeEndpoint.select(context, ScopeOrigin.EMULATOR)) {
                 binding.scopeRemoteAddress.error = null
                 showCurrent()
+                MobilePilotSettings.serverChanged(fragment, binding)
                 binding.scopeConnectionStatus.setText(R.string.scope_connection_not_tested)
             } else binding.scopeConnectionStatus.setText(R.string.scope_connection_save_failed)
         }

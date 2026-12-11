@@ -10,7 +10,7 @@ import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/** Explicit debug inference over emulator or approved HTTPS origin. No photos, telemetry, automatic retry or raw-text logging. */
+/** Explicit debug inference over emulator or approved HTTPS origin. No photos, automatic retry or raw-text logging; optional restricted pilot headers. */
 internal object PredictionApi {
     sealed interface Result {
         data class Predicted(val nova: Int, val confidence: Double, val scores: List<Double>) : Result
@@ -33,6 +33,7 @@ internal object PredictionApi {
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.setRequestProperty("Accept", "application/json")
+            MobilePilot.session.applyTo(conn, base)
             val payload = JSONObject().put("ingredient_text", text).put("source", source)
                 .put("reviewed", reviewed).toString().toByteArray(Charsets.UTF_8)
             conn.setFixedLengthStreamingMode(payload.size)

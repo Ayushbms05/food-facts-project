@@ -98,6 +98,26 @@ def health(base):
     value=fetch(base,'/health')
     require(value.get('status')=='ok' and value.get('database')=='ready','Catalogue not ready')
 
+def fixture_ready(base):
+    obj=fetch(base,'/insights/fixture')
+    require(obj.get('status')=='ok' and obj.get('schema_version')==1 and
+            obj.get('data_source')=='development_fixture' and
+            isinstance(obj.get('topic'),str) and
+            re.fullmatch(r'food-mobile-test-p22a-[0-9a-f]{12}',obj['topic']) is not None and
+            type(obj.get('revision')) is int and obj['revision']>0 and
+            obj.get('window_minutes')==5 and isinstance(obj.get('totals'),dict),
+            'Verified development fixture Insights not ready')
+    return True
+
+
+def demo_env():
+    env=os.environ.copy()
+    env.pop('FOOD_MOBILE_PILOT_TOKEN',None)
+    env['FOOD_MOBILE_ANALYTICS_ENABLED']='0'
+    env['FOOD_FIXTURE_INSIGHTS_ENABLED']='1'
+    return env
+
+
 def probe(base):
     health(base)
     obj=fetch(base,'/products/00000105000011')
@@ -216,10 +236,14 @@ def launch():
             say('PASS: PostgreSQL healthy')
             if stop_requested(token):raise InterruptedError('Stop requested')
             awake=subprocess.Popen(['/usr/bin/caffeinate','-i','-w',str(os.getpid())],cwd=ROOT,start_new_session=True)
-            api=subprocess.Popen([str(PYTHON),'-m','src.integration.local_demo','api'],cwd=ROOT,start_new_session=True)
+            api=subprocess.Popen([str(PYTHON),'-m','uvicorn','src.integration.food_api:app',
+                                  '--host','127.0.0.1','--port','8000','--no-access-log'],
+                                 cwd=ROOT,start_new_session=True,env=demo_env())
             def local_ready():health(LOCAL);return True
             wait_for(local_ready,token,180,'FastAPI readiness',(api,))
             say('PASS: local API and catalogue ready')
+            wait_for(lambda:fixture_ready(LOCAL),token,60,'Local fixture Insights readiness',(api,))
+            say('PASS: local fixture Insights ready; research analytics disabled')
             require(empty_config(config()),'Serve configuration changed during startup. Refusing to overwrite.')
             # No --bg: lifecycle belongs to this child process and not a persistent global proxy.
             serve=subprocess.Popen([cli(),'serve','8000'],cwd=ROOT,start_new_session=True)
@@ -227,6 +251,8 @@ def launch():
             def remote_ready():health(origin);return True
             wait_for(remote_ready,token,90,'HTTPS readiness',(api,serve))
             probe(origin)
+            wait_for(lambda:fixture_ready(origin),token,60,'Private HTTPS fixture Insights readiness',(api,serve))
+            say('PASS: private HTTPS fixture Insights ready')
             require(own_serve_config(config(),host),'Serve configuration changed during verification.')
             say('\nREADY: IngrediScope demonstration')
             say('Server:',origin)
@@ -275,7 +301,9 @@ def status():
     # Read-only: never auto-start anything from status.
     failed=False
     for name,fn in [('PostgreSQL',check_database),
-                    ('Local API',lambda:health(LOCAL)),('Private HTTPS',lambda: check_private())]:
+                    ('Local API',lambda:health(LOCAL)),
+                    ('Local fixture Insights',lambda:fixture_ready(LOCAL)),
+                    ('Private HTTPS',lambda: check_private())]:
         try:fn();say('PASS:',name)
         except (OSError,ValueError,DemoError,subprocess.SubprocessError) as exc:
             failed=True;say('NOT READY:',name,str(exc))
@@ -289,6 +317,7 @@ def check_private():
     host=tailnet_host()
     require(own_serve_config(config(),host),'Expected single private foreground demo proxy; inspect tailscale serve status.')
     health('https://'+host)
+    fixture_ready('https://'+host)
     say('Server: https://'+host)
 
 def self_test():
@@ -312,6 +341,27 @@ def self_test():
         try:health(LOCAL)
         except DemoError:pass
         else:raise AssertionError('Bad health accepted')
+    sample={'status':'ok','schema_version':1,'data_source':'development_fixture',
+            'topic':'food-mobile-test-p22a-0123456789ab','revision':2,
+            'window_minutes':5,'totals':{'requests':4}}
+    with patch(__name__+'.fetch',return_value=sample) as fake_fetch:
+        assert fixture_ready(LOCAL)
+        fake_fetch.assert_called_once_with(LOCAL,'/insights/fixture')
+    for bad in (dict(sample,data_source='live'),dict(sample,topic='food-mobile-serving-v2'),
+                dict(sample,revision=0),{'status':'fixture_disabled'}):
+        with patch(__name__+'.fetch',return_value=bad):
+            try: fixture_ready(LOCAL)
+            except DemoError: pass
+            else: raise AssertionError('Invalid fixture response accepted')
+    with patch.dict(os.environ,{'FOOD_MOBILE_ANALYTICS_ENABLED':'1',
+                               'FOOD_FIXTURE_INSIGHTS_ENABLED':'0',
+                               'FOOD_MOBILE_PILOT_TOKEN':'mock-only'},clear=False):
+        env=demo_env()
+        assert env['FOOD_MOBILE_ANALYTICS_ENABLED']=='0'
+        assert env['FOOD_FIXTURE_INSIGHTS_ENABLED']=='1'
+        assert 'FOOD_MOBILE_PILOT_TOKEN' not in env
+        assert os.environ['FOOD_MOBILE_ANALYTICS_ENABLED']=='1'
+    say('PASS: fixture readiness and isolated child environment; real analytics forced off')
     child=Mock();child.poll.return_value=None
     stop_child(child,'mock process');child.send_signal.assert_called_once_with(signal.SIGINT)
     say('PASS: private-proxy configuration, public/foreign proxy rejection, health/model fixtures and child shutdown; no live services contacted.')

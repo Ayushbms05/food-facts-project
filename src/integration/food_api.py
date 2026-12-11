@@ -14,6 +14,8 @@ from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from .api_db_access import api_connection_kwargs
 from .catalogue_lookup import lookup, normalize_barcode
+from src.streaming.mobile_event_hooks import start_pilot, stop_pilot, observe
+from src.streaming.mobile_fixture_insights import router as fixture_insights_router
 
 log = logging.getLogger(__name__)
 HTTP_CODES = {'found': 200, 'invalid_barcode': 400, 'not_found': 404, 'ambiguous': 409}
@@ -23,6 +25,7 @@ HTTP_CODES = {'found': 200, 'invalid_barcode': 400, 'not_found': 404, 'ambiguous
 async def lifespan(app):
     pool = ConnectionPool(kwargs=api_connection_kwargs(), min_size=1, max_size=4,
                           timeout=5, open=False, name='food-api')
+    app.state.mobile_analytics = None
     try:
         pool.open(wait=True, timeout=15)
         app.state.pool = pool
@@ -33,8 +36,11 @@ async def lifespan(app):
         except Exception as exc:
             # Keep verified barcode lookup available if the model cannot load.
             log.error('NOVA model unavailable: %s', type(exc).__name__)
+        app.state.mobile_analytics = start_pilot()
         yield
     finally:
+        stop_pilot(app.state.mobile_analytics)
+        app.state.mobile_analytics = None
         app.state.nova = None
         pool.close()
 
@@ -69,11 +75,14 @@ def product(barcode: str, request: Request):
                 result = lookup(conn, barcode)
         except (psycopg.Error, PoolTimeout) as exc:
             log.warning('Lookup database failure: %s', type(exc).__name__)
+            observe(request, 'lookup', {'status': 'database_unavailable'})
             return unavailable()
         except RuntimeError:
             log.error('Catalogue consistency check failed')
             return JSONResponse(status_code=500, content={'status':'catalogue_inconsistent'})
-    return JSONResponse(status_code=HTTP_CODES[result['status']], content=jsonable_encoder(result))
+    response = JSONResponse(status_code=HTTP_CODES[result['status']], content=jsonable_encoder(result))
+    observe(request, 'lookup', result)
+    return response
 
 
 class PredictionInput(BaseModel):
@@ -92,6 +101,12 @@ async def validation_error(request, exc):
 @app.post('/predict', responses={400: {'description': 'Invalid ingredient text or text needing correction'},
                                 503: {'description': 'Model unavailable'}})
 def predict(payload: PredictionInput, request: Request):
+    result = _predict(payload, request)
+    observe(request, 'prediction', result, payload.source)
+    return result
+
+
+def _predict(payload: PredictionInput, request: Request):
     try:
         quality = assess_ingredients(payload.ingredient_text, payload.source, payload.reviewed)
         if quality['decision'] != 'accept':
@@ -116,3 +131,6 @@ def predict(payload: PredictionInput, request: Request):
     except Exception as exc:
         log.error('NOVA prediction failed: %s', type(exc).__name__)
         return JSONResponse(status_code=503, content={'status': 'model_unavailable'})
+
+# Development fixture route; disabled by default.
+app.include_router(fixture_insights_router)
