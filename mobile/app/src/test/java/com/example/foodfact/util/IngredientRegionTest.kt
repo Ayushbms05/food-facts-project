@@ -4,6 +4,6 @@ import org.junit.Test
 
 class IngredientRegionTest {
     @Test fun spatialCases() {
-        check(IngredientRegionCases.run() == 13)
+        check(IngredientRegionCases.run() == 14)
     }
 }

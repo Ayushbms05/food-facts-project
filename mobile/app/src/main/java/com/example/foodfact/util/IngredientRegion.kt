@@ -15,9 +15,9 @@ internal object IngredientRegion {
         val height get() = b-t
         val cy get() = (t+b)/2
     }
-    private val heading = Regex("^ingredients?\\s*[:：-]\\s*(.*)$", RegexOption.IGNORE_CASE)
+    private val heading = Regex("^ingredients?(?:\\s*\\([^)]*\\))?\\s*[:：-]\\s*(.*)$", RegexOption.IGNORE_CASE)
     private val headingOnly = Regex("^ingredients?$", RegexOption.IGNORE_CASE)
-    private val endHeading = Regex("^(?:storage(?: information| instructions| conditions)?|nutritional? information|nutrition facts|nutrition table|manufacturer details|manufactured by|packed by|marketed by|allergen(?: information| advice| declaration| warning)?|directions for use|preparation instructions|best before|net weight)(?:\\s*[:：-].*|\\s*)$", RegexOption.IGNORE_CASE)
+    private val endHeading = Regex("^(?:storage(?: information| instructions| conditions)?|nutritional? information|nutrition facts|nutrition table|manufacturer details|manufactured by|packed by|marketed by|allergen(?: information| advice| declaration| warning)?|directions for use|preparation instructions|best before|net weight|trademarks?\\s+are\\s+owned\\s+by(?:\\s+or\\s+licensed\\s+to)?)(?:\\s*[:：-].*|\\s*)$", RegexOption.IGNORE_CASE)
     private fun start(text: String): String? = when {
         headingOnly.matches(text) -> ""
         else -> heading.matchEntire(text)?.groupValues?.get(1)
