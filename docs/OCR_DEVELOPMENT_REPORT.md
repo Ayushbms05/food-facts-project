@@ -16,7 +16,7 @@ Reference (line breaks/spacing normalized for evaluation):
 
 > Gram Flour (34%), Rice Flour (24%), Urad Flour, Tapioca Flour, Peanuts, Curry Leaves, Refined Palmolein oil, Puffed Rice, Red Chilli, Ajwain, Jeera, Garam Masala, Turmeric, Salt.
 >
-> *Garam masala: House blend of coriander seeds, cumin, mace, fennel, cloves, cardamom, nutmeg, Bay leaf, black pepper.
+> \*Garam masala: House blend of coriander seeds, cumin, mace, fennel, cloves, cardamom, nutmeg, Bay leaf, black pepper.
 
 The OCR misreads `Gram` as `iam` and `masala` as `másala`, and places the ingredient heading after nutrition text. The footnote is ingredient information and must be preserved. A simple substring from the heading in flattened text is not reliable.
 
@@ -33,16 +33,16 @@ Run from the repository root:
 
 The standard-library scorer uses Levenshtein edit distance / reference length. Unicode NFKC, casefolding and whitespace collapse are used for both metrics; CER includes punctuation/spaces, WER tokenizes Unicode letters/numbers and excludes punctuation. Diacritics are retained; this metric is not strict case-sensitive transcription accuracy. Rates may exceed 100% with insertions. Empty predictions count as failures (100% deletion error), empty references are rejected. Raw full-label and manually selected lines 4–8 are compared with the same ingredient reference. Manual selection is an oracle diagnostic only, not an automatic algorithm or fair held-out result.
 
-| Measure | Raw full label | Manual span |
-|---|---:|---:|
-| Reference characters | 296 | 296 |
-| Output characters | 1216 | 295 |
-| Character edits | 921 | 3 |
-| CER (%) | 311.15 | 1.01 |
-| Reference word tokens | 43 | 43 |
-| Output word tokens | 212 | 43 |
-| Word edits | 171 | 2 |
-| WER (%) | 397.67 | 4.65 |
+| Measure               | Raw full label | Manual span |
+| --------------------- | -------------: | ----------: |
+| Reference characters  |            296 |         296 |
+| Output characters     |           1216 |         295 |
+| Character edits       |            921 |           3 |
+| CER (%)               |         311.15 |        1.01 |
+| Reference word tokens |             43 |          43 |
+| Output word tokens    |            212 |          43 |
+| Word edits            |            171 |           2 |
+| WER (%)               |         397.67 |        4.65 |
 
 Finding: on this one case, spatial section extraction is the dominant problem. Word counts do not measure exact irrelevant word inclusion; edits also reflect substitutions and order. No claim about general OCR performance. Offline scorer tests passed for edit distance, normalization, empty output, insertion errors, fixture, dataset evaluation and overwrite protection. No fresh Android build or device OCR run occurred in authoring environment.
 
@@ -54,12 +54,19 @@ Start with 10 distinct products, then expand toward 50 varied images; assign all
 
 ## 5. Next increments
 
-I12.5b: inspect actual recognizer and ViewModel source; preserve geometry, find ingredient headings and neighboring lines by position, account for skew and separate footnotes, stop at other section boundaries, provide conservative fallback when ambiguous. Keep raw text for review and do not automatically predict from uncertain/incomplete text. I12.5c: crop/retry and preprocessing; I12.5d: controlled recognition-engine comparison (e.g. PaddleOCR); I12.5e: consider a lightweight trained ingredient-region detector only if evidence supports it; then Android integration and evaluation. Existing DistilBERT remains unchanged. No uploads of food images to backend are introduced by this increment.
+I12.5b–I12.5d established the Android OCR workflow using pretrained Google ML Kit Latin recognition, geometry-based ingredient-region selection, focused second-pass OCR, conservative candidate comparison and explicit user review.
+
+I12.5e: qualified ingredient-heading localisation improvements, including support for headings with parenthesised qualifiers and improved recognition of trademark statements as section boundaries. The change was validated through JVM regression tests, a successful Android Gradle build and real-device testing.
+
+The next development priority is to expand the paired multi-product OCR benchmark with independently transcribed references and unchanged OCR candidates. Include different packaging layouts, curved labels, lighting conditions, small print and multilingual cases as future scope.
+
+A separate trained ingredient-region detector or alternative OCR engine should only be considered if further benchmark evidence demonstrates that the current deterministic geometry-based approach is insufficient.
+
+Existing DistilBERT NOVA inference remains unchanged. No new CNN training, backend changes, BDA changes or food-image uploads are introduced by I12.5e.
 
 ## 6. Documentation and Git
 
 Keep `BACKEND_APP_INTEGRATION_REPORT.md` v0.20 and `CLOUD_DEPLOYMENT_REPORT.md` v0.4 unchanged in this increment to avoid conflicts with the pending guarded I12.4 installer. This separate report records I12.5a; cross-reference in the integration report after I12.4 is installed and verified. Installer checks repository root, MADapp, existing Android source root, no symlink targets, no staged targets, and refuses differing existing files; check mode does not write. No automatic Git commit or push. Benchmark implementation prepared; local install and evaluation pending user execution.
-
 
 ## 7. I12.5a local acceptance (3 December 2026)
 
@@ -73,7 +80,6 @@ Pure JVM tests: 13 scenarios passed with `kotlinc` and Java, including a fixture
 
 The actual current OcrRecognizer/OcrViewModel/OcrFragment files could not be inspected in the authoring environment; previous handovers and patches establish architecture but not the exact current recognition call. The installer intentionally adds an isolated module and tests only, without replacing the recognition pipeline. Existing APK behavior is unchanged. Next I12.5b-2: inspect those source files, connect the adapter to the recognition call while preserving original text, use only candidate as editable draft, and provide a visible fallback/crop or retake instruction for NeedsReview. Preserve explicit review confirmation, cancellation, Room note persistence and stale prediction invalidation. Then measure unchanged candidate from the actual image with the benchmark and expand across different products. No changes to FastAPI, DistilBERT, BDA, Room or Tailscale. I12.4 live launcher test remains pending. No Git commit/push performed.
 
-
 ## 9. I12.5b-2 — Android recognition integration
 
 Inspected the user-exported actual `OcrRecognizer.kt`, `OcrViewModel.kt`, `OcrFragment.kt`, `fragment_ocr.xml`. Confirmed flattened `Text.text` was previously copied into both original and reviewed fields. This patch uses the existing `MlKitIngredientRegion.inspect` adapter while the image is still processed locally. Raw full-label OCR remains preserved, but only a `Candidate` populates the editable ingredient field; `NeedsReview` leaves the new draft empty and explains retake/manual options. Empty recognition or recognition exception retains the previous draft as before. The selector still needs both a recognized Ingredients heading and following unrelated section heading; an ingredients-only crop may require explicitly restoring its raw OCR output. No image cropping UI, re-recognition, spelling correction or new trained detector yet.
@@ -81,7 +87,6 @@ Inspected the user-exported actual `OcrRecognizer.kt`, `OcrViewModel.kt`, `OcrFr
 The raw text is collapsed by default and can be expanded/copied. Restoring raw text requires explicit confirmation and replaces the current draft; selection feedback is stored in SavedStateHandle for the in-progress note, not a new Room field. Existing saved notes and manual/catalogue input continue to use the existing review flow. Capture success replaces prior text (as previously); review the candidate against the package, especially for omitted lines/additives. No automatic NOVA request. Existing prediction confirmation and invalidation remain in place; selection mode changes also invalidate live results. No backend, dataset, trained model, schema, or networking changes. No private endpoint in code. No new dependencies.
 
 Installer checks exact hashes of the four uploaded sources and I12.5b-1 selector/adapter, report version, branch, staged targets and symlinks. New string resources are separate. It refuses differing files and performs no Git commit/push. Offline checks: XML parse/resource references, simulated check/apply/idempotence, changed-source and missing-prerequisite rejection; no actual Android Gradle build or phone recognition performed here. I12.5b-1 local tests have not yet been supplied. Run Gradle tests/build on Mac and test the original photo from gallery (same pixels) plus fresh captures. For the text benchmark keep original raw text unchanged and copy the automatically populated editor text BEFORE edits to `data/ocr_benchmark/ocr_001/ocr_candidate.txt`; if selector declines, record an empty candidate as a failure, not a manually corrected span. Run `python -m src.ocr.ocr_benchmark evaluate --candidate` using the integration venv. Only compare paired cases with no skips. If gallery holds a different image, assign a new case. No measured automatic CER/WER claim until device test. Evaluate additional varied products, uncertain layouts, restore/retry, existing manual input and review gating. I12.4 demo launcher live test still pending.
-
 
 ## 10. I12.5b-2 — Physical phone acceptance and hybrid document understanding
 
@@ -113,7 +118,6 @@ Acceptance: run both unit test classes and assembleDebug; update APK without uni
 
 API references: https://developers.google.com/ml-kit/vision/text-recognition/v2/android ; https://developers.google.com/android/reference/com/google/mlkit/vision/text/Text.Line ; https://developer.android.com/reference/android/graphics/ImageDecoder .
 
-
 ## 12. I12.5c — Physical phone acceptance (3 December 2026)
 
 Two user screenshots show the installed APK selecting an ingredient section, offering Compare enhanced reading, and displaying both the current draft and focused alternative in the comparison dialog. Both contain the complete reference word-token sequence for the demonstrated label. The explicit review checkbox is still unchecked and Predict NOVA disabled. This is functional acceptance of the alternative-generation and comparison UI on this sample, not evidence of choosing the alternative, save/prediction behavior, controlled accuracy gains or runtime performance.
@@ -134,7 +138,6 @@ The compact UI keeps both OCR review actions visible whenever raw text or an alt
 
 Acceptance: compile and install debug APK; check alternative present and absent, no OCR/manual input, uncertain section, raw expand/collapse, keep/use alternative and unchanged review gating, prediction loading/error/result, light/dark themes. Source hashes from earlier exact installers protect local edits. Simulated installer and XML checks are not Android runtime tests. Live UI verification pending; push only after local acceptance. Ongoing project checkpoint, not final submission.
 
-
 ## 15. I12.5c-3 — Independently scrollable full OCR text (prepared)
 
 Physical phone screenshots and user feedback confirm the compact I12.5c-2 review card renders, the unavailable-alternative action opens its explanatory dialog, and the full OCR text expands and collapses. The review checkbox and disabled prediction button are visible. The current draft remains separated from the original label text. The user accepts the compact layout but reports that vertical swipes inside the raw-text box move the whole screen rather than the text box. Alternative-present behavior in this latest build, selection/copy, prediction and other regression checks have not been reverified. No new accuracy measurement is inferred from the screenshots.
@@ -144,7 +147,6 @@ Source diagnosis: the screen uses a framework ScrollView and the original read-o
 Authoring checks: exact previous source hashes, XML structure/IDs, simulated check-only/install/reinstall, staged and locally modified file rejection. These are not Android runtime tests. Acceptance pending: assembleDebug and update APK; expand raw OCR for a long label, swipe up/down within box until first and final text lines are reachable, verify scrolling outside box, selection/copy and collapse/reopen, then verify review/prediction gating and both themes. At inner scroll boundaries the outer screen may continue scrolling intentionally. No commit or push performed. Next checkpoint after device acceptance; multi-product OCR evaluation and I12.4 launcher live verification remain open.
 
 API reference: https://developer.android.com/reference/androidx/core/widget/NestedScrollView .
-
 
 ## 16. I12.5d-1 — Compact inline labels and mixed orientations (prepared)
 
@@ -160,7 +162,6 @@ Implementation: retain the original spatial selection path. For a unique inline 
 
 Validation: 13 existing spatial tests, 12 existing enhancement tests and 13 new compact-layout tests passed using pure Kotlin/JVM (38 total). New tests cover full/split warning, synthetic sideways and neighboring text, tilted geometry, missing or out-of-column warning, duplicate headings, overlap, rotated intrusion, large gaps, and crop points. Coordinates are synthetic, not extracted from the Coke photo. This targeted rule does not cover every bottle or arbitrary curved/multicolumn label; missing geometry or misrecognized headings/warnings can still cause safe rejection. Text completeness and correctness are not guaranteed by the geometry checks. Android build and actual Coke recognition remain pending. Retest original namkeen image as a regression, then original Coke image and fresh camera captures; capture unchanged candidate text and any offered enhanced reading. If rejected, expand/copy the full OCR text and gather actual geometry in a later diagnostic increment if needed. No Git commit or push performed. I12.4 live launcher verification and wider multi-product OCR benchmark remain open.
 
-
 ## 17. I12.5d-1 — Development checkpoint (3 December 2026)
 
 After receiving the compact-label installer, Gradle test and APK retest instructions, the user reported “done now push the changes” and requested the GitHub checkpoint. This records user-reported completion of the increment; no separate build log, new Coke ingredient transcript, screenshot of successful Coke extraction, namkeen regression transcript, or measured post-change Coke CER/WER was supplied. Accordingly the 38 synthetic JVM tests remain the documented authoring-environment result, and no additional quantitative or product-specific runtime success claim is made here. Earlier user-confirmed independent scrolling, compact UI, spatial extraction and two-pass OCR evidence remains valid within its documented scope.
@@ -168,3 +169,87 @@ After receiving the compact-label installer, Gradle test and APK retest instruct
 Technical contribution: the Android OCR pipeline combines pretrained ML Kit recognition with custom geometric text ordering, section and column selection, adaptive padded region-of-interest cropping, bounded scaling and contrast enhancement, a second recognition pass, conservative candidate comparison, and explicit human review. Original text remains available locally in an independently scrollable, read-only panel. The compact-label path extends the original selector to mixed orientations and explicit local caffeine-warning boundaries without new model training. Only reviewed ingredient text and input type are sent for NOVA prediction; no photo is uploaded. No change to the trained DistilBERT model, BDA catalogue, backend, Room schema or Tailscale architecture is required by this OCR increment.
 
 Checkpoint scope: stage OCR benchmark sources and curated text fixture under `src/ocr/`, Android OCR implementation/resources and JVM tests, and `docs/OCR_DEVELOPMENT_REPORT.md` on `MADapp`. Do not stage local benchmark captures, data, credentials, virtual environments or build outputs. Verify branch and staged diff, commit and push from the user's Mac; remote synchronization is not confirmed by this report. This is a development checkpoint, not final submission. Next: expand the paired multi-product OCR benchmark, capture actual Coke output and regression evidence, improve generalization based on observed failures, and decide whether a separate detector or OCR engine comparison is warranted. I12.4 live demo launcher verification remains open.
+
+## 18. I12.5e — Qualified ingredient-heading localisation and final device validation (12 December 2026)
+
+### Problem addressed
+
+The ENO food-label test exposed a localisation failure where the ingredient heading included a parenthesised qualifier:
+
+`Ingredients (per 5 g Sachet):`
+
+The existing heading pattern did not reliably accept this format. The ingredient text could be present in the full ML Kit OCR output while the ingredient-region selector failed to populate the selected ingredient section.
+
+This was a document-localisation problem rather than evidence that ML Kit had failed to recognise all the ingredient text.
+
+### Implementation
+
+Updated `IngredientRegion.kt` with two targeted improvements:
+
+1. Expanded the ingredient-heading pattern to accept an optional parenthesised qualifier between the word Ingredients and its delimiter.
+2. Expanded the end-heading pattern to recognise trademark ownership statements, including the wording:
+
+`Trademarks are owned by or licensed to ...`
+
+These changes allow the selector to identify the qualified ingredient heading and stop before the unrelated trademark statement.
+
+The existing geometry-based selection strategy, raw OCR preservation, editable ingredient draft and explicit review workflow remain unchanged.
+
+No new OCR engine, trained CNN, object detector or language model was introduced. The existing DistilBERT NOVA model and backend prediction flow were not modified.
+
+### Regression testing and Android build
+
+The following validation was completed on the development Mac:
+
+- Focused `IngredientRegionTest` passed.
+- Complete `testDebugUnitTest` suite passed.
+- `assembleDebug` completed successfully.
+- Android Studio generated the debug APK successfully.
+
+The updated code was committed as:
+
+`7a429f5 Fix qualified ingredient heading localisation`
+
+Active branch:
+
+`feature/ocr-localisation-improvements`
+
+The updated branch was pushed to GitHub and the previous `feature/ingredient-region-cnn` branch was deleted after the rename.
+
+### Real-device validation
+
+Following APK installation, Ayush reported that the OCR extraction was working accurately on the tested food packages.
+
+The reported validation covered:
+
+- ENO
+- Coca-Cola
+- Sowbhagya Foods
+
+The ENO test specifically addressed the qualified ingredient heading and the trademark-section boundary. The other package tests provide additional practical validation of the existing ingredient-region selection workflow.
+
+This is user-reported real-device acceptance. Detailed screenshots, unchanged OCR transcripts and independent reference comparisons for all three products were not supplied with this checkpoint. Therefore, no new CER/WER values or generalised accuracy claims are made.
+
+### Final technical contribution
+
+The resulting OCR workflow combines:
+
+- Google ML Kit Latin text recognition.
+- Geometry-based ingredient-region localisation.
+- Handling of qualified ingredient headings and relevant section boundaries.
+- Focused crop-based second-pass OCR and image enhancement.
+- Conservative comparison of alternative readings.
+- Original full OCR text preservation.
+- Editable ingredient text and explicit human review before NOVA prediction.
+
+The custom ingredient-region selection and document-understanding logic is deterministic Kotlin code, not a trained CNN.
+
+### Scope and limitations
+
+This milestone validates the implementation and reported device behaviour on three tested food packages. It does not establish universal ingredient extraction accuracy, allergen-safety completeness or a controlled improvement in CER/WER.
+
+Further evaluation should use a larger product-grouped dataset with independently transcribed ingredient references, unchanged OCR candidates and held-out products.
+
+No changes were made to the BDA pipeline, DistilBERT model, FastAPI backend, Room schema or streaming architecture as part of this milestone.
+
+**Status:** I12.5e implementation, automated Android tests, debug build and reported three-package device validation completed. Wider benchmark expansion remains future work.
