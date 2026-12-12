@@ -1407,3 +1407,48 @@ Final acceptance pending: combined category/extended-detail and image/launcher r
 - No new database migration, Spark job, model training or dependency change in final UI consolidation. CNN ingredient-region detection is a separate planned DL feature, not completed by this phase.
 
 **Status:** Phase 2.5 implementation and reported acceptance complete within the private demonstration scope. Git staging review, commit, push and pull request remain pending; this report does not claim they have occurred. Exclude secrets, local configuration, data/model artifacts and temporary files from Git. Do not reuse previously exposed temporary credentials.
+
+## OCR Localisation Integration — 13 December 2026
+
+### Integration summary
+
+- Integration branch: `integration/ocr-localisation`
+- Base main commit: `56c4174`
+- OCR source branch: `feature/ocr-localisation-improvements`
+- OCR implementation commit: `7a429f5`
+- OCR documentation commit: `b89d0af`
+- Automatic merge completed without conflicts.
+- Five documentation whitespace warnings identified.
+- Phase 2.5 catalogue and image functionality preserved.
+- No backend or database changes introduced by the OCR merge.
+
+### Developer-confirmed device acceptance results
+
+| Test | Result |
+|---|---|
+| OCR on clear ingredient labels | PASS |
+| OCR on rotated labels | PASS |
+| OCR on low-quality labels | PASS |
+| Ingredient heading localisation | PASS |
+| Extracted ingredient text accuracy | PASS |
+| Deep-learning NOVA prediction | PASS |
+| Barcode scanning | PASS |
+| Food Explorer search and browsing | PASS |
+| Automatic photographs and thumbnails | PASS |
+| Photo credits dialog | PASS |
+| Save to library | PASS |
+
+**Device acceptance result: 11/11 passed.**
+
+Previous Phase 2.5 verification:
+- Backend regression: 156/156 passed.
+- Device acceptance: 15/15 passed.
+- Launcher self-test: passed.
+
+These results demonstrate successful functional integration
+within the tested scope. They do not establish a quantitative
+OCR accuracy improvement across an independent benchmark dataset.
+
+Combined Android build and unit tests: PASS.
+Gradle BUILD SUCCESSFUL in 1s.
+Final pull request remains pending.

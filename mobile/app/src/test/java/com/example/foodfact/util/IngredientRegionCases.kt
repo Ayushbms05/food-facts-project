@@ -29,7 +29,39 @@ internal object IngredientRegionCases {
         reject(listOf(line("Ingredients",10.0),line("Storage Information",30.0)),"empty_ingredients")
         reject(example(0.0)+IngredientRegion.Line("Unknown",emptyList()),"missing_geometry")
         reject(example(50.0),"large_rotation")
+
         reject(emptyList(),"no_text")
+
+        // ENO: ingredient heading includes a serving qualifier.
+        val eno = listOf(
+            line("Dosage", 20.0),
+            line("Ingredients (per 5 g Sachet): Powders-", 60.0),
+            line("Svarjiksara (Shudh)-2.0 g.", 80.0),
+            line("Nimbukamlam (Shushkam)-1.9 g.", 100.0),
+            line("Jeera (Cuminum cyminum, Seed)-160 mg.", 120.0),
+            line("Kala Jeera Oil-690 mg, Black Salt-100 mg.", 140.0),
+            line("Ajwain (Trachyspermum ammi, Seed)-20 mg.", 160.0),
+            line("Contains Sweetener-Sodium Saccharin.", 180.0),
+            line("Colours and Flavours.", 200.0),
+            line("Trademarks are owned by or licensed to", 230.0),
+            line("the Haleon group of companies.", 250.0)
+        )
+
+        candidate(
+            eno,
+            listOf(
+                "Powders-",
+                "Svarjiksara (Shudh)-2.0 g.",
+                "Nimbukamlam (Shushkam)-1.9 g.",
+                "Jeera (Cuminum cyminum, Seed)-160 mg.",
+                "Kala Jeera Oil-690 mg, Black Salt-100 mg.",
+                "Ajwain (Trachyspermum ammi, Seed)-20 mg.",
+                "Contains Sweetener-Sodium Saccharin.",
+                "Colours and Flavours."
+            ).joinToString("\n")
+        )
+
         return n
+
     }
 }
