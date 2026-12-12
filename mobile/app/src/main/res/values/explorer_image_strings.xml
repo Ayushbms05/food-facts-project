@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_image_title">Product photograph</string>
+    <string name="review_image_intro">Load a source photograph while the private image demonstration is active.</string>
+    <string name="review_image_description">Front photograph of the catalogue product</string>
+    <string name="review_image_load">Load photograph</string>
+    <string name="review_image_hide">Hide photograph</string>
+    <string name="review_image_hint">Temporary session credential</string>
+    <string name="review_image_prompt">Private photograph session</string>
+    <string name="review_image_prompt_note">Enter the temporary credential from the supervised Mac session. It is not saved by the app.</string>
+    <string name="review_image_invalid_token">Enter the 64-character lowercase hexadecimal credential.</string>
+    <string name="review_image_busy">Previous request is closing. Try again shortly.</string>
+    <string name="review_image_loading">Loading source photograph…</string>
+    <string name="review_image_invalid">Invalid product or server configuration.</string>
+    <string name="review_image_denied">Private image access denied or session expired.</string>
+    <string name="review_image_unavailable">Photograph session unavailable or request limit reached.</string>
+    <string name="review_image_timeout">Photograph request timed out.</string>
+    <string name="review_image_connection">Could not connect to the configured server.</string>
+    <string name="review_image_unexpected">Photograph or attribution could not be verified.</string>
+    <string name="review_image_credit">Uploader credit supplied by Open Food Facts: %1$s</string>
+    <string name="review_image_source">Selected photograph source</string>
+    <string name="review_image_product">Source product</string>
+    <string name="review_image_licence">Licence: CC BY-SA 3.0</string>
+    <string name="review_image_disclaimer">Development review only. Uploader credit is not independent proof of authorship. No public release or legal approval asserted.</string>
+    <string name="review_image_loaded">Photograph loaded. Attribution below.</string>
+    <string name="general_image_missing">No validated photograph available for this product.</string>
+    <string name="general_image_busy">Image service busy. Try again shortly.</string>
+    <string name="general_thumbnail_credit">OFF · %1$s · CC BY-SA 3.0</string>
+    <string name="detail_photo_waiting">Product photograph</string>
+    <string name="detail_photo_retry">Retry photograph</string>
+    <string name="detail_photo_credit">Photo: %1$s · Open Food Facts</string>
+    <string name="detail_photo_original">Original photograph</string>
+    <string name="detail_image_information_heading">Product information</string>
+    <string name="detail_image_actions_heading">Actions</string>
+    <string name="detail_photo_credits_button">Photo credits ⓘ</string>
+    <string name="detail_photo_credits_title">Photograph attribution</string>
+</resources>

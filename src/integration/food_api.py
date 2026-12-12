@@ -138,3 +138,27 @@ app.include_router(fixture_insights_router)
 
 # Food Explorer read-only search.
 app.include_router(catalogue_search_router)
+
+# Opt-in extended product details.
+from .extended_details_api import router as extended_details_router
+app.include_router(extended_details_router)
+
+# Opt-in category browsing.
+from .category_browse_api import router as category_browse_router
+app.include_router(category_browse_router)
+
+# Opt-in product images.
+from .product_image_api import router as product_image_router
+app.include_router(product_image_router)
+
+# Synthetic image transport rehearsal, independently disabled by default.
+from .image_https_fixture import router as image_fixture_router
+app.include_router(image_fixture_router)
+
+from .image_reviewed_https import router as reviewed_image_router
+app.include_router(reviewed_image_router)
+
+from .catalogue_demo_images import router as catalogue_demo_images_router
+app.include_router(catalogue_demo_images_router)
+from .general_catalogue_images import router as general_catalogue_images_router
+app.include_router(general_catalogue_images_router)

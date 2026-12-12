@@ -1,6 +1,9 @@
 package com.example.foodfact.ui
 
 import android.os.Bundle
+import android.graphics.BitmapFactory
+import android.widget.ImageView
+import com.example.foodfact.network.CatalogueThumbnailMemory
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,12 +13,18 @@ import android.widget.BaseAdapter
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.appcompat.app.AlertDialog
+import com.example.foodfact.network.BrowseDestination
+import com.example.foodfact.network.BrowseQuery
+import com.example.foodfact.network.BrowseShortcut
+import com.example.foodfact.network.BrowseState
+import com.example.foodfact.network.ExplorerBrowseApi
 import androidx.navigation.fragment.findNavController
 import com.example.foodfact.network.ExplorerDetailRequest
 import com.example.foodfact.R
 import com.example.foodfact.databinding.FragmentFoodExplorerBinding
-import com.example.foodfact.network.ExplorerDestination
 import com.example.foodfact.network.ExplorerItem
 import com.example.foodfact.network.ExplorerQuery
 import com.example.foodfact.network.ExplorerScope
@@ -30,6 +39,17 @@ import kotlinx.coroutines.launch
 class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     private var binding: FragmentFoodExplorerBinding? = null
     private val state = ExplorerState()
+    private val browse = BrowseState()
+    private var selected: BrowseShortcut? = null
+    private var submittedBrowse: BrowseQuery? = null
+    private var categoryMessage: Int? = null
+    private var chooser: AlertDialog? = null
+    private val busy get() = state.active != null || browse.pageTicket != null || browse.shortcutTicket != null
+    private val items get() = if (selected == null) state.items else browse.items
+    private val cursor get() = if (selected == null) state.cursor else browse.cursor
+    private val loaded get() = if (selected == null) state.hasLoaded else browse.hasLoaded
+    private val cap get() = if (selected == null) state.reachedLocalCap else browse.reachedLocalCap
+    private val canMore get() = if (selected == null) state.canLoadMore else browse.canLoadMore
     private var job: Job? = null
     private var origin: String? = null
     private var submitted: ExplorerQuery? = null
@@ -43,10 +63,10 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentFoodExplorerBinding.bind(view)
         binding = b
-        val restore = returningFromDetail && origin != null && origin == allowedOrigin() && submitted != null
+        val restore = returningFromDetail && origin != null && origin == allowedOrigin() && (submitted != null || submittedBrowse != null)
         returningFromDetail = false
         if (!restore) {
-            state.reset(); submitted = null; message = R.string.explorer_prompt
+            clear()
             listPosition = 0; listTop = 0
         }
         origin = allowedOrigin()
@@ -57,11 +77,15 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         b.explorerScope.adapter = spinner(R.array.explorer_scopes)
         b.explorerNova.adapter = spinner(R.array.explorer_nova_options)
         rows = ResultAdapter(); b.explorerResults.adapter = rows
-        if (restore) submitted?.let { q ->
-            b.explorerQuery.setText(q.text)
-            b.explorerScope.setSelection(q.scope.ordinal)
-            b.explorerNova.setSelection(q.nova ?: 0)
-            b.explorerIndia.isChecked = q.indiaOnly
+        if (restore) {
+            b.explorerQuery.setText(submittedBrowse?.text ?: submitted?.text.orEmpty())
+            b.explorerScope.setSelection((submittedBrowse?.scope ?: submitted?.scope ?: ExplorerScope.ALL).ordinal)
+            b.explorerNova.setSelection(submittedBrowse?.nova ?: submitted?.nova ?: 0)
+            b.explorerIndia.isChecked = submittedBrowse?.indiaOnly ?: submitted?.indiaOnly ?: false
+        }
+        b.explorerCategory.setOnClickListener { chooseCategory() }
+        b.explorerCategoryClear.setOnClickListener {
+            if (!busy) { clearProducts(); selected = null; categoryMessage = null; render() }
         }
         b.explorerFiltersToggle.setOnClickListener {
             val show = b.explorerFilters.visibility != View.VISIBLE
@@ -71,7 +95,7 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         b.explorerInfo.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.refine_explorer_info_title)
-                .setMessage(R.string.refine_explorer_info_body)
+                .setMessage(R.string.explorer_browse_info)
                 .setPositiveButton(android.R.string.ok, null).show()
         }
         b.explorerQuery.doAfterTextChanged { inputsChanged() }
@@ -88,7 +112,7 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
             if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { search(false); true } else false
         }
         b.explorerResults.setOnItemClickListener { _, _, position, _ ->
-            state.items.getOrNull(position)?.let { openDetail(it) }
+            items.getOrNull(position)?.let { openDetail(it) }
         }
         render()
         if (restore) b.explorerResults.setSelectionFromTop(listPosition, listTop)
@@ -96,7 +120,7 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
 
     private fun allowedOrigin(): String? {
         val c = context ?: return null
-        return ScopeEndpoint.current(c).takeIf { ScopeEndpoint.enabled(c) && ExplorerDestination.eligible(it) }
+        return ScopeEndpoint.current(c).takeIf { ScopeEndpoint.enabled(c) && BrowseDestination.eligible(it) }
     }
 
     override fun onResume() {
@@ -116,7 +140,114 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     }
 
     private fun clear() {
-        job?.cancel(); job = null; state.reset(); submitted = null; message = R.string.explorer_prompt
+        chooser?.dismiss(); chooser = null
+        clearProducts(); browse.reset(); selected = null; categoryMessage = null
+    }
+
+    private fun clearProducts() {
+        job?.cancel(); job = null; state.reset(); browse.resetProducts()
+        browse.shortcutTicket?.let { browse.failShortcuts(it) }
+        submitted = null; submittedBrowse = null; message = R.string.explorer_prompt
+    }
+
+    private fun browseQuery(): BrowseQuery? {
+        val b = binding ?: return null
+        val category = selected?.category ?: return null
+        return try {
+            BrowseQuery(category, b.explorerQuery.text.toString().trim().takeIf { it.isNotEmpty() },
+                ExplorerScope.entries[b.explorerScope.selectedItemPosition.coerceIn(0, 2)],
+                b.explorerNova.selectedItemPosition.takeIf { it in 1..4 }, b.explorerIndia.isChecked)
+        } catch (_: IllegalArgumentException) { null }
+    }
+
+    private fun browseProblem(p: ExplorerBrowseApi.Result.Problem): Int = when (p) {
+        ExplorerBrowseApi.Result.Problem.INVALID -> R.string.explorer_invalid
+        ExplorerBrowseApi.Result.Problem.NOT_FOUND -> R.string.explorer_browse_missing
+        ExplorerBrowseApi.Result.Problem.DISABLED -> R.string.explorer_browse_disabled
+        ExplorerBrowseApi.Result.Problem.TIMEOUT -> R.string.explorer_timeout
+        ExplorerBrowseApi.Result.Problem.DATABASE -> R.string.explorer_database
+        ExplorerBrowseApi.Result.Problem.CONNECTION -> R.string.explorer_connection
+        ExplorerBrowseApi.Result.Problem.UNEXPECTED -> R.string.explorer_unexpected
+    }
+
+    private fun chooseCategory() {
+        val b = binding ?: return
+        if (busy) return
+        val current = allowedOrigin()
+        if (current != origin) { clear(); origin = current }
+        if (current == null) { render(); return }
+        // Fetch fresh shortcuts only on explicit user action. A failed fetch leaves current results intact.
+        val ticket = browse.startShortcuts(current)
+        categoryMessage = null; render()
+        job = viewLifecycleOwner.lifecycleScope.launch {
+            val result = ExplorerBrowseApi.fetchShortcuts(ticket.base)
+            if (binding !== b || browse.shortcutTicket !== ticket) return@launch
+            if (allowedOrigin() != ticket.base) { origin = allowedOrigin(); clear(); render(); return@launch }
+            when (result) {
+                is ExplorerBrowseApi.Result.Found -> {
+                    val old = browse.shortcuts
+                    try {
+                        if (!browse.acceptShortcuts(ticket, result.value)) return@launch
+                    } catch (_: IllegalArgumentException) {
+                        browse.failShortcuts(ticket); categoryMessage = R.string.explorer_unexpected; render(); return@launch
+                    }
+                    if (selected != null && old != browse.shortcuts) {
+                        // Changed snapshot identity: do not keep or silently relabel old results.
+                        state.reset(); browse.resetProducts(); submitted = null; submittedBrowse = null
+                        selected = null; message = R.string.explorer_prompt
+                    }
+                    render()
+                    if (viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) showCategories()
+                }
+                is ExplorerBrowseApi.Result.Problem -> {
+                    if (browse.failShortcuts(ticket)) categoryMessage = browseProblem(result)
+                    render()
+                }
+            }
+        }
+    }
+
+    private fun showCategories() {
+        val b = binding ?: return
+        val base = origin ?: return
+        val choices = browse.shortcuts.toList()
+        if (choices.isEmpty()) return
+        chooser?.dismiss()
+        val labels = choices.map { it.displayName }.toTypedArray()
+        chooser = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.explorer_browse_choose)
+            .setSingleChoiceItems(labels, choices.indexOfFirst { it == selected }) { dialog, which ->
+                dialog.dismiss()
+                if (binding !== b || busy) return@setSingleChoiceItems
+                if (allowedOrigin() != base || origin != base) { origin = allowedOrigin(); clear(); render(); return@setSingleChoiceItems }
+                clearProducts(); selected = choices[which]; categoryMessage = null
+                render(); search(false)
+            }
+            .setNegativeButton(android.R.string.cancel, null).create().also { it.show() }
+    }
+
+    private fun browseProducts(more: Boolean, current: String) {
+        val b = binding ?: return
+        val q = browseQuery()
+        if (q == null) { clearProducts(); message = R.string.explorer_invalid; render(); return }
+        val ticket = if (more) browse.more(current, q) ?: return else browse.start(current, q)
+        submittedBrowse = q; submitted = null; state.reset(); message = R.string.explorer_loading
+        hideKeyboard(b, more); render()
+        job = viewLifecycleOwner.lifecycleScope.launch {
+            val result = ExplorerBrowseApi.fetchProducts(ticket.base, ticket.request)
+            if (binding !== b || browse.pageTicket !== ticket) return@launch
+            if (allowedOrigin() != ticket.base) { origin = allowedOrigin(); clear(); render(); return@launch }
+            when (result) {
+                is ExplorerBrowseApi.Result.Found -> try {
+                    if (browse.accept(ticket, result.value)) message = R.string.explorer_prompt
+                } catch (_: IllegalArgumentException) {
+                    browse.fail(ticket); message = R.string.explorer_unexpected
+                }
+                is ExplorerBrowseApi.Result.Problem -> if (browse.fail(ticket)) message = browseProblem(result)
+            }
+            render()
+            if (!more) b.explorerResults.setSelection(0)
+        }
     }
 
     private fun updateFilterLabel() {
@@ -130,25 +261,25 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     }
 
     private fun inputsChanged() {
-        if (submitted != null && query() != submitted) { clear(); render() }
-        else if (submitted == null && message != R.string.explorer_prompt) { message = R.string.explorer_prompt; render() }
-        else updateFilterLabel()
+        if ((submitted != null && query() != submitted) ||
+            (submittedBrowse != null && browseQuery() != submittedBrowse)) { clearProducts(); render() }
+        else if (submitted == null && submittedBrowse == null && message != R.string.explorer_prompt) {
+            message = R.string.explorer_prompt; render()
+        } else updateFilterLabel()
     }
 
     private fun search(more: Boolean) {
         val b = binding ?: return
-        if (state.active != null) return
+        if (busy) return
         val current = allowedOrigin()
         if (current != origin) { clear(); origin = current }
         if (current == null) { render(); return }
+        if (selected != null) { browseProducts(more, current); return }
         val q = query()
-        if (q == null) { clear(); message = R.string.explorer_invalid; render(); return }
+        if (q == null) { clearProducts(); message = R.string.explorer_invalid; render(); return }
         val ticket = if (more) state.more(current, q) ?: return else state.start(current, q)
         submitted = q; message = R.string.explorer_loading
-        val keyboard = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
-        keyboard?.hideSoftInputFromWindow(b.explorerQuery.windowToken, 0)
-        b.explorerQuery.clearFocus()
-        if (!more) b.explorerFilters.visibility = View.GONE
+        hideKeyboard(b, more)
         render()
         job = viewLifecycleOwner.lifecycleScope.launch {
             val result = ExplorerSearchApi.fetch(ticket.base, ticket.request)
@@ -177,9 +308,24 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         }
     }
 
+    private fun hideKeyboard(b: FragmentFoodExplorerBinding, more: Boolean) {
+        val keyboard = requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+        keyboard?.hideSoftInputFromWindow(b.explorerQuery.windowToken, 0)
+        b.explorerQuery.clearFocus()
+        if (!more) b.explorerFilters.visibility = View.GONE
+    }
+
     private fun render() {
         val b = binding ?: return
-        val busy = state.active != null
+        b.explorerCategory.isEnabled = origin != null && !busy
+        b.explorerCategory.text = selected?.displayName ?: getString(R.string.explorer_browse_choose)
+        b.explorerCategoryClear.visibility = if (selected != null) View.VISIBLE else View.GONE
+        b.explorerCategoryClear.isEnabled = !busy
+        b.explorerCategoryStatus.visibility = if (categoryMessage != null) View.VISIBLE else View.GONE
+        b.explorerCategoryStatus.text = if (browse.shortcutTicket != null) getString(R.string.explorer_browse_loading_categories)
+            else categoryMessage?.let { getString(it) }.orEmpty()
+        b.explorerField.hint = getString(if (selected == null) R.string.explorer_hint else R.string.explorer_browse_hint)
+        b.explorerSearch.text = getString(if (selected == null) R.string.explorer_search else R.string.explorer_browse_apply)
         b.explorerSearch.isEnabled = origin != null && !busy
         b.explorerField.isEnabled = !busy
         b.explorerQuery.isEnabled = !busy; b.explorerScope.isEnabled = !busy
@@ -187,23 +333,23 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         updateFilterLabel()
         b.explorerNova.isEnabled = !busy; b.explorerIndia.isEnabled = !busy
         b.explorerProgress.visibility = if (busy) View.VISIBLE else View.GONE
-        b.explorerMore.visibility = if (state.cursor != null) View.VISIBLE else View.GONE
-        b.explorerMore.isEnabled = origin != null && state.canLoadMore && !busy
+        b.explorerMore.visibility = if (cursor != null) View.VISIBLE else View.GONE
+        b.explorerMore.isEnabled = origin != null && canMore && !busy
         b.explorerStatus.text = when {
             origin == null -> getString(R.string.explorer_private_backend)
-            busy -> getString(R.string.explorer_loading)
+            busy -> getString(if (browse.shortcutTicket != null) R.string.explorer_browse_loading_categories else if (selected != null) R.string.explorer_browse_loading else R.string.explorer_loading)
             message != R.string.explorer_prompt -> getString(message)
-            state.reachedLocalCap -> getString(R.string.explorer_cap)
-            state.hasLoaded && state.items.isEmpty() -> getString(R.string.explorer_empty)
-            state.hasLoaded && state.cursor == null -> getString(R.string.refine_results_end, state.items.size)
-            state.hasLoaded -> getString(R.string.explorer_loaded, state.items.size)
-            else -> getString(R.string.explorer_prompt)
+            cap -> getString(R.string.explorer_cap)
+            loaded && items.isEmpty() -> getString(if (selected == null) R.string.explorer_empty else R.string.explorer_browse_empty)
+            loaded && cursor == null -> getString(R.string.refine_results_end, items.size)
+            loaded -> getString(R.string.explorer_loaded, items.size)
+            else -> getString(if (selected == null) R.string.explorer_prompt else R.string.explorer_browse_prompt)
         }
-        val empty = !busy && state.items.isEmpty()
+        val empty = !busy && items.isEmpty()
         b.explorerEmptyMessage.text = b.explorerStatus.text
         b.explorerEmptyState.visibility = if (empty) View.VISIBLE else View.GONE
         b.explorerStatus.visibility = if (empty) View.GONE else View.VISIBLE
-        b.explorerResults.visibility = if (state.items.isEmpty()) View.GONE else View.VISIBLE
+        b.explorerResults.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
         rows?.notifyDataSetChanged()
     }
 
@@ -217,7 +363,7 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
 
     private fun openDetail(item: ExplorerItem) {
         val b = binding ?: return
-        if (state.active != null) return
+        if (busy) return
         val base = allowedOrigin()
         if (base == null || base != origin) { origin = base; clear(); render(); return }
         val nav = findNavController()
@@ -246,8 +392,8 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     }
 
     private inner class ResultAdapter : BaseAdapter() {
-        override fun getCount() = state.items.size
-        override fun getItem(position: Int) = state.items[position]
+        override fun getCount() = items.size
+        override fun getItem(position: Int) = items[position]
         override fun getItemId(position: Int) = getItem(position).recordId
         override fun hasStableIds() = true
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
@@ -256,14 +402,29 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
             v.findViewById<TextView>(R.id.explorerItemName).text = title(item)
             v.findViewById<TextView>(R.id.explorerItemBrand).text = brand(item)
             v.findViewById<TextView>(R.id.explorerItemMeta).text = metadata(item)
+            val thumb=v.findViewById<ImageView>(R.id.explorerItemThumbnail)
+            val placeholder=v.findViewById<ImageView>(R.id.explorerItemPlaceholder)
+            val credit=v.findViewById<TextView>(R.id.explorerItemPhotoCredit)
+            thumb.setImageDrawable(null);thumb.visibility=View.GONE;placeholder.visibility=View.VISIBLE
+            credit.text="";credit.visibility=View.GONE
+            val photo=if (!item.barcodeConflict) CatalogueThumbnailMemory.get(allowedOrigin(),item.recordId,item.gtin14) else null
+            if (photo!=null) {
+                val bytes=photo.jpeg()
+                val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply { inSampleSize=2 })
+                if (bitmap!=null) {
+                    thumb.setImageBitmap(bitmap);thumb.visibility=View.VISIBLE;placeholder.visibility=View.GONE
+                    credit.text=getString(R.string.general_thumbnail_credit,photo.uploaderCredit);credit.visibility=View.VISIBLE
+                }
+            }
             return v
         }
     }
 
     override fun onDestroyView() {
+        chooser?.dismiss(); chooser = null
         if (returningFromDetail) {
             job?.cancel(); job = null
-        } else clear()
+        } else { clear(); CatalogueThumbnailMemory.clear() }
         binding?.explorerResults?.adapter = null; rows = null; binding = null
         super.onDestroyView()
     }
