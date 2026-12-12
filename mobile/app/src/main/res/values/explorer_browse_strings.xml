@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explorer_browse_choose">Browse by category</string>
+    <string name="explorer_browse_clear">Clear</string>
+    <string name="explorer_browse_hint">Search within category (optional)</string>
+    <string name="explorer_browse_apply">Browse</string>
+    <string name="explorer_browse_loading_categories">Loading categories…</string>
+    <string name="explorer_browse_loading">Loading category products…</string>
+    <string name="explorer_browse_prompt">Browse this category or add a search term and filters.</string>
+    <string name="explorer_browse_empty">No matching category records. Change the search or filters.</string>
+    <string name="explorer_browse_missing">Category unavailable. Choose a category again.</string>
+    <string name="explorer_browse_disabled">Category browsing is not enabled on this server.</string>
+    <string name="explorer_browse_info">Recorded NOVA describes processing, not overall nutritional quality. India-tagged means source catalogue tagging, not country of manufacture. Categories are source catalogue groups and may overlap. Your selected category, search text and filters go to the configured server. Food Explorer does not save search history or collect research search analytics.</string>
+</resources>
