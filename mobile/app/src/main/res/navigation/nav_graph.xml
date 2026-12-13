@@ -27,6 +27,14 @@
         <argument android:name="gtin14" app:argType="string" />
         <argument android:name="detailOrigin" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/catalogueComparisonFragment" android:name="com.example.foodfact.ui.CatalogueComparisonFragment"
+        android:label="@string/catalogue_compare_title" tools:layout="@layout/fragment_catalogue_comparison">
+        <argument android:name="firstRecord" app:argType="long" />
+        <argument android:name="firstGtin" app:argType="string" />
+        <argument android:name="secondRecord" app:argType="long" />
+        <argument android:name="secondGtin" app:argType="string" />
+        <argument android:name="comparisonOrigin" app:argType="string" />
+    </fragment>
     <fragment android:id="@+id/scanDetailFragment" android:name="com.example.foodfact.ui.ScanDetailFragment"
         android:label="@string/title_scan_detail" tools:layout="@layout/fragment_scan_detail">
         <argument android:name="scanId" app:argType="string" />

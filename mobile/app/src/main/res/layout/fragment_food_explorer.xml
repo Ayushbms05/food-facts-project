@@ -52,6 +52,17 @@
         <CheckBox android:id="@+id/explorerIndia" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:minHeight="48dp" android:saveEnabled="false" android:text="@string/explorer_india_filter" />
     </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/explorerCompareMode" style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/catalogue_compare_start" />
+    <LinearLayout android:id="@+id/explorerCompareBar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="8dp" android:background="@drawable/scope_product_card" android:visibility="gone">
+        <TextView android:id="@+id/explorerCompareStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite" android:maxLines="4" android:ellipsize="end" android:text="@string/catalogue_compare_prompt" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+            <com.google.android.material.button.MaterialButton android:id="@+id/explorerCompareOpen" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/catalogue_compare_start" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/explorerCompareClear" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginStart="8dp" android:text="@string/catalogue_compare_clear" />
+        </LinearLayout>
+    </LinearLayout>
     <TextView android:id="@+id/explorerStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:accessibilityLiveRegion="polite"
         android:text="@string/explorer_prompt" android:textAppearance="?attr/textAppearanceBodyMedium" />

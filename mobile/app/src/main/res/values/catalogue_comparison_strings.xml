@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalogue_compare_title">Compare products</string>
+    <string name="catalogue_compare_start">Compare products</string>
+    <string name="catalogue_compare_cancel">Exit comparison selection</string>
+    <string name="catalogue_compare_prompt">Tap two products to compare. You can change your search between selections.</string>
+    <string name="catalogue_compare_count">Compare (%1$d/2)</string>
+    <string name="catalogue_compare_clear">Clear</string>
+    <string name="catalogue_compare_selected">✓ Selected for comparison</string>
+    <string name="catalogue_compare_select">Tap to select</string>
+    <string name="catalogue_compare_unavailable">Comparison unavailable</string>
+    <string name="catalogue_compare_invalid">This product cannot be verified as a distinct catalogue identity.</string>
+    <string name="catalogue_compare_full">Two products already selected. Tap a selected product to remove it, or clear the selection.</string>
+</resources>

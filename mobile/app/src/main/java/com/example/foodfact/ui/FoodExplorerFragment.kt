@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.graphics.BitmapFactory
 import android.widget.ImageView
 import com.example.foodfact.network.CatalogueThumbnailMemory
+import com.example.foodfact.network.CatalogueComparisonSelection
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,6 +40,8 @@ import kotlinx.coroutines.launch
 class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     private var binding: FragmentFoodExplorerBinding? = null
     private val state = ExplorerState()
+    private val comparison = CatalogueComparisonSelection()
+    private var compareMode = false
     private val browse = BrowseState()
     private var selected: BrowseShortcut? = null
     private var submittedBrowse: BrowseQuery? = null
@@ -111,8 +114,17 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         b.explorerQuery.setOnEditorActionListener { _, action, _ ->
             if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) { search(false); true } else false
         }
+        b.explorerCompareMode.setOnClickListener {
+            if (!busy && allowedOrigin() == origin && origin != null) {
+                compareMode = !compareMode
+                if (!compareMode) comparison.clear()
+                render()
+            }
+        }
+        b.explorerCompareOpen.setOnClickListener { openComparison() }
+        b.explorerCompareClear.setOnClickListener { comparison.clear(); render() }
         b.explorerResults.setOnItemClickListener { _, _, position, _ ->
-            items.getOrNull(position)?.let { openDetail(it) }
+            items.getOrNull(position)?.let { if (compareMode) toggleComparison(it) else openDetail(it) }
         }
         render()
         if (restore) b.explorerResults.setSelectionFromTop(listPosition, listTop)
@@ -142,6 +154,7 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
     private fun clear() {
         chooser?.dismiss(); chooser = null
         clearProducts(); browse.reset(); selected = null; categoryMessage = null
+        comparison.clear(); compareMode = false
     }
 
     private fun clearProducts() {
@@ -350,6 +363,14 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         b.explorerEmptyState.visibility = if (empty) View.VISIBLE else View.GONE
         b.explorerStatus.visibility = if (empty) View.GONE else View.VISIBLE
         b.explorerResults.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        b.explorerCompareMode.text = getString(if (compareMode) R.string.catalogue_compare_cancel else R.string.catalogue_compare_start)
+        b.explorerCompareMode.isEnabled = origin != null && !busy
+        b.explorerCompareBar.visibility = if (compareMode) View.VISIBLE else View.GONE
+        b.explorerCompareStatus.text = if (comparison.items.isEmpty()) getString(R.string.catalogue_compare_prompt)
+            else comparison.items.mapIndexed { i, item -> "${i+1}. ${title(item)}" }.joinToString("\n")
+        b.explorerCompareOpen.text = getString(R.string.catalogue_compare_count, comparison.items.size)
+        b.explorerCompareOpen.isEnabled = origin != null && !busy && comparison.items.size == 2
+        b.explorerCompareClear.isEnabled = comparison.items.isNotEmpty() && !busy
         rows?.notifyDataSetChanged()
     }
 
@@ -360,6 +381,40 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
         if (item.indiaTagged == true) getString(R.string.explorer_india) else null,
         if (item.barcodeConflict) getString(R.string.explorer_conflict) else null
     ).joinToString(" · ")
+
+    private fun toggleComparison(item: ExplorerItem) {
+        if (busy) return
+        val base = allowedOrigin()
+        if (base == null || base != origin) { origin = base; clear(); render(); return }
+        val message = when (comparison.toggle(item)) {
+            CatalogueComparisonSelection.Outcome.INVALID -> R.string.catalogue_compare_invalid
+            CatalogueComparisonSelection.Outcome.FULL -> R.string.catalogue_compare_full
+            else -> null
+        }
+        if (message != null) MaterialAlertDialogBuilder(requireContext()).setMessage(message)
+            .setPositiveButton(android.R.string.ok,null).show()
+        render()
+    }
+
+    private fun openComparison() {
+        val b = binding ?: return
+        val base = allowedOrigin()
+        if (base == null || base != origin) { origin = base; clear(); render(); return }
+        val chosen = comparison.items
+        if (busy || !compareMode || chosen.size != 2) return
+        val nav = findNavController()
+        if (nav.currentDestination?.id != R.id.foodExplorerFragment) return
+        listPosition = b.explorerResults.firstVisiblePosition
+        listTop = b.explorerResults.getChildAt(0)?.top ?: 0
+        val args = Bundle().apply {
+            putLong("firstRecord",chosen[0].recordId); putString("firstGtin",chosen[0].gtin14)
+            putLong("secondRecord",chosen[1].recordId); putString("secondGtin",chosen[1].gtin14)
+            putString("comparisonOrigin",base)
+        }
+        returningFromDetail = true
+        try { nav.navigate(R.id.catalogueComparisonFragment,args) }
+        catch (e: IllegalArgumentException) { returningFromDetail = false; throw e }
+    }
 
     private fun openDetail(item: ExplorerItem) {
         val b = binding ?: return
@@ -402,6 +457,9 @@ class FoodExplorerFragment : Fragment(R.layout.fragment_food_explorer) {
             v.findViewById<TextView>(R.id.explorerItemName).text = title(item)
             v.findViewById<TextView>(R.id.explorerItemBrand).text = brand(item)
             v.findViewById<TextView>(R.id.explorerItemMeta).text = metadata(item)
+            val marker = v.findViewById<TextView>(R.id.explorerItemCompare)
+            marker.visibility = if (compareMode) View.VISIBLE else View.GONE
+            marker.text = getString(if (comparison.contains(item)) R.string.catalogue_compare_selected else if (item.barcodeConflict) R.string.catalogue_compare_unavailable else R.string.catalogue_compare_select)
             val thumb=v.findViewById<ImageView>(R.id.explorerItemThumbnail)
             val placeholder=v.findViewById<ImageView>(R.id.explorerItemPlaceholder)
             val credit=v.findViewById<TextView>(R.id.explorerItemPhotoCredit)
