@@ -142,10 +142,11 @@ def catalogue_features_ready(base):
 def demo_env(fixture_host=None, fixture_token=None, reviewed_bundle=None):
     env=os.environ.copy()
     for key in list(env):
-        if key.startswith(('FOOD_DEMO_CATALOGUE_IMAGE','FOOD_GENERAL_CATALOGUE_IMAGE')):
+        if key.startswith(('FOOD_DEMO_CATALOGUE_IMAGE','FOOD_GENERAL_CATALOGUE_IMAGE','FOOD_PRODUCT_CHAT')):
             env.pop(key)
     env['FOOD_DEMO_CATALOGUE_IMAGES_ENABLED']='0'
     env['FOOD_GENERAL_CATALOGUE_IMAGES_ENABLED']='0'
+    env['FOOD_PRODUCT_CHAT_ENABLED']='0'
     env.pop('FOOD_MOBILE_PILOT_TOKEN',None)
     env.pop('FOOD_LOCAL_IMAGE_TEST_TOKEN',None)
     env.pop('FOOD_IMAGE_HTTPS_FIXTURE_TOKEN',None)
@@ -292,7 +293,8 @@ def android_session_wait(token, host, api, serve, deadline):
     say('Stop requested; closing Android image rehearsal.')
 
 
-def launch(image_fixture=False, review_metadata=None, android_review=False, catalogue_images=False, general_images=False):
+def launch(image_fixture=False, review_metadata=None, android_review=False, catalogue_images=False, general_images=False, product_chat=False):
+    require(not product_chat or general_images,'Product chat requires general images mode')
     require(not general_images or not (catalogue_images or image_fixture),'Conflicting general image mode')
     require(not catalogue_images or not image_fixture,'Conflicting image modes')
     require(review_metadata is None or image_fixture,'Reviewed image requires image fixture mode')
@@ -349,6 +351,8 @@ def launch(image_fixture=False, review_metadata=None, android_review=False, cata
             if general_images:
                 from . import general_catalogue_images as general
                 child_env.update({general.FLAG:'1',general.HOST:host,general.DEADLINE:str(time.monotonic_ns()+general.MAX_SECONDS*1_000_000_000)})
+            if product_chat:
+                child_env['FOOD_PRODUCT_CHAT_ENABLED']='1'
             deadline=time.monotonic_ns()+ANDROID_IMAGE_SECONDS*1_000_000_000 if android_review else None
             if deadline is not None:child_env[ANDROID_IMAGE_DEADLINE_ENV]=str(deadline)
             api=subprocess.Popen([str(PYTHON),'-m','uvicorn','src.integration.food_api:app',
@@ -403,7 +407,12 @@ def launch(image_fixture=False, review_metadata=None, android_review=False, cata
                 from . import general_catalogue_images as general
                 require(fetch(origin,'/images/general/status').get('status')=='general_catalogue_images_ready','General image readiness failed')
                 say('PASS: private HTTPS general catalogue image mode ready; no upstream fetch at startup')
-                say('READY: private general catalogue images (on demand; no manual keys)')
+                if product_chat:
+                    require(fetch(origin,'/chat/products/status').get('status')=='product_chat_ready','Product chat gate readiness failed')
+                    say('PASS: private product chat gate ready; local model checked on first question')
+                    say('READY: private product chat and general catalogue images')
+                else:
+                    say('READY: private general catalogue images (on demand; no manual keys)')
                 say('Server:',origin)
                 say('Maximum 30 minutes from API startup. Ctrl+C or stop ends the session.')
                 android_session_wait(token,host,api,serve,int(child_env[general.DEADLINE]))
@@ -540,7 +549,7 @@ def self_test():
     say('PASS: private-proxy configuration, public/foreign proxy rejection, health/model fixtures and child shutdown; no live services contacted.')
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('start','start-catalogue-images','start-general-images','start-image-fixture','start-reviewed-image','start-android-reviewed-image','status','stop','self-test'))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('command',choices=('start','start-catalogue-images','start-general-images','start-product-chat','start-image-fixture','start-reviewed-image','start-android-reviewed-image','status','stop','self-test'))
     p.add_argument('--metadata',type=Path)
     p.add_argument('--reviewed-source-notices',action='store_true')
     a=p.parse_args()
@@ -552,6 +561,7 @@ def main():
     if a.command=='start':launch()
     elif a.command=='start-catalogue-images':launch(catalogue_images=True)
     elif a.command=='start-general-images':launch(general_images=True)
+    elif a.command=='start-product-chat':launch(general_images=True,product_chat=True)
     elif a.command=='start-image-fixture':launch(image_fixture=True)
     elif a.command=='status':return status()
     elif a.command=='stop':request_stop()

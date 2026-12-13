@@ -40,6 +40,13 @@ class CatalogueComparisonFragment : Fragment(R.layout.fragment_catalogue_compari
     private fun button(text: String, action: () -> Unit) = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
         this.text = text; isAllCaps = false; minimumHeight = dp(48); setOnClickListener { action() }
     }
+    private fun filledChatButton(text: String, action: () -> Unit) = MaterialButton(requireContext()).apply {
+        this.text = text; isAllCaps = false; minimumHeight = dp(48)
+        backgroundTintList = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(android.graphics.Color.rgb(110,125,115), android.graphics.Color.rgb(35,91,67)))
+        setTextColor(android.graphics.Color.WHITE); setOnClickListener { action() }
+    }
     private fun column() = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10),dp(8),dp(10),dp(8)) }
     private fun card() = column().apply { setBackgroundResource(R.drawable.scope_product_card) }
     private fun append(parent: LinearLayout, child: View) = parent.addView(child, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(10) })
@@ -86,6 +93,7 @@ class CatalogueComparisonFragment : Fragment(R.layout.fragment_catalogue_compari
             parent.removeAllViews()
             val panels = details.mapIndexed { i,d -> photoPanel(d,i+1) }
             pair(parent,panels[0].container,panels[1].container)
+            append(parent,filledChatButton("Ask AI about these products") { openProductChat(base,details[0],details[1]) })
             append(parent,label("Recorded source data. NOVA describes processing, not overall nutritional quality. Missing data does not establish absence.", 12f))
             section(parent,"Overview",CatalogueComparisonFields.overview(details[0],details[1]))
             val nutrition = CatalogueComparisonFields.nutritionSections(details[0],details[1])
@@ -202,7 +210,147 @@ class CatalogueComparisonFragment : Fragment(R.layout.fragment_catalogue_compari
     private fun section(parent: LinearLayout, title: String, rows: List<CatalogueComparisonFields.Row>, wideValues: Boolean = false) {
         val c = card(); c.addView(label(title,18f,true)); table(c,rows,wideValues); append(parent,c)
     }
+    private var chatDialog: android.app.Dialog? = null
+    private var chatJob: Job? = null
+    @Suppress("DEPRECATION") // Resize is also needed for IME inset dispatch on older Android versions.
+    private fun openProductChat(base: String, first: ExplorerDetail, second: ExplorerDetail) {
+        if (!allowed(base) || root == null || chatDialog?.isShowing == true) return
+        val dialog = android.app.Dialog(requireContext(), R.style.Theme_FOODFACT)
+        val surface = com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, android.graphics.Color.WHITE)
+        val onSurface = com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, android.graphics.Color.BLACK)
+        val secondary = com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, onSurface)
+        val variant = com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceVariant, surface)
+        val green = android.graphics.Color.rgb(35,91,67)
+        fun rounded(color: Int) = android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius = dp(16).toFloat() }
+        val panel = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(surface)
+            isFocusableInTouchMode = true
+        }
+        val header = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16),dp(4),dp(12),dp(4))
+        }
+        header.addView(label("IngrediScope AI",22f,true).apply { setTextColor(onSurface) },LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(button("Close") { dialog.dismiss() },LinearLayout.LayoutParams(-2,-2))
+        panel.addView(header,LinearLayout.LayoutParams(-1,-2))
+        val contextLine = label("1. ${first.name ?: first.gtin14}\n2. ${second.name ?: second.gtin14}",13f,true).apply {
+            setTextColor(secondary); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dp(16),0,dp(16),dp(8))
+        }
+        panel.addView(contextLine,LinearLayout.LayoutParams(-1,-2))
+        val transcript = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12),dp(8),dp(12),dp(12))
+        }
+        val scroll = android.widget.ScrollView(requireContext()).apply {
+            addView(transcript, android.widget.FrameLayout.LayoutParams(-1,-2)); isFillViewport = true
+            clipToPadding = false; isFocusable = false
+        }
+        // Only the transcript gets the remaining height. Header and composer are never children of the scroll view.
+        panel.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        val composer = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12),dp(6),dp(12),dp(8)); setBackgroundColor(surface)
+        }
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Ask about these products"; setSingleLine(true); textSize = 16f
+            setTextColor(onSurface); setHintTextColor(secondary)
+            background = rounded(variant); setPadding(dp(12),dp(12),dp(12),dp(12))
+            minHeight = dp(48); filters = arrayOf(android.text.InputFilter.LengthFilter(256))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            // setInputType can reset single-line settings on some Android versions.
+            setSingleLine(true)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND or android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        }
+        composer.addView(input,LinearLayout.LayoutParams(0,-2,1f))
+        val send = filledChatButton("Send") {}
+        composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart = dp(8) })
+        panel.addView(composer,LinearLayout.LayoutParams(-1,-2))
+        fun bottom() {
+            // Do not use fullScroll(FOCUS_DOWN): it can move focus away from the composer.
+            scroll.post { if (chatDialog === dialog) scroll.scrollTo(0,maxOf(0,transcript.height-scroll.height)) }
+        }
+        fun message(who: String, value: String) {
+            val mine = who == "You"
+            val bubble = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL; background = rounded(if(mine) green else variant)
+                setPadding(dp(12),dp(8),dp(12),dp(8))
+            }
+            val foreground = if(mine) android.graphics.Color.WHITE else onSurface
+            bubble.addView(label(who,12f,true).apply { setTextColor(foreground) })
+            bubble.addView(label(value,15f).apply { setTextColor(foreground); setTextIsSelectable(true) })
+            transcript.addView(bubble,LinearLayout.LayoutParams(-1,-2).apply {
+                bottomMargin = dp(10); if(mine) marginStart = dp(38) else marginEnd = dp(24)
+            })
+            bottom()
+        }
+        message("IngrediScope AI","Ask about recorded ingredients, NOVA, declarations or nutrient fields. Try protein, sugar or fibre, then a follow-up such as “What about product 2?” No personal details, please. Missing records do not establish absence.")
+        val suggestions = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        suggestions.addView(label("Try a question",12f,true).apply { setTextColor(secondary) })
+        val prompts = listOf("What ingredients are listed?", "What are their NOVA classifications?", "How much protein is there in each product?")
+        val chips = prompts.map { q -> button(q) { input.setText(q); input.setSelection(input.text.length); input.requestFocus() }.also { suggestions.addView(it,LinearLayout.LayoutParams(-1,-2)) } }
+        transcript.addView(suggestions,LinearLayout.LayoutParams(-1,-2))
+        var count = 0
+        var nutrientContext: String? = null
+        var busy = false
+        fun refresh() {
+            val available = count < 12 && allowed(base)
+            input.isEnabled = available
+            send.isEnabled = available && !busy && input.text.isNotBlank()
+            chips.forEach { it.isEnabled = available && !busy }
+        }
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?,start: Int,count: Int,after: Int) {}
+            override fun onTextChanged(s: CharSequence?,start: Int,before: Int,count: Int) { refresh() }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        fun submit() {
+            if (!allowed(base) || chatDialog !== dialog || busy || chatJob?.isActive == true || count >= 12) return
+            val q = input.text.toString().trim()
+            if(q.isEmpty()) return
+            count++; busy = true; suggestions.visibility = View.GONE
+            message("You",q); input.text.clear(); refresh()
+            val pending = label("Checking recorded information…",13f).apply { setTextColor(secondary) }
+            transcript.addView(pending); bottom()
+            chatJob = viewLifecycleOwner.lifecycleScope.launch {
+                val response = ProductChatApi.ask(base,first,second,q,nutrientContext)
+                if(chatDialog !== dialog || !dialog.isShowing || root==null) return@launch
+                transcript.removeView(pending); busy = false
+                if (!allowed(base)) { message("IngrediScope AI","Server changed. Close this chat and reopen comparison."); refresh(); return@launch }
+                nutrientContext = response?.nutrientContext
+                message("IngrediScope AI",response?.text ?: "Chat unavailable. Check that the private product-chat server and Ollama are running. No automatic retry.")
+                if(count>=12) message("IngrediScope AI","This chat has reached its 12-question limit.")
+                refresh()
+            }
+        }
+        send.setOnClickListener { submit() }
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) { submit(); true } else false
+        }
+        chatDialog = dialog
+        dialog.setOnDismissListener { if(chatDialog===dialog) { chatJob?.cancel(); chatJob=null; chatDialog=null } }
+        dialog.setContentView(panel)
+        val window = requireNotNull(dialog.window)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(panel) { view, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left,bars.top,bars.right,maxOf(bars.bottom,ime.bottom))
+            androidx.core.view.WindowInsetsCompat.CONSUMED
+        }
+        scroll.addOnLayoutChangeListener { _, _, top, _, end, _, oldTop, _, oldEnd ->
+            if (end-top != oldEnd-oldTop && input.hasFocus()) bottom()
+        }
+        dialog.show()
+        window.setLayout(-1,-1)
+        val light = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES
+        androidx.core.view.WindowCompat.getInsetsController(window,panel).apply {
+            isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light
+        }
+        panel.requestFocus(); androidx.core.view.ViewCompat.requestApplyInsets(panel); refresh()
+    }
     override fun onDestroyView() {
+        chatJob?.cancel(); chatJob=null; chatDialog?.dismiss(); chatDialog=null
         generation++; load?.cancel(); load = null; creditsDialog?.dismiss(); creditsDialog = null; root = null
         super.onDestroyView()
     }
