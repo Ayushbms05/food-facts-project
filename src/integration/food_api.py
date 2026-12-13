@@ -162,3 +162,6 @@ from .catalogue_demo_images import router as catalogue_demo_images_router
 app.include_router(catalogue_demo_images_router)
 from .general_catalogue_images import router as general_catalogue_images_router
 app.include_router(general_catalogue_images_router)
+
+from .product_chat_api import router as product_chat_router
+app.include_router(product_chat_router)

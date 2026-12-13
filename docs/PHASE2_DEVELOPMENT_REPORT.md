@@ -1479,3 +1479,87 @@ Final pull request remains pending.
 - Original source units and bases remain visible; unknown values are not imputed and no nutrition ranking is produced. Photographs remain subject to private demo cache, availability and session limits.
 - Git review and pull request merge remain pending at this checkpoint.
 - Future work: a separate context-aware product chatbot, using validated catalogue context and a suitable local language model. Not implemented in this milestone.
+
+## IngrediScope AI — private product question-answering candidate
+
+- Product comparison merged via PR #6 (`ba8fa6d`); local Qwen2.5-1.5B model on developer M5/16 GB Mac. Developer-confirmed probe: 11 offline tests and 7/7 synthetic routing cases passed; first request 1.18 s, subsequent 0.08–0.20 s; Ollama reported 1.1 GB loaded and 100% GPU. These are not end-to-end latency or general accuracy benchmarks.
+- New opt-in `start-product-chat` launcher inherits private general-image mode, 30-minute deadline, host binding, loopback and analytics-off restrictions. Normal launcher disables chat. No production authentication or public exposure.
+- `/chat/products` checks distinct product IDs/barcodes, retrieves each through existing read-only catalogue lookup, validates unique non-obsolete records and releases the DB connection before routing. Only the question is sent to loopback Ollama; catalogue values are rendered deterministically, with missing and shortened source fields labelled. No generated prose, recommendation, medical verdict or nutritional ranking.
+- Supports recorded ingredients, NOVA, declaration tags, package quantity, serving size and nutrition basis. Numeric nutrient comparisons remain in the existing table. Each question is independent; transcript is held in the open Android dialog only. No chat persistence, analytics, cloud inference integration, database migration or model training.
+- Request and answer bounds, single in-flight operation, 30 attempts per server session, 12 questions per dialog, bounded worker timeout, explicit error responses and no automatic retry. Local Ollama must be running with cloud disabled; the startup status checks the feature gate, not live inference.
+- Eleven new offline backend tests passed against synthetic records and mocked dependencies; installer dry run/repeat verification and Android compile/live catalogue acceptance are separate checks. Actual Android and end-to-end integration remain pending.
+
+### Chat interface refinement — 13 December 2026
+
+- Developer-confirmed installation and Android build: successful (3 seconds); 20/20 targeted backend regression tests passed. Device screenshots show a live catalogue ingredients answer and the original dialog obscuring the question composer when the keyboard opens.
+- Replaced the fixed-height modal with a full-window chat layout. System-bar and IME insets are applied to the root; only the transcript is weighted and scrollable, with the composer outside it. New messages scroll without moving keyboard focus. Added message bubbles, three initial question suggestions, pending indicator, keyboard Send action, and dark-green filled Ask AI and Send buttons with white text. Draft input remains available while an answer is pending; concurrent sends are prevented.
+- Existing catalogue answer validation, local-only routing, API contract, 12-question dialog cap, private session restrictions and transient chat history unchanged. No backend, database, model or dependency changes. Actual Android compilation and keyboard/device acceptance of the refined layout are pending.
+
+### Question-specific answer refinement — 13 December 2026
+
+- Developer screenshot confirms full-window chat and visible composer after the previous UI update. The question “Which one has milk?” was routed to the generic ingredients topic and repeated Portuguese source text and product identifiers instead of answering directly.
+- Added a conservative explicit ingredient-question route for milk, soy, wheat, egg and peanut. It recognizes a bounded set of full-question patterns and uses recorded allergen tags and ingredient-text mentions as evidence, not as a safety verdict. Missing, empty and unmatched fields do not establish absence. A product name alone is not proof of its ingredient list.
+- Prefer available English ingredient text; preserve other source languages when no English field is available, with one exact reviewed Portuguese phrase translated and clearly identified. Other questions continue through the existing local Qwen topic router. Removed repeated GTIN and product legends from answers; retain product names and concise source note.
+- Existing endpoint schema, private access and request limits, Android UI, database, model and dependency versions remain unchanged. No unrestricted generated answer or general translation system added.
+- Offline tests: 16 chatbot cases passed, including five new regression cases for direct question routing, the reported screenshot, missing evidence, original language preservation and English preference. Live API/device answer verification pending.
+
+### Recorded nutrient questions and bounded follow-ups — 13 December 2026
+
+- Developer screenshot confirms the earlier direct milk-question refinement returned evidence from the recorded ingredient and allergen fields. The subsequent question about protein was incorrectly routed to package quantity.
+- Added explicit factual nutrient-question routing and server-side parsing of the existing `nutrients_json` contract (name, unit, 100g and serving). Supported fields include protein, carbohydrates, sugars, added sugars, fat, saturated fat, fibre, salt, sodium and calcium. Original values, units and source measurement basis are retained; missing, ambiguous and malformed entries are not imputed or converted. No dietary advice, ranking, intake targets or safety verdicts are generated.
+- A bounded nutrient-context enum enables follow-ups referring to the first or second product, or the serving versus 100g field. Context is held only in the open Android chat, validated server-side and cleared after non-nutrient answers or errors. No persistent conversation state or arbitrary prior message text is sent. The local model remains responsible for supported broad-topic routing; the new factual routes use deterministic rendering.
+- Existing catalogue identity checks, private access gates, session bounds and research-analytics-disabled behavior are retained. No new model, data, dependencies or database changes.
+- Offline chatbot regression: 22 tests passed, including six new nutrient and follow-up cases. Live Android build and actual catalogue nutrient verification pending.
+
+### Final chatbot acceptance and college demonstration runbook — 13 December 2026
+
+**Status:** implementation accepted for the private college demonstration; Git commit, review and merge pending. Developer-provided terminal logs record 31/31 targeted offline backend tests (22 chatbot, 9 general photographs; 0.011 s), launcher self-test PASS, and Gradle `:app:testDebugUnitTest :app:assembleDebug` BUILD SUCCESSFUL (1 s, 47 tasks, 2 executed and 45 up-to-date). The launcher self-test uses fixtures and does not contact live services. Earlier Phase 2.5 suite: 156/156 before the chatbot changes; not rerun in this final targeted suite. Live model probe: 7/7 synthetic routing cases and 11/11 offline probe tests. No independent OCR/LLM accuracy or end-to-end performance benchmark is claimed.
+
+Developer-confirmed device acceptance: 12/12 PASS.
+
+| Check | Result |
+|---|---|
+| Ask AI button and full-screen chat | PASS |
+| Keyboard does not hide input | PASS |
+| Ingredient questions | PASS |
+| Specific ingredient questions | PASS |
+| NOVA questions | PASS |
+| Numeric nutrient questions | PASS |
+| Contextual follow-up questions | PASS |
+| Product numbering matches comparison screen | PASS |
+| Unsupported questions handled | PASS |
+| Missing information is not fabricated in tested cases | PASS |
+| Closing and reopening chat | PASS |
+| Existing product comparison | PASS |
+
+The final architecture uses the local Qwen2.5-1.5B model as a bounded topic router; factual answers are assembled from validated PostgreSQL records. Some specific ingredient and nutrient questions are routed deterministically without LLM inference. No claim of arbitrary generative answers, unrestricted translation, personal health advice or complete multi-turn memory. Nutrition source bases and units are retained without conversion or ranking. Follow-ups remember the nutrient and basis, not a persistent single-product selection. An absent source entry does not establish absence. Chat history is transient. No cloud model/API key, database migration, additional training, persistent analytics or public deployment was added. Research analytics remain disabled; Mobile Insights uses development fixtures.
+
+#### College demo: prerequisites and startup (Mac + Android)
+
+Use the verified chatbot branch until merged, then the updated main branch. Keep the installed debug APK matching the backend. The existing `.venv-integration`, trained DistilBERT weights, populated local PostgreSQL container and downloaded Ollama model must be available. The launcher does not provision a missing database or model. Use only trusted, authorized private tailnet devices; no public Funnel, port forwarding or public Ollama binding.
+
+1. Open Docker Desktop and Tailscale on the Mac; ensure Tailscale is connected on both Mac and phone. `tailscale status` confirms connection; internet is needed for remote connectivity and new OFF photographs. Connect the Mac to power and keep its lid open.
+2. Terminal 1: if an Ollama service is already running, confirm it was launched in local-only mode; otherwise quit the existing Ollama app/service cleanly before starting. Do not start two copies. Run:
+
+   ```bash
+   OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve
+   ```
+
+   Keep the terminal open. In a separate terminal, `ollama list` should include `qwen2.5:1.5b`. Do not download it again if already present.
+3. Terminal 2:
+
+   ```bash
+   cd ~/Developer/food-facts-project
+   .venv-integration/bin/python -m src.integration.phone_demo start-product-chat
+   ```
+
+   The launcher checks the existing local Docker context and database, starts PostgreSQL if its existing container is stopped, loads FastAPI/DistilBERT on loopback port 8000, configures private foreground Tailscale HTTPS Serve, checks catalogue and fixture endpoints, and enables general images and chat. Wait for `READY: private product chat and general catalogue images`. The chat readiness check verifies the gate, not actual Ollama inference; ask one supported broad-topic question before presenting.
+4. On the debug Android app, use the configured private HTTPS server origin printed by the launcher (not localhost or the emulator address). Check product search, a photograph, a two-product comparison, an ingredient/NOVA question, and a factual nutrient follow-up before presenting. Keep both service terminals open. Previously cached photos may be faster; source photos can be unavailable. Do not submit personal or sensitive questions.
+5. The image/chat demonstration ends automatically at its existing 30-minute deadline, set just before API launch. The session has a 12-attempt general-image preparation cap, 30 chatbot request attempts per server session and 12 submitted questions per open chat. These limits remain unchanged. Start shortly before presenting, and stop/restart normally if another session is required; do not repeatedly restart to bypass upstream cooldowns. Ollama can remain running between sessions.
+
+#### Troubleshooting and shutdown
+
+- Existing launcher: run `.venv-integration/bin/python -m src.integration.phone_demo status` from the project root. `status` is a general API/database/private HTTPS readiness check, not a model probe. To request shutdown, run `.venv-integration/bin/python -m src.integration.phone_demo stop` and confirm completion in the launcher terminal.
+- Port 8000 occupied: `lsof -nP -iTCP:8000 -sTCP:LISTEN`; inspect the actual PID with `ps -p PID -o pid,command` (substitute PID). Terminate only a confirmed old project Uvicorn process, gracefully, then recheck. Do not kill unrelated services. For an existing Serve configuration inspect `tailscale serve status`; do not reset unrelated proxies.
+- Port 11434 occupied: inspect with `lsof -nP -iTCP:11434 -sTCP:LISTEN`; reuse a confirmed local-only Ollama service or quit it normally first. Do not start a second server or expose it on a public interface.
+- Shut down with Ctrl+C in Terminal 2, then Ctrl+C in Terminal 1 if Ollama was started there. The launcher cleans up owned services; pre-existing PostgreSQL, Docker Desktop and Tailscale may remain running. No data deletion is required. No APK rebuild, dataset load or model training is required for normal restart.
