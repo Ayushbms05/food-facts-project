@@ -13,6 +13,8 @@
             android:layout_marginTop="2dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/explorerItemMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="3dp" android:textAppearance="?attr/textAppearanceBodySmall" />
+        <TextView android:id="@+id/explorerItemCompare" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="?attr/colorPrimary" android:textStyle="bold" android:visibility="gone" android:textAppearance="?attr/textAppearanceBodyMedium" />
         <TextView android:id="@+id/explorerItemPhotoCredit" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textAppearance="?attr/textAppearanceBodySmall" android:visibility="gone" />
     </LinearLayout>
     <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_explorer_chevron"

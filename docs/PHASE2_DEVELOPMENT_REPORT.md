@@ -1452,3 +1452,30 @@ OCR accuracy improvement across an independent benchmark dataset.
 Combined Android build and unit tests: PASS.
 Gradle BUILD SUCCESSFUL in 1s.
 Final pull request remains pending.
+
+## Catalogue product comparison — implementation candidate
+
+- New branch: `feature/product-comparison`, based on merged OCR checkpoint `04fb518`.
+- Food Explorer supports selecting two distinct non-conflicting products across searches and categories. Comparison uses the verified existing detail endpoint and validates each product identity.
+- A separate comparison destination preserves the existing saved-library comparison. Source NOVA, quantity, serving size, nutrition basis, recorded 100g nutrient fields, ingredients and declared tags are displayed without ranking, unit conversion or imputation. Unknown and empty fields are distinguished; duplicate nutrient entries are not silently selected. Long source fields are bounded for display; full details remain in the product detail screen.
+- Photographs use the existing origin-bound memory cache and bounded general-image endpoint, with sequential requests, no automatic retries and compact linked attribution. Placeholders remain if images are unavailable. Existing private demo session limits remain unchanged.
+- No backend, database, OCR, streaming or ML modifications; no new dependency or telemetry. Selection is view-scoped, not stored as user history.
+- Four new pure Kotlin model tests cover selection limits, identity conflicts, source units, missing/empty/invalid fields and duplicate nutrient entries. They passed in a local JVM assertion harness, not a full Android Gradle build. Android compile, real device acceptance and merge remain pending.
+
+## Catalogue product comparison — compact UI refinement
+
+- Developer screenshots confirmed product selection, a two-product comparison, photographs, recorded nutrient values and missing-data labels. Full device acceptance and Android build output remain pending.
+- Overview and common nutrients now use a compact aligned field/Product 1/Product 2 table with one header per section. Ingredients and declarations retain wider two-column text layout. Product image cards retain existing photo validation and credits.
+- Readable nutrient labels preserve source identifiers when aliases coexist. Explicit kcal and kJ fields remain distinct; the general energy field moves to additional fields only when both products have explicit energy data. Additional nutrients/source fields expand on demand; existing per-section display bounds remain.
+- Source nutrition basis, original units, missing values and duplicate-entry warnings are preserved. No conversions, serving substitution, health ranking or new telemetry.
+- Six model tests passed in a local JVM assertion harness (four original and two new grouping/alias tests). Full Android compilation and device UI testing remain pending. No backend, database or dependency changes.
+
+## Catalogue product comparison — final verification
+
+- Developer screenshot confirms both product images, aligned overview and nutrient tables, expanded additional fields, and ingredients/declarations with missing-data labels.
+- Developer-confirmed final Android build and unit tests passed; the comparison acceptance checks listed below passed.
+- Select/deselect; maximum two products; selection across categories; missing data; ingredients/allergens/additives; photo credits; back navigation; normal Explorer; existing library comparison; light/dark themes: 10/10 passed.
+- Six pure Kotlin model tests previously passed in the offline JVM harness. No backend or database changes were introduced.
+- Original source units and bases remain visible; unknown values are not imputed and no nutrition ranking is produced. Photographs remain subject to private demo cache, availability and session limits.
+- Git review and pull request merge remain pending at this checkpoint.
+- Future work: a separate context-aware product chatbot, using validated catalogue context and a suitable local language model. Not implemented in this milestone.
